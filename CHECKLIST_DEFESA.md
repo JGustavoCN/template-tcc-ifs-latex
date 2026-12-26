@@ -1,74 +1,74 @@
 # 🎓 Checklist de Defesa e Entrega Final do TCC (IFS)
 
-> Guia prático baseado no fluxo institucional de Trabalho de Conclusão de Curso do **Instituto Federal de Educação, Ciência e Tecnologia de Sergipe (IFS)** (referência: **IN 06/2024** e normas ABNT NBR 14724 / 6023 / 10520).
+> Guia prático alinhado à **Instrução Normativa nº 06/2024 do IFS** (Portaria nº 1.279/2024 — síntese completa em [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)) e às normas **ABNT NBR 14724 / 6023 / 6028 / 10520:2023**.
 >
-> **⚠️ Atenção aos prazos:** Confirme sempre as datas exatas no calendário acadêmico do semestre vigente e nas orientações da Coordenação do Curso / SUAP.
+> **⚠️ Atenção aos prazos:** Confirme sempre as datas exatas no calendário acadêmico do semestre vigente e junto à Coordenação do Curso / SUAP.
 
 ---
 
 ## 📋 Fase 1 — Validação Técnica no Template (Antes de Enviar à Banca)
 
-- [ ] **Compilar diagramas e PDF final do zero:**
+- [ ] **Garantir modo final em [`src/metadados.tex`](./src/metadados.tex):** `\modotcc{final}` ativo, título/autor/orientador(a) sem abreviações indevidas, flexão de gênero correta (`\orientadorfeminino`, `\bancaumfeminino` etc.) e `\linkartefato` preenchidos (opcional).
+- [ ] **Sincronizar a banca examinadora** (se usar `docs/banca/banca.json`):
   ```bash
-  .\make.bat all          # Windows
-  make all                # Linux / macOS
+  .\make.bat banca sync        # Windows
+  make banca ARGS="sync"       # Linux / macOS
   ```
-- [ ] **Executar auditoria completa sem erros nem avisos:**
+- [ ] **Compilar diagramas, monografia e slides:**
   ```bash
-  .\make.bat check --floats
+  .\make.bat all
+  .\make.bat slides
+  .\make.bat portal
   ```
-  - [ ] `Total de Erros: 0` e `Total de Avisos: 0`.
-  - [ ] Nenhum `Overfull \hbox` (vazamento de margem em texto ou nas Listas de Tabelas/Figuras/Quadros).
-  - [ ] Nenhum *Float Drift* (tabela/figura vazando para seção/subseção seguinte).
-- [ ] **Conferir elementos pré-textuais e metadados ([src/metadados.tex](./src/metadados.tex)):**
-  - [ ] Título, nome completo do autor, orientador (e coorientador, se houver) sem abreviações indevidas.
-  - [ ] Nomes e instituições dos avaliadores da banca preenchidos (`\bancaum`, `\bancadois`, etc.).
-  - [ ] Resumo (pt-BR) e Abstract (en) revisados, com palavras-chave separadas por ponto.
-  - [ ] Lista de Abreviaturas e Siglas (`src/pre-textuais.tex`) em ordem alfabética, contendo todas as siglas usadas no texto.
-- [ ] **Conferir diferenciação ABNT/IBGE:**
-  - [ ] Dados textuais/comparativos formatados em `\begin{quadro}` (bordas fechadas, listados na `LISTA DE QUADROS`).
-  - [ ] Dados numéricos/estatísticos formatados em `\begin{table}` com `booktabs` (bordas laterais abertas, listados na `LISTA DE TABELAS`).
-  - [ ] Todas as figuras, quadros e tabelas possuem `\caption`, `\fonte` e são citadas no texto via `\autoref{...}`.
-- [ ] **Conferir referências ([src/referencias.bib](./src/referencias.bib)):**
-  - [ ] Todas as obras citadas aparecem nas Referências em ordem alfabética (ABNT NBR 6023).
-  - [ ] Nenhuma citação órfã (`[?]`) ou aviso pendente do Biber.
+- [ ] **Executar auditoria estrita completa sem erros nem avisos:**
+  ```bash
+  .\make.bat check --strict --floats
+  ```
+  - [ ] `Total de Erros: 0` e `Total de Avisos: 0` (incluindo `Overfull \hbox`, `Float Drift` e geometria do PDF).
+  - [ ] [`src/pre-textuais/siglas.tex`](./src/pre-textuais/siglas.tex) em ordem alfabética, sem siglas ausentes/órfãs e com 1ª ocorrência por extenso.
+  - [ ] [`src/referencias.bib`](./src/referencias.bib) em conformidade com a **ABNT NBR 10520:2023** (`(Silva, 2026)`, `(Brasil, 2024)` no texto; `SILVA,`, `BRASIL.` nas Referências; siglas como `(IBGE, 2022)` / `(IFS, 2024)`).
+  - [ ] Quadros (`\begin{quadro}`, bordas fechadas) e Tabelas (`\begin{table}`, `booktabs`) devidamente separados, com `\caption`, `\fonte` e `\autoref{...}`.
+- [ ] **Conferir Portal Web 2.0 (`public/`):** toggle `Monografia | Slides`, Resumo/Abstract, cards da Banca (sem dados privados!) e botão **Citar este Trabalho**.
 
 ---
 
-## 📨 Fase 2 — Submissão à Banca e Agendamento (SUAP / Orientador)
+## 📨 Fase 2 — Submissão à Banca e Preparação Oral (IN nº 06/2024, Arts. 18–20)
 
-- [ ] **Validar versão de defesa com o orientador** antes do envio formal à banca.
-- [ ] **Conferir abertura/agendamento do processo no SUAP** (formulários de composição da banca, data, horário e local/link da defesa).
-- [ ] **Enviar o PDF da versão de defesa aos membros da banca** respeitando a antecedência mínima exigida pela norma vigente (geralmente **15 dias** — confirmar com a coordenação do curso).
-- [ ] *(Opcional)* **Disponibilizar também o link público do Portal Web (GitHub Pages)** para facilitar a leitura rápida em dispositivos móveis e cópia de citações.
-- [ ] **Preparar a apresentação (slides + demonstração prática do sistema, se houver):**
-  - [ ] Testar o tempo de fala dentro do limite da banca (tipicamente 15 a 20 minutos).
-  - [ ] Garantir plano B (vídeo gravado ou capturas locais) caso a internet/servidor falhe na demonstração.
+- [ ] **Validar versão de defesa com o(a) orientador(a)** e confirmar frequência mínima de **75%** nas orientações (Art. 19, II).
+- [ ] **Confirmar composição e homologação da banca** (pelo menos 1 docente do curso; orientador(a) preside; videoconferência permitida — Art. 18).
+- [ ] **Enviar o PDF da via de defesa** aos avaliadores respeitando o prazo do curso (e congelar a paginação desse PDF até a defesa!).
+- [ ] **Publicar marco oficial via tag semântica** (gera Release com `main.pdf`, `apresentacao.pdf` e ZIP do Overleaf):
+  ```bash
+  git tag -a marco/entrega-banca -m "Via entregue à banca examinadora"
+  git push origin main --tags
+  ```
+- [ ] **Preparar a apresentação oral (15 a 20 minutos — Art. 18, IV):**
+  - [ ] Treinar perguntas com a skill `banca_intelligence` (`auditar-slides`, `simular-banca`, `testar-narrativa`).
+  - [ ] Ter **Plano B** (vídeo curto gravado sem áudio embutido) fora do PDF caso haja falha de rede ou demonstração.
+  - [ ] Lembrar que **apresentação oral é condição obrigatória para avaliação escrita** (Art. 20, § 4º) e média mínima é **6,0** (Art. 19, III).
 
 ---
 
 ## 🛠️ Fase 3 — Pós-Defesa: Correções da Banca e Ficha Catalográfica
 
-- [ ] **Registrar todas as correções solicitadas na Ata de Defesa.**
-- [ ] **Aplicar as alterações nos capítulos em `src/capitulos/`** e gerar o relatório visual de prestação de contas para o orientador:
+- [ ] **Registrar todas as correções solicitadas na Ata (Apêndice 4 ou 5).**
+- [ ] **Prazo em aprovação com restrições (Art. 19, V):** concluir os ajustes e submeter ao(à) orientador(a) em até **1 (uma) semana**.
+- [ ] **Gerar relatório visual de revisão para o(a) orientador(a):**
   ```bash
-  .\make.bat diff --html   # Gera src/build/diff.html com Antes vs. Depois
+  .\make.bat diff --html
   ```
-- [ ] **Atualizar a data oficial de aprovação** em `\dataaprovacao{...}` no arquivo [src/metadados.tex](./src/metadados.tex).
-- [ ] **Solicitar a Ficha Catalográfica à Biblioteca do IFS** (via sistema/formulário da biblioteca do campus com o PDF corrigido em mãos).
-- [ ] **Inserir o PDF da Ficha Catalográfica no verso da Folha de Rosto:**
-  1. Salve o PDF recebido em `src/figuras/ficha-catalografica.pdf`.
-  2. Descomente a linha `\inserirfichacatalografica{figuras/ficha-catalografica.pdf}` em [src/main.tex](./src/main.tex).
-- [ ] **Rodar a auditoria final (`.\make.bat all` e `.\make.bat check --floats`)** confirmando `0 erros` e `0 avisos`.
+- [ ] **Atualizar `\dataaprovacao{...}` e `\defesastatus{Aprovado}`** em [`src/metadados.tex`](./src/metadados.tex).
+- [ ] **Obter o Termo de Aprovação assinado** (Apêndice 6 com coorientador ou Apêndice 7 sem coorientador — Art. 13, III).
+- [ ] **Solicitar a Ficha Catalográfica à Biblioteca do campus** (Art. 13, IV e Art. 22, § 1º), salvar em `src/figuras/ficha-catalografica.pdf` e descomentar `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em [`src/main.tex`](./src/main.tex).
+- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat slides` e `.\make.bat portal`.**
 
 ---
 
-## 🏛️ Fase 4 — Entrega Definitiva e Depósito Institucional
+## 🏛️ Fase 4 — Entrega Definitiva e Depósito no RIFS (Art. 22)
 
-- [ ] **Colher assinaturas** na Folha de Aprovação / Ata de Defesa (conforme procedimento físico ou eletrônico via SUAP).
-- [ ] **Preencher o Termo de Autorização de Publicação** para o Repositório Institucional do IFS (RI-IFS).
-- [ ] **Realizar o depósito da versão final aprovada (PDF/A ou PDF conforme exigido pela biblioteca)** no processo do SUAP / Repositório Institucional dentro do prazo regulamentar pós-defesa.
-- [ ] **Arquivar a entrega oficial no GitHub** com tag semântica e Portal Web atualizado:
+- [ ] **Preencher e assinar o Termo de Consentimento para Disponibilização de Livre Acesso** (Apêndice 8 — portal RIFS: `https://repositorio.ifs.edu.br/biblioteca`).
+- [ ] **Confirmar o encaminhamento do PDF final em conformidade ABNT à Biblioteca** pela Coordenadoria/Orientador(a) para publicação no Repositório Institucional do IFS (**RIFS**).
+- [ ] **Arquivar a versão definitiva no GitHub** com tag semântica:
   ```bash
   git tag -a v1.0-versao-final -m "Versão final aprovada pela banca (IFS)"
   git push origin main --tags

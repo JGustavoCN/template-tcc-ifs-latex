@@ -31,7 +31,7 @@ CLEAN_CMD = latexmk -c -outdir=$(BUILD_DIR) -cd $(SRC_DIR)/$(MAIN_FILE)
 CLEAN_ALL_CMD = latexmk -C -outdir=$(BUILD_DIR) -cd $(SRC_DIR)/$(MAIN_FILE)
 
 # Targets principais
-.PHONY: all build figures check verify doctor preview slides portal diff add-ref update clean cleanall help check-node
+.PHONY: all build figures check verify doctor preview slides portal diff add-ref init banca update clean cleanall help check-node
 
 all: figures build clean
 
@@ -81,6 +81,12 @@ diff:
 add-ref:
 	@node scripts/add_doi.js $(DOI) $(ARGS)
 
+init:
+	@node scripts/init_project.js $(ARGS)
+
+banca:
+	@node scripts/banca.js $(ARGS)
+
 update:
 	@node scripts/update_template.js $(ARGS)
 
@@ -107,7 +113,9 @@ help:
 	@echo "  make portal   - Gera o portal web interativo dinâmico em public/ (para GitHub Pages)."
 	@echo "  make diff     - Exibe word-diff por seção e gera relatório visual (--html / --md)."
 	@echo "  make add-ref  - Importa referência ABNT via DOI para src/referencias.bib (DOI=...)."
-	@echo "  make update   - Atualiza o template com segurança (--auto / --wizard / --dry-run / --rollback)."
+	@echo "  make init     - Assistente de início (TCC 1 projeto ou TCC 2 final + README)."
+	@echo "  make banca    - Ecossistema da banca (init, fetch, import-lattes, sync, crossref)."
+	@echo "  make update   - Atualiza o template com segurança (--auto / --dry-run / --prune-backups)."
 	@echo "  make all      - Executa figures -> build -> clean (pipeline completo)."
 	@echo "  make clean    - Remove arquivos temporários e auxiliares (.aux, .log, etc)."
 	@echo "  make cleanall - Remove todos os arquivos gerados (incluindo o .pdf final)."

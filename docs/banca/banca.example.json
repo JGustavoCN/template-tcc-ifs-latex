@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "defesa": {
+    "status": "Em elaboração",
+    "data": "",
+    "horario": "",
+    "local": "",
+    "modalidade": "Híbrida"
+  },
+  "membros": [
+    {
+      "id": "orientador",
+      "papel": "orientador",
+      "nome": "Prof. Me. Nome do Orientador",
+      "titulacao": "Mestre",
+      "genero": "M",
+      "instituicao": "Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS",
+      "campus": "Campus Lagarto",
+      "areas": [
+        "Engenharia de Software",
+        "Sistemas de Informação"
+      ],
+      "links": {
+        "lattes": "",
+        "orcid": "",
+        "scholar": "",
+        "homepage": ""
+      },
+      "metricas": {
+        "obras": 0,
+        "citacoes": 0
+      },
+      "publicacoesChave": []
+    },
+    {
+      "id": "banca1",
+      "papel": "banca1",
+      "nome": "Prof. Dr. Avaliador Exemplo Um",
+      "titulacao": "Doutor",
+      "genero": "M",
+      "instituicao": "Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS",
+      "campus": "Campus Lagarto",
+      "areas": [
+        "Inteligência Artificial",
+        "Avaliação Experimental"
+      ],
+      "links": {
+        "lattes": "",
+        "orcid": "",
+        "scholar": "",
+        "homepage": ""
+      },
+      "metricas": {
+        "obras": 0,
+        "citacoes": 0
+      },
+      "publicacoesChave": []
+    },
+    {
+      "id": "banca2",
+      "papel": "banca2",
+      "nome": "Profa. Ma. Avaliadora Exemplo Dois",
+      "titulacao": "Mestra",
+      "genero": "F",
+      "instituicao": "Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS",
+      "campus": "Campus Lagarto",
+      "areas": [
+        "Recuperação da Informação",
+        "Qualidade de Software"
+      ],
+      "links": {
+        "lattes": "",
+        "orcid": "",
+        "scholar": "",
+        "homepage": ""
+      },
+      "metricas": {
+        "obras": 0,
+        "citacoes": 0
+      },
+      "publicacoesChave": []
+    }
+  ]
+}

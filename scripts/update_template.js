@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * update_template.js (v2.3) - Atualizador Seguro e Blindado do Template TCC IFS (LaTeX).
+ * update_template.js (v3.0) - Atualizador Seguro e Blindado do Template TCC IFS (LaTeX).
  *
  * Projetado para funcionar inclusive em projetos muito antigos ou criados via "Use this template"
  * no GitHub (históricos Git independentes / unrelated histories) sem NUNCA sobrescrever capítulos,
@@ -42,6 +42,8 @@ const BOOTSTRAP_FILES = [
 ];
 const SACRED_PROTECTED_PREFIXES = [
   'src/capitulos/',
+  'src/projeto/',
+  'src/pre-textuais/',
   'src/figuras/',
   'src/apendices/',
   'src/anexos/',
@@ -55,7 +57,10 @@ const SACRED_PROTECTED_FILES = new Set([
   'src/main.tex',
   'src/metadados.tex',
   'src/pre-textuais.tex',
-  'src/referencias.bib'
+  'src/siglas.tex',
+  'src/referencias.bib',
+  'docs/banca/README.md',
+  'docs/banca/banca.json'
 ]);
 
 const isColor = process.stdout.isTTY && !process.env.NO_COLOR && !process.argv.includes('--no-color');
@@ -92,6 +97,8 @@ function parseArgs() {
     verify: args.includes('--verify'),
     prepareAi: args.includes('--prepare-ai'),
     rollback: args.includes('--rollback'),
+    pruneBackups: args.includes('--prune-backups'),
+    keepLatest: !args.includes('--prune-all'),
     noFetch: args.includes('--no-fetch'),
     noSelfUpdate: args.includes('--no-self-update'),
     selfUpdated: args.includes('--self-updated'),
@@ -114,6 +121,7 @@ Modos principais:
   --sync-infra    Cria tag Git de backup e atualiza SOMENTE a Zona 1 (infraestrutura) + append no .gitignore
   --prepare-ai    Traz apenas os 3 arquivos essenciais (script + skill + guia) para uma IA conduzir depois
   --rollback      Restaura 100% o repositorio para o estado pre-update (inclusive removendo novos arquivos do update)
+  --prune-backups Remove tags locais backup/pre-update-* antigas (preserva a mais recente; use --prune-all para todas)
 
 Opcoes adicionais:
   --branch          Cria e muda para uma branch isolada (chore/template-update-vX.Y.Z) antes de --sync-infra
@@ -234,6 +242,7 @@ function isOnlyBootstrapDirty(dirtyFiles) {
 function isSacredPath(relPath) {
   const norm = relPath.replace(/\\/g, '/');
   if (SACRED_PROTECTED_FILES.has(norm)) return true;
+  if (norm.startsWith('docs/banca/') && norm !== 'docs/banca/banca.example.json') return true;
   return SACRED_PROTECTED_PREFIXES.some(prefix => norm.startsWith(prefix));
 }
 
@@ -476,6 +485,18 @@ function inspectAssistedAndSacred(repoDir, manifest) {
         message: `Variáveis opcionais de banca ainda não declaradas (${missingMeta.join(', ')}). Necessárias apenas se ativar \\imprimirfolhadeaprovacao.`
       });
     }
+    const missingV3Meta = [];
+    if (!/\\modotcc\b/.test(metaTxt)) missingV3Meta.push('\\modotcc{projeto|final}');
+    if (!/\\orientadorfeminino\b/.test(metaTxt)) missingV3Meta.push('\\orientadorfeminino');
+    if (!/\\linkartefato\b/.test(metaTxt)) missingV3Meta.push('\\linkartefato');
+    if (!/\\bancaumlattes\b|\\bancaumorcid\b/.test(metaTxt)) missingV3Meta.push('\\bancaumlattes / \\bancaumorcid');
+    if (missingV3Meta.length > 0) {
+      assistedFindings.push({
+        file: 'src/metadados.tex',
+        severity: 'OPTIONAL',
+        message: `Recursos opcionais da v3.0.0 disponíveis (TCC 1/2, flexão de gênero, Portal Web 2.0 e Slides): ${missingV3Meta.join(', ')}.`
+      });
+    }
   }
 
   const mainPath = path.join(repoDir, 'src', 'main.tex');
@@ -484,16 +505,55 @@ function inspectAssistedAndSacred(repoDir, manifest) {
     const chapters = [...mainTxt.matchAll(/\\input\{capitulos\/([^}]+)\}/g)].map(m => m[1]);
     const optionalFeatures = [];
     if (!/\\imprimirfolhadeaprovacao/.test(mainTxt)) optionalFeatures.push('\\imprimirfolhadeaprovacao');
-    if (!/\\listofquadros/.test(mainTxt)) optionalFeatures.push('\\listofquadros*');
+    if (!/\\listofquadros|\\imprimirlistascondicionais/.test(mainTxt)) optionalFeatures.push('\\imprimirlistascondicionais');
     if (!/\\inserirfichacatalografica/.test(mainTxt)) optionalFeatures.push('\\inserirfichacatalografica');
     if (optionalFeatures.length > 0) {
       assistedFindings.push({
         file: 'src/main.tex',
         severity: 'OPTIONAL',
         chaptersDetected: chapters.length,
-        message: `src/main.tex preservado (${chapters.length} capítulo(s) próprio(s)). Recursos novos opcionais disponíveis para adicionar manualmente se desejar: ${optionalFeatures.join(', ')}.`
+        message: `src/main.tex preservado (${chapters.length} capítulo(s) próprio(s)). Recursos novos opcionais da v3.0.0 disponíveis se desejar: ${optionalFeatures.join(', ')}.`
       });
     }
+
+    const usesClassicPre = /\\input\{pre-textuais\}/.test(mainTxt) && !fs.existsSync(path.join(repoDir, 'src', 'pre-textuais'));
+    const hasInlineSiglas = /\\begin\{siglas\}/.test(mainTxt);
+    const hasTitleCaseRefs = /\\printbibliography\s*\[[^\]]*title=\{Referências\}/.test(mainTxt);
+    if (usesClassicPre || hasInlineSiglas || hasTitleCaseRefs) {
+      const notes = [];
+      if (usesClassicPre || hasInlineSiglas) notes.push('modularização em src/pre-textuais/ (layout atual permanece 100% compatível)');
+      if (hasTitleCaseRefs) notes.push('title={REFERÊNCIAS} em caixa alta (ABNT)');
+      assistedFindings.push({
+        file: 'src/main.tex',
+        severity: 'OPTIONAL',
+        message: `Layout clássico detectado (${usesClassicPre ? 'src/pre-textuais.tex único' : ''}${usesClassicPre && hasInlineSiglas ? ' + ' : ''}${hasInlineSiglas ? '\\begin{siglas} em main.tex' : ''}). Melhorias opcionais da v3.0.0: ${notes.join('; ')}.`
+      });
+    }
+  }
+
+  const slidesPath = path.join(repoDir, 'slides', 'apresentacao.tex');
+  if (fs.existsSync(slidesPath)) {
+    const slidesTxt = fs.readFileSync(slidesPath, 'utf-8');
+    if (!/\\carregarmetadadostcc/.test(slidesTxt)) {
+      assistedFindings.push({
+        file: 'slides/apresentacao.tex',
+        severity: 'OPTIONAL',
+        message: 'Disponível na v3.0.0: use \\carregarmetadadostcc{../src/metadados.tex} para sincronizar título, autor, orientador e banca automaticamente nos slides (ou \\setifsfootline{...} caso mantenha metadados manuais).'
+      });
+    }
+  }
+
+  const agentsPath = path.join(repoDir, 'AGENTS.md');
+  const geminiPath = path.join(repoDir, 'GEMINI.md');
+  const agentsOutdated = fs.existsSync(agentsPath) && !/v3\.0\.0/.test(fs.readFileSync(agentsPath, 'utf-8'));
+  const geminiOutdated = fs.existsSync(geminiPath) && !/v3\.0\.0/.test(fs.readFileSync(geminiPath, 'utf-8'));
+  if (agentsOutdated || geminiOutdated) {
+    const filesLabel = [agentsOutdated ? 'AGENTS.md' : null, geminiOutdated ? 'GEMINI.md' : null].filter(Boolean).join(' / ');
+    assistedFindings.push({
+      file: filesLabel,
+      severity: 'OPTIONAL',
+      message: 'As novas skills (projeto_tcc, entrega_tcc, banca_intelligence) foram instaladas na Zona 1. Você pode atualizar este(s) arquivo(s) sob revisão para refletir a v3.0.0.'
+    });
   }
 
   const gitignorePath = path.join(repoDir, '.gitignore');
@@ -510,9 +570,12 @@ function inspectAssistedAndSacred(repoDir, manifest) {
 
   const sacredDirs = [
     'src/capitulos',
+    'src/projeto',
+    'src/pre-textuais',
     'src/figuras',
     'src/apendices',
     'src/anexos',
+    'docs/banca',
     'docs/guias',
     'docs/pdfs',
     'resources',
@@ -527,6 +590,44 @@ function inspectAssistedAndSacred(repoDir, manifest) {
   }
 
   return { assistedFindings, missingGitignore, sacredDetected };
+}
+
+function handlePruneBackups(repoDir, { dryRun, keepLatest, asJson }) {
+  const tagsRes = runGit(repoDir, ['tag', '--list', 'backup/pre-update-*', '--sort=-creatordate']);
+  const tags = tagsRes.ok && tagsRes.stdout ? tagsRes.stdout.split(/\r?\n/).filter(Boolean) : [];
+  const toDelete = keepLatest ? tags.slice(1) : tags;
+  const kept = keepLatest && tags.length > 0 ? [tags[0]] : [];
+  const deleted = [];
+
+  if (!dryRun) {
+    for (const tag of toDelete) {
+      const del = runGit(repoDir, ['tag', '-d', tag]);
+      if (del.ok) deleted.push(tag);
+    }
+  }
+
+  const out = {
+    ok: true,
+    mode: dryRun ? 'prune-backups-dry-run' : 'prune-backups',
+    totalFound: tags.length,
+    kept,
+    deleted: dryRun ? toDelete : deleted,
+    message: toDelete.length === 0
+      ? 'Nenhuma tag backup/pre-update-* antiga para remover.'
+      : (dryRun
+        ? `${toDelete.length} tag(s) backup/pre-update-* seriam removidas.`
+        : `${deleted.length} tag(s) backup/pre-update-* removida(s) com sucesso.`)
+  };
+
+  if (asJson) console.log(JSON.stringify(out, null, 2));
+  else {
+    console.log(`\n${C.cyan}${C.bold}🧹 Limpeza de Tags de Backup (backup/pre-update-*)${C.reset}`);
+    console.log(`  Encontradas: ${tags.length} | Preservadas: ${kept.length} | ${dryRun ? 'A remover' : 'Removidas'}: ${out.deleted.length}`);
+    if (kept.length > 0) console.log(`  ${C.green}Mantida:${C.reset} ${kept.join(', ')}`);
+    if (out.deleted.length > 0) console.log(`  ${C.yellow}${dryRun ? 'Seria removida' : 'Removida'}:${C.reset} ${out.deleted.join(', ')}`);
+    console.log(`  ${C.gray}Dica: para evitar herdar tags build-* de clones antigos, prefira "Use this template" no GitHub.${C.reset}\n`);
+  }
+  process.exit(0);
 }
 
 function handleRollback(repoDir, asJson) {
@@ -1234,7 +1335,7 @@ function printSummaryReport(result) {
   const totalPendingActions = plan.toUpdate.length + plan.toCreate.length + plan.gitignoreToAppend.length;
 
   console.log(`\n${C.cyan}${C.bold}============================================================${C.reset}`);
-  console.log(`${C.cyan}${C.bold} 🔄 Atualizador Seguro do Template TCC IFS (v2.3 — 3 Zonas)${C.reset}`);
+  console.log(`${C.cyan}${C.bold} 🔄 Atualizador Seguro do Template TCC IFS (v3.0 — 3 Zonas)${C.reset}`);
   console.log(`${C.cyan}${C.bold}============================================================${C.reset}`);
   console.log(`  Repositório:      ${C.bold}${result.repoDir}${C.reset} (branch: ${result.createdBranch || result.currentBranch})`);
   console.log(`  Versão Local:     ${C.yellow}${result.localVersion}${C.reset}  ➔  Oficial (${result.source}): ${C.green}v${result.upstreamVersion}${C.reset}`);
@@ -1284,7 +1385,7 @@ function printSummaryReport(result) {
 async function runWizard(repoDir, scriptRepoDir, opts) {
   const ui = createPromptHelper();
   try {
-    console.log(`\n${C.cyan}${C.bold}🧭 Assistente Interativo de Atualização Segura (Template TCC IFS v2.3)${C.reset}`);
+    console.log(`\n${C.cyan}${C.bold}🧭 Assistente Interativo de Atualização Segura (Template TCC IFS v3.0)${C.reset}`);
     console.log(`${C.gray}Seus capítulos, figuras, referências e pastas próprias (Zona 3) nunca são alterados.${C.reset}`);
 
     const src = resolveUpstreamSource(repoDir, scriptRepoDir, opts);
@@ -1453,6 +1554,14 @@ async function main() {
     if (opts.json) console.log(JSON.stringify(err, null, 2));
     else console.error(`${C.red}[ERRO]${C.reset} ${err.error}`);
     process.exit(1);
+  }
+
+  if (opts.pruneBackups) {
+    if (opts.targetDir) {
+      console.error('[ERRO] Por segurança, --prune-backups só deve ser executado dentro do próprio repositório alvo (sem --target).');
+      process.exit(1);
+    }
+    handlePruneBackups(repoDir, { dryRun: opts.dryRun, keepLatest: opts.keepLatest, asJson: opts.json });
   }
 
   if (opts.rollback) {

@@ -1,8 +1,8 @@
 # Diretrizes e Instruções do Projeto (Gemini & Antigravity)
 
-Este repositório segue a especificação padronizada de regras do **Antigravity**.
+Este repositório segue a especificação padronizada de regras do **Antigravity** (`v3.0.0`).
 
-As diretrizes operacionais completas, permissões de autonomia, comandos do Makefile e convenções de pesquisa bibliográfica estão definidas em:
+As diretrizes operacionais completas, comandos, arquitetura de Fonte Única (`src/metadados.tex`), guias Lakatos/Severino + IN nº 06/2024 e catálogo das **17 skills** estão definidos em:
 👉 **[AGENTS.md](./AGENTS.md)**
 
 ---
@@ -10,22 +10,10 @@ As diretrizes operacionais completas, permissões de autonomia, comandos do Make
 ## ⚡ Regras Rápidas e Princípios Fundamentais
 
 1. **Idioma Obrigatório:** Sempre se comunique exclusivamente em Português do Brasil (pt-BR).
-2. **Fonte Bibliográfica (`src/referencias.bib`):**
-   - Sempre consulte e pesquise com base no arquivo [`src/referencias.bib`](./src/referencias.bib).
-   - Toda afirmação conceitual ou citação no texto deve ter sua respectiva entrada no `.bib`.
-   - Utilize fontes científicas qualificadas para propor novas referências.
-3. **Uso Obrigatório do Makefile / make.bat:**
-   - Para compilar: `make build` (ou `.\make.bat build`).
-   - Para diagramas Mermaid: `make figures` (ou `.\make.bat figures`).
-   - Para auditoria de layout/ABNT: `make check` (ou `.\make.bat check`).
-   - Para pipeline completo: `make all` (ou `.\make.bat all`).
-4. **Preservação de Autoria Intelectual:**
-   - Nunca altere a semântica do trabalho sem autorização explícita do usuário.
-   - Respeite as regras de consentimento da skill `.agents/skills/autonomy_rules`.
-5. **Integração Opcional com Google Docs / Drive (`mcp-gdocs-latex`):**
-   - Verifique primeiro se o servidor MCP `mcp-gdocs` está conectado na sessão (regras em `.agents/rules/mcp_gdocs.md`).
-   - Quando ativo, utilize exclusivamente as **22 ferramentas ortogonais da v2.2.0** (ver `.agents/skills/mcp_gdocs_guide/SKILL.md`, `.agents/skills/sync_latex_to_gdocs/SKILL.md`, `.agents/skills/sync_gdocs_to_latex/SKILL.md` e `.agents/skills/tcc_bridge_workflow/SKILL.md`).
-   - Quando ausente, opere 100% local via `Makefile`/`make.bat` e informe ao usuário que existe a integração opcional caso ele peça sincronização com Google Docs/Drive.
-6. **Skills Nativas Recomendadas:**
-   - Use `/antigravity-guide` para dúvidas de uso do Antigravity (IDE, CLI, atalhos).
-   - Use `/agy-customizations` para entender regras, criação de skills ou MCP.
+2. **Fonte Única de Verdade (`src/metadados.tex`):** título, autor, orientação (com flexão de gênero), banca examinadora, fase (`\modotcc{projeto|final}`) e links públicos (`\linkartefato`) alimentam simultaneamente LaTeX, Slides Beamer (`\carregarmetadadostcc`) e Portal Web 2.0 (`make portal`).
+3. **ABNT NBR 10520:2023 e `src/referencias.bib`:**
+   - Citações no texto usam **inicial maiúscula**: `(Silva, 2026)`, `(Brasil, 2024)` (siglas seguem em caixa alta: `(IFS, 2024)`, `(IBGE, 2022)`).
+   - No `.bib`, **não** grave `BRASIL` todo em maiúsculas; o `biblatex-abnt` converte automaticamente na lista final de Referências (NBR 6023).
+4. **Uso Obrigatório do Makefile / make.bat:** `init`, `banca`, `figures`, `build`, `check --strict`, `doctor`, `preview`, `slides`, `portal`, `diff`, `add-ref`, `update`, `all`.
+5. **Privacidade da Banca & Autoria Intelectual:** nunca altere semântica autoral sem aprovação (`.agents/rules/autonomia.md`), mantenha notas táticas em `docs/banca/privado/` (ignorado no Git) e nunca tente burlar CAPTCHAs do Lattes.
+6. **Integração Opcional com Google Docs / Drive (`mcp-gdocs-latex`):** siga `.agents/rules/mcp_gdocs.md` (v2.2.0 — 22 ferramentas ortogonais) quando o servidor MCP estiver conectado.

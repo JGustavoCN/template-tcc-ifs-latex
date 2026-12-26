@@ -25,22 +25,76 @@ const RESET = isColor ? '\x1b[0m' : '';
 
 const isWin = process.platform === 'win32';
 
+const MIKTEX_TRACE_RE = /^(?:\d+\s+\[0x[0-9a-f]+\]\s+(?:INFO|WARN|ERROR|FATAL|TRACE)\b|EXIT:|Function:|Result:|Data:|Source:|Acesso negado\.|Initial Win CP|I changed them|Reverting Windows|Rc files read)/i;
+const VALID_VERSION_RE = /(?:pdfTeX|TeX\s+\d|Latexmk|biber\s+version|This is perl|kpsewhich|git\s+version|pdftotext\s+version|pdftoppm\s+version|Ghostscript|PDFCROP|^\d+\.\d+(?:\.\d+)?$)/i;
+
 function probeCommand(cmd, args = ['--version'], options = {}) {
-  const res = spawnSync(cmd, args, {
+  const timeoutMs = options.timeout || 20000;
+  let res = spawnSync(cmd, args, {
     encoding: 'utf-8',
     stdio: 'pipe',
-    timeout: options.timeout || 20000,
+    timeout: timeoutMs,
     shell: !!options.shell
   });
+
+  // No Windows/MiKTeX, a primeira invocação de biber pode demorar descompactando PAR/Perl
+  if (options.retryOnTimeout && res.error && res.error.code === 'ETIMEDOUT') {
+    res = spawnSync(cmd, args, {
+      encoding: 'utf-8',
+      stdio: 'pipe',
+      timeout: Math.max(timeoutMs, 15000),
+      shell: !!options.shell
+    });
+  }
+
   if (res.error) {
+    if (options.fallbackWhich && res.error.code === 'ETIMEDOUT') {
+      const whichBin = isWin ? 'where' : 'which';
+      const wRes = spawnSync(whichBin, [cmd], { encoding: 'utf-8', stdio: 'pipe', timeout: 5000 });
+      if (!wRes.error && wRes.status === 0 && (wRes.stdout || '').trim()) {
+        return {
+          available: true,
+          version: `encontrado em ${(wRes.stdout || '').trim().split(/\r?\n/)[0]} (aquecimento inicial pendente)`,
+          exitCode: 0,
+          warning: 'timeout'
+        };
+      }
+    }
     return { available: false, version: null, error: res.error.code || res.error.message };
   }
+
   const combined = `${res.stdout || ''}\n${res.stderr || ''}`.trim();
-  const lines = combined.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const meaningful = lines.find(l => !/^(?:Initial Win CP|I changed them|Reverting Windows|Rc files read)/i.test(l)) || lines[0] || '';
+  const lines = combined
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(l => l && !MIKTEX_TRACE_RE.test(l));
+  const meaningful = lines.find(l => VALID_VERSION_RE.test(l)) || lines[0] || '';
+  const hasValidSignature = VALID_VERSION_RE.test(meaningful);
+  const okStatus = res.status === 0;
+
+  if (!okStatus && !hasValidSignature) {
+    if (options.fallbackWhich) {
+      const whichBin = isWin ? 'where' : 'which';
+      const wRes = spawnSync(whichBin, [cmd], { encoding: 'utf-8', stdio: 'pipe', timeout: 5000 });
+      if (!wRes.error && wRes.status === 0 && (wRes.stdout || '').trim()) {
+        return {
+          available: true,
+          version: `encontrado em ${(wRes.stdout || '').trim().split(/\r?\n/)[0]} (exit ${res.status})`,
+          exitCode: res.status
+        };
+      }
+    }
+    return {
+      available: false,
+      version: null,
+      exitCode: res.status,
+      error: res.status === 3221226505 ? 'bloqueio de acesso ao MiKTeX (tente fora da sandbox)' : `exit ${res.status}`
+    };
+  }
+
   return {
-    available: res.status === 0 || meaningful.length > 0,
-    version: meaningful.slice(0, 90),
+    available: okStatus || hasValidSignature,
+    version: meaningful.slice(0, 90) || null,
     exitCode: res.status
   };
 }
@@ -73,7 +127,7 @@ function runDoctor(rootDir) {
   const tools = {
     pdflatex: probeCommand('pdflatex', ['--version']),
     latexmk: probeCommand('latexmk', ['--version']),
-    biber: probeCommand('biber', ['--version'], { timeout: 25000 }),
+    biber: probeCommand('biber', ['--version'], { timeout: 35000, retryOnTimeout: true, fallbackWhich: true }),
     perl: probeCommand('perl', ['--version']),
     kpsewhich: probeCommand('kpsewhich', ['--version']),
     git: probeCommand('git', ['--version']),

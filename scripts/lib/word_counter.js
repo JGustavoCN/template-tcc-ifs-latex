@@ -91,7 +91,28 @@ function countProjectWords(rootDir) {
     return items;
   };
 
-  const byChapter = readDirStats('capitulos');
+  const stripComments = (text) => text
+    .split(/\r?\n/)
+    .map(line => line.replace(/(^|[^\\])%.*/, '$1'))
+    .join('\n');
+
+  const metaPath = path.join(srcDir, 'metadados.tex');
+  const mainPath = path.join(srcDir, 'main.tex');
+  const metaActiveTxt = fs.existsSync(metaPath) ? stripComments(fs.readFileSync(metaPath, 'utf-8')) : '';
+  const mainActiveTxt = fs.existsSync(mainPath) ? stripComments(fs.readFileSync(mainPath, 'utf-8')) : '';
+  const isProjeto = /^[ \t]*\\modotcc\{projeto\}/m.test(metaActiveTxt);
+
+  const activeProjetoFiles = readDirStats('projeto').filter(item => {
+    if (isProjeto) return true;
+    const base = item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const inputRe = new RegExp(`\\\\input\\{\\s*projeto/${base}(?:\\.tex)?\\s*\\}`);
+    return inputRe.test(mainActiveTxt);
+  });
+
+  const byChapter = [
+    ...readDirStats('capitulos'),
+    ...activeProjetoFiles
+  ];
   const byAppendix = [
     ...readDirStats('apendices'),
     ...readDirStats('anexos')

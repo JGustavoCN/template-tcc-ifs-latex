@@ -95,7 +95,9 @@
     rulecolor        = \color{codeFrame},
     framesep         = 6pt,
     xleftmargin      = 16pt,
+    xrightmargin     = 4pt,
     framexleftmargin = 16pt,
+    framexrightmargin = 4pt,
     breaklines       = true,
     breakatwhitespace= true,
     showstringspaces = false,
@@ -123,7 +125,27 @@
 % --- Referências e Hiperlinks ---
 \usepackage[style=abnt, justify, maxbibnames=99, sorting=nty]{biblatex}
 \setlength{\bibitemsep}{\baselineskip} % Espaçamento de 1 linha entre referências distintas (ABNT NBR 6023)
+\DefineBibliographyStrings{brazil}{%
+    bibliography = {REFERÊNCIAS},
+    references   = {REFERÊNCIAS},
+}
+\DefineBibliographyStrings{brazilian}{%
+    bibliography = {REFERÊNCIAS},
+    references   = {REFERÊNCIAS},
+}
 \addbibresource{referencias.bib}
+
+% Contagem automática de elementos flutuantes (para listas condicionais sem pacotes extras)
+\makeatletter
+\providecommand{\ifs@totalfigures}{0}
+\providecommand{\ifs@totalquadros}{0}
+\providecommand{\ifs@totaltables}{0}
+\AtEndDocument{%
+  \immediate\write\@auxout{\string\gdef\string\ifs@totalfigures{\arabic{figure}}}%
+  \immediate\write\@auxout{\string\gdef\string\ifs@totalquadros{\arabic{quadro}}}%
+  \immediate\write\@auxout{\string\gdef\string\ifs@totaltables{\arabic{table}}}%
+}
+\makeatother
 
 \usepackage{xurl}
 \urlstyle{same}
@@ -167,6 +189,24 @@
     \renewcommand{\listtablename}{LISTA DE TABELAS}
     \renewcommand{\listofquadrosname}{LISTA DE QUADROS}
     \renewcommand{\listadesiglasname}{LISTA DE ABREVIATURAS E SIGLAS}
+    \renewcommand{\apendicesname}{APÊNDICES}
+    \renewcommand{\anexosname}{ANEXOS}
+}
+
+% Garante cabeçalho limpo ABNT NBR 14724 (apenas número da página),
+% rótulos em caixa alta após o \AtBeginDocument do abntex2 e numeração contínua de Código
+\AtBeginDocument{%
+    \aliaspagestyle{abntheadings}{simple}%
+    \pagestyle{simple}%
+    \counterwithout{lstlisting}{chapter}%
+    \renewcommand{\bibname}{REFERÊNCIAS}%
+    \renewcommand{\contentsname}{SUMÁRIO}%
+    \renewcommand{\listfigurename}{LISTA DE FIGURAS}%
+    \renewcommand{\listtablename}{LISTA DE TABELAS}%
+    \renewcommand{\listofquadrosname}{LISTA DE QUADROS}%
+    \renewcommand{\listadesiglasname}{LISTA DE ABREVIATURAS E SIGLAS}%
+    \renewcommand{\apendicesname}{APÊNDICES}%
+    \renewcommand{\anexosname}{ANEXOS}%
 }
 
 \setlength{\beforechapskip}{18pt}
@@ -184,6 +224,7 @@
 % ==================================================================
 
 \renewcommand{\imprimircapa}{%
+  \hypersetup{pageanchor=false}%
   \begin{capa}%
     \center\bfseries % Todos os elementos da capa em negrito e centralizados (padrão institucional)
     \OnehalfSpacing
@@ -206,28 +247,162 @@
     {\normalsize\MakeUppercase{\imprimirlocal}\par}
     {\normalsize\imprimirdata\par}
   \end{capa}
+  \hypersetup{pageanchor=true}%
 }
 
 \makeatletter
-% --- Variáveis Opcionais de Banca e Aprovação (preenchidas em src/metadados.tex) ---
+% Alinha páginas exclusivas de flutuadores no topo (evita quadro/tabela solto no meio da página)
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt}
+% --- Modo do TCC (projeto = TCC 1 | final = TCC 2) ---
+\newif\ififsprojeto
+\ifsprojetofalse
+\newcommand{\@modotcc}{final}
+\newcommand{\modotcc}[1]{%
+  \renewcommand{\@modotcc}{#1}%
+  \def\ifs@tempmodo{#1}%
+  \def\ifs@tempprojeto{projeto}%
+  \ifx\ifs@tempmodo\ifs@tempprojeto
+    \ifsprojetotrue
+  \else
+    \ifsprojetofalse
+  \fi
+}
+\newcommand{\semodoprojeto}[2]{\ififsprojeto #1\else #2\fi}
+\newcommand{\semodofinal}[1]{\ififsprojeto\else #1\fi}
+
+% --- Identificação Institucional e Defesa (consumidos por LaTeX, Slides e Portal Web) ---
+\newcommand{\@instituicaosigla}{IFS}
+\newcommand{\instituicaosigla}[1]{\renewcommand{\@instituicaosigla}{#1}}
+\newcommand{\@defesastatus}{}
+\newcommand{\defesastatus}[1]{\renewcommand{\@defesastatus}{#1}}
+\newcommand{\@localdefesa}{}
+\newcommand{\localdefesa}[1]{\renewcommand{\@localdefesa}{#1}}
 \newcommand{\@dataaprovacao}{}
 \newcommand{\dataaprovacao}[1]{\renewcommand{\@dataaprovacao}{#1}}
+
+% --- Flexão de Gênero (Orientação e Banca Examinadora) ---
+\newif\ififs@orientadorfem \ifs@orientadorfemfalse
+\newif\ififs@coorientadorfem \ifs@coorientadorfemfalse
+\newif\ififs@bancaumfem \ifs@bancaumfemfalse
+\newif\ififs@bancadoisfem \ifs@bancadoisfemfalse
+\newif\ififs@bancatresfem \ifs@bancatresfemfalse
+
+\newcommand{\ifs@setfem}[2]{%
+  \def\ifs@val{#2}%
+  \def\ifs@sim{sim}%
+  \ifx\ifs@val\ifs@sim
+    \csname #1true\endcsname
+  \else
+    \csname #1false\endcsname
+  \fi
+}
+
+\newcommand{\orientadorfeminino}[1]{\ifs@setfem{ifs@orientadorfem}{#1}}
+\newcommand{\coorientadorfeminino}[1]{\ifs@setfem{ifs@coorientadorfem}{#1}}
+\newcommand{\bancaumfeminino}[1]{\ifs@setfem{ifs@bancaumfem}{#1}}
+\newcommand{\bancadoisfeminino}[1]{\ifs@setfem{ifs@bancadoisfem}{#1}}
+\newcommand{\bancatresfeminino}[1]{\ifs@setfem{ifs@bancatresfem}{#1}}
+
+\newcommand{\@rotuloorientador}{\ififs@orientadorfem Orientadora\else Orientador\fi}
+\newcommand{\@rotulocoorientador}{\ififs@coorientadorfem Coorientadora\else Coorientador\fi}
+\newcommand{\@rotulobancaum}{\ififs@bancaumfem Avaliadora\else Avaliador\fi}
+\newcommand{\@rotulobancadois}{\ififs@bancadoisfem Avaliadora\else Avaliador\fi}
+\newcommand{\@rotulobancatres}{\ififs@bancatresfem Avaliadora\else Avaliador\fi}
+
+% --- Variáveis Acadêmicas Estendidas (Portal Web & Slides — preenchidas em src/metadados.tex) ---
 \newcommand{\@orientadorinstituicao}{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
 \newcommand{\orientadorinstituicao}[1]{\renewcommand{\@orientadorinstituicao}{#1}}
+\newcommand{\@orientadorlattes}{}
+\newcommand{\orientadorlattes}[1]{\renewcommand{\@orientadorlattes}{#1}}
+\newcommand{\@orientadororcid}{}
+\newcommand{\orientadororcid}[1]{\renewcommand{\@orientadororcid}{#1}}
+\newcommand{\@orientadorarea}{}
+\newcommand{\orientadorarea}[1]{\renewcommand{\@orientadorarea}{#1}}
+\newcommand{\@orientadorcargo}{}
+\newcommand{\orientadorcargo}[1]{\renewcommand{\@orientadorcargo}{#1}}
+
 \newcommand{\@coorientadorinstituicao}{}
 \newcommand{\coorientadorinstituicao}[1]{\renewcommand{\@coorientadorinstituicao}{#1}}
+\newcommand{\@coorientadorlattes}{}
+\newcommand{\coorientadorlattes}[1]{\renewcommand{\@coorientadorlattes}{#1}}
+\newcommand{\@coorientadororcid}{}
+\newcommand{\coorientadororcid}[1]{\renewcommand{\@coorientadororcid}{#1}}
+\newcommand{\@coorientadorarea}{}
+\newcommand{\coorientadorarea}[1]{\renewcommand{\@coorientadorarea}{#1}}
+
 \newcommand{\@bancaum}{}
 \newcommand{\bancaum}[1]{\renewcommand{\@bancaum}{#1}}
 \newcommand{\@bancauminstituicao}{}
 \newcommand{\bancauminstituicao}[1]{\renewcommand{\@bancauminstituicao}{#1}}
+\newcommand{\@bancaumlattes}{}
+\newcommand{\bancaumlattes}[1]{\renewcommand{\@bancaumlattes}{#1}}
+\newcommand{\@bancaumorcid}{}
+\newcommand{\bancaumorcid}[1]{\renewcommand{\@bancaumorcid}{#1}}
+\newcommand{\@bancaumarea}{}
+\newcommand{\bancaumarea}[1]{\renewcommand{\@bancaumarea}{#1}}
+
 \newcommand{\@bancadois}{}
 \newcommand{\bancadois}[1]{\renewcommand{\@bancadois}{#1}}
 \newcommand{\@bancadoisinstituicao}{}
 \newcommand{\bancadoisinstituicao}[1]{\renewcommand{\@bancadoisinstituicao}{#1}}
+\newcommand{\@bancadoislattes}{}
+\newcommand{\bancadoislattes}[1]{\renewcommand{\@bancadoislattes}{#1}}
+\newcommand{\@bancadoisorcid}{}
+\newcommand{\bancadoisorcid}[1]{\renewcommand{\@bancadoisorcid}{#1}}
+\newcommand{\@bancadoisarea}{}
+\newcommand{\bancadoisarea}[1]{\renewcommand{\@bancadoisarea}{#1}}
+
 \newcommand{\@bancatres}{}
 \newcommand{\bancatres}[1]{\renewcommand{\@bancatres}{#1}}
 \newcommand{\@bancatresinstituicao}{}
 \newcommand{\bancatresinstituicao}[1]{\renewcommand{\@bancatresinstituicao}{#1}}
+\newcommand{\@bancatreslattes}{}
+\newcommand{\bancatreslattes}[1]{\renewcommand{\@bancatreslattes}{#1}}
+\newcommand{\@bancatresorcid}{}
+\newcommand{\bancatresorcid}[1]{\renewcommand{\@bancatresorcid}{#1}}
+\newcommand{\@bancatresarea}{}
+\newcommand{\bancatresarea}[1]{\renewcommand{\@bancatresarea}{#1}}
+
+% --- Artefatos Públicos do Trabalho (no-op no PDF LaTeX; lidos pelo Portal Web) ---
+% Uso em src/metadados.tex: \linkartefato[software]{Repositório do Protótipo}{https://github.com/...}
+\newcommand{\linkartefato}[3][]{}
+
+% --- Listas Pré-Textuais Condicionais (oculta listas sem elementos) ---
+\newcommand{\imprimirlistascondicionais}{%
+  \ifnum\numexpr\ifs@totalfigures\relax>0\relax
+    \pdfbookmark[0]{\listfigurename}{lof}%
+    \listoffigures*%
+    \cleardoublepage
+  \fi
+  \ifnum\numexpr\ifs@totalquadros\relax>0\relax
+    \pdfbookmark[0]{\listofquadrosname}{loq}%
+    \listofquadros*%
+    \cleardoublepage
+  \fi
+  \ifnum\numexpr\ifs@totaltables\relax>0\relax
+    \pdfbookmark[0]{\listtablename}{lot}%
+    \listoftables*%
+    \cleardoublepage
+  \fi
+}
+
+% --- Lista de Siglas Desacoplada (prioriza src/pre-textuais/siglas.tex; retrocompatível com src/siglas.tex) ---
+\newif\ififssiglasimpressas
+\ifssiglasimpressasfalse
+\newcommand{\imprimirlistadesiglas}{%
+  \ififssiglasimpressas\else
+    \IfFileExists{pre-textuais/siglas.tex}{%
+      \ifssiglasimpressastrue
+      \input{pre-textuais/siglas}%
+    }{%
+      \IfFileExists{siglas.tex}{%
+        \ifssiglasimpressastrue
+        \input{siglas}%
+      }{}%
+    }%
+  \fi
+}
 
 \renewcommand{\imprimirfolhaderosto}{%
   \begin{folhaderosto}
@@ -250,10 +425,10 @@
         \normalsize
         \imprimirpreambulo\par
         \vspace{0.5cm}
-        Orientador: \imprimirorientador
+        \@rotuloorientador: \imprimirorientador
         \ifdefempty{\imprimircoorientador}{}{%
             \par\vspace{0.2cm}
-            Coorientador: \imprimircoorientador
+            \@rotulocoorientador: \imprimircoorientador
         }
     \end{minipage}
     \end{flushright}
@@ -266,7 +441,9 @@
 }
 
 % --- Folha de Aprovação Institucional (IFS / ABNT NBR 14724) ---
+% Omitida automaticamente quando \modotcc{projeto} (TCC 1) estiver ativo.
 \newcommand{\imprimirfolhadeaprovacao}{%
+  \ififsprojeto\relax\else
   \begin{folhadeaprovacao}
     \begin{center}
       {\normalsize\MakeUppercase{\imprimirautor}\par}
@@ -290,18 +467,18 @@
     \setlength{\ABNTEXsignwidth}{11cm}
     \setlength{\ABNTEXsignthickness}{0.8pt}
     \setlength{\ABNTEXsignskip}{0.9cm}
-    \assinatura{\textbf{\imprimirorientador} (Orientador) \\ \@orientadorinstituicao}
+    \assinatura{\textbf{\imprimirorientador} (\@rotuloorientador) \\ \@orientadorinstituicao}
     \ifdefempty{\imprimircoorientador}{}{%
-      \assinatura{\textbf{\imprimircoorientador} (Coorientador) \\ \@coorientadorinstituicao}%
+      \assinatura{\textbf{\imprimircoorientador} (\@rotulocoorientador) \\ \@coorientadorinstituicao}%
     }
     \ifdefempty{\@bancaum}{}{%
-      \assinatura{\textbf{\@bancaum} (Avaliador) \\ \@bancauminstituicao}%
+      \assinatura{\textbf{\@bancaum} (\@rotulobancaum) \\ \@bancauminstituicao}%
     }
     \ifdefempty{\@bancadois}{}{%
-      \assinatura{\textbf{\@bancadois} (Avaliador) \\ \@bancadoisinstituicao}%
+      \assinatura{\textbf{\@bancadois} (\@rotulobancadois) \\ \@bancadoisinstituicao}%
     }
     \ifdefempty{\@bancatres}{}{%
-      \assinatura{\textbf{\@bancatres} (Avaliador) \\ \@bancatresinstituicao}%
+      \assinatura{\textbf{\@bancatres} (\@rotulobancatres) \\ \@bancatresinstituicao}%
     }
     \vfill
     \begin{center}
@@ -309,6 +486,7 @@
       {\normalsize\imprimirdata\par}
     \end{center}
   \end{folhadeaprovacao}
+  \fi
 }
 
 % --- Ficha Catalográfica (PDF fornecido pela biblioteca do IFS) ---

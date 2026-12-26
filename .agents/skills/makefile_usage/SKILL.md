@@ -13,7 +13,13 @@ Garantir que a compilação do TCC seja feita de forma determinística e automat
 
 - **Compilar o TCC em LaTeX (enxuto):** `make build` (ou `.\make.bat build` no Windows).
 - **Compilar diagramas Mermaid em PDF:** `make figures` (ou `.\make.bat figures`).
-- **Diagnóstico inteligente & Auditoria ABNT:** `make check` (ou `.\make.bat check`).
+- **Diagnóstico inteligente & Auditoria ABNT (siglas, NBR 10520:2023, sincronia):** `make check` (ou `.\make.bat check --strict`).
+- **Inicializar projeto (TCC 1 ou TCC 2 + README):** `make init` (ou `.\make.bat init`).
+- **Ecossistema da banca (OpenAlex/Lattes/sync/crossref):** `make banca ARGS="init|fetch|import-lattes|sync|crossref"` (ou `.\make.bat banca ...`).
+- **Compilar slides Beamer 16:9:** `make slides` (ou `.\make.bat slides`).
+- **Gerar Portal Web (GitHub Pages):** `make portal` (ou `.\make.bat portal`).
+- **Importar referência via DOI:** `make add-ref DOI=<DOI>` (ou `.\make.bat add-ref <DOI>`).
+- **Atualizar template com segurança:** `make update` (ou `.\make.bat update --auto` / `--prune-backups`).
 - **Pipeline completo (figures -> build -> clean):** `make all` (ou `.\make.bat all`).
 - **Limpar arquivos auxiliares:** `make clean` (ou `.\make.bat clean`).
 - **Limpeza completa (inclusive PDF):** `make cleanall` (ou `.\make.bat cleanall`).

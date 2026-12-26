@@ -16,7 +16,7 @@ Sempre que concluir um fluxo substancial ou resolver comentários, gere um relat
 1. **O que foi feito:** Resumo das alterações de conteúdo e decisões tomadas.
 2. **Onde foi feito:** Uma lista de quais arquivos `.tex` foram modificados (ex: `src/capitulos/01-introducao.tex`).
 3. **Status da Nuvem:** Resumo de quais comentários do Docs foram resolvidos e quais ferramentas foram usadas no Google Workspace.
-4. **Status do Build & Deploy:** Confirmação explícita de que o PDF compilou limpo e de que a sincronização via `sync_pdf_to_drive` foi um sucesso.
+4. **Status do Build & Deploy:** Confirmação explícita do `make check --strict` (erros, avisos, siglas, NBR 10520:2023 e sincronia) e, quando aplicável, de `make slides`, `make portal` e `sync_pdf_to_drive`.
 
 ## Format Guidelines
 

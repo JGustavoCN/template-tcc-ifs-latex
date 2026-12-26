@@ -19,6 +19,8 @@ if "%1"=="slides" goto slides
 if "%1"=="portal" goto portal
 if "%1"=="diff" goto diff
 if "%1"=="add-ref" goto addref
+if "%1"=="init" goto init
+if "%1"=="banca" goto banca
 if "%1"=="update" goto update
 if "%1"=="all" goto all
 if "%1"=="clean" goto clean
@@ -164,6 +166,24 @@ if %ERRORLEVEL% NEQ 0 (
 node scripts\add_doi.js %2 %3 %4 %5 %6
 goto :eof
 
+:init
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [AVISO] Node.js nao foi encontrado no sistema.
+    exit /b 1
+)
+node scripts\init_project.js %2 %3 %4 %5 %6 %7 %8 %9
+goto :eof
+
+:banca
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [AVISO] Node.js nao foi encontrado no sistema.
+    exit /b 1
+)
+node scripts\banca.js %2 %3 %4 %5 %6 %7 %8 %9
+goto :eof
+
 :update
 where node >nul 2>nul
 if %ERRORLEVEL% NEQ 0 (
@@ -201,7 +221,9 @@ echo   .\make.bat slides   - Compila os slides Beamer da banca em slides\build\a
 echo   .\make.bat portal   - Gera o portal web interativo em public\ (GitHub Pages).
 echo   .\make.bat diff     - Exibe word-diff por secao e gera relatorio visual (--html / --md).
 echo   .\make.bat add-ref  - Importa referencia ABNT via DOI para src\referencias.bib.
-echo   .\make.bat update   - Atualiza o template com seguranca (--auto / --wizard / --dry-run / --rollback).
+echo   .\make.bat init     - Assistente de inicio (TCC 1 projeto ou TCC 2 final + README).
+echo   .\make.bat banca    - Ecossistema da banca (init, fetch, import-lattes, sync, crossref).
+echo   .\make.bat update   - Atualiza o template com seguranca (--auto / --dry-run / --prune-backups).
 echo   .\make.bat all      - Executa figures -^> build -^> clean (pipeline completo)
 echo   .\make.bat clean    - Remove arquivos temporarios (.aux, .log, .bbl, etc).
 echo   .\make.bat cleanall - Remove todos os arquivos gerados (incluindo .pdf).

@@ -81,15 +81,19 @@ Toda nova entrada no `.bib` deve conter todos os campos obrigatórios da ABNT:
   }
   ```
 
-### 4. Casamento de Citação no Texto (ABNT NBR 10520)
+### 4. Casamento de Citação no Texto (ABNT NBR 10520:2023 e NBR 6023)
 No corpo dos capítulos em `src/capitulos/`:
 - **Citação indireta entre parênteses (fim de frase):**
-  - Use `\cite{chave}` -> Produz: *(SILVA, 2026)*.
+  - Use `\cite{chave}` -> Produz: *(Silva, 2026)* ou *(Brasil, 2024)* — **somente inicial maiúscula** na NBR 10520:2023!
 - **Citação com o autor integrando o texto (no discurso):**
   - Use `\citeonline{chave}` ou `\textcite{chave}` -> Produz: *segundo Silva (2026)*.
+- **Órgãos públicos, jurisdições e entidades no `.bib` (regra crítica):**
+  - **Nome por extenso / jurisdição:** grave em capitalização normal (`author = {Brasil}` ou `author = {{Brasil. Ministério da Educação}}` + `shortauthor = {Brasil}`). **NÃO** grave `BRASIL` todo em maiúsculas no `.bib`, pois o `biblatex-abnt` preserva na citação exatamente a caixa gravada no `.bib` e **só converte automaticamente para `BRASIL.` / `SILVA,` na lista final de Referências (NBR 6023)**.
+  - **Siglas institucionais:** use chaves duplas e mantenha em caixa alta com `shortauthor` quando útil — ex.: `author = {{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe}}, shortauthor = {{IFS}}` -> citação *(IFS, 2024)*.
+  - O comando `make check` alerta automaticamente entradas suspeitas em caixa alta (`[BIB - NBR 10520:2023]`). Para exceções legítimas, adicione `% check-ignore: bib-case` acima da entrada.
 - **Regra de Ouro:** Jamais crie ou altere uma citação no texto sem antes garantir a entrada no `src/referencias.bib`.
 
 ### 5. Auditoria Obrigatória pós-edição
 Após qualquer inclusão de citações ou edição no `.bib`:
-- Execute `make check` (ou `node scripts/check.js --json`).
-- O auditor verificará se o compilador LaTeX e o Biber resolveram todas as referências sem deixar chaves órfãs (`missingCitations` ou `LaTeX Warning: Citation undefined`).
+- Execute `make check` (ou `make check ARGS="--strict"` / `node scripts/check.js --json`).
+- O auditor verificará se o compilador LaTeX e o Biber resolveram todas as referências sem chaves órfãs (`missingCitations`) e se não há `author` em caixa alta indevida pela NBR 10520:2023.

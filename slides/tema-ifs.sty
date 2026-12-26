@@ -1,20 +1,29 @@
 % ==============================================================================
 % tema-ifs.sty — Tema Beamer 16:9 Institucional do IFS (100% compatível com pdflatex)
 % ==============================================================================
-\ProvidesPackage{tema-ifs}[2026/11/23 Tema Beamer Institucional do IFS]
+% Recursos principais (v3.0.0):
+%   - Paleta institucional refinada do IFS (Verde + Grafite + Neutros Sóbrios)
+%   - Macro \carregarmetadadostcc{../src/metadados.tex} (100% LaTeX, zero Node)
+%   - Rodapé central dinâmico (\setifsfootline{...} ou automático via metadados)
+%   - Controle de backups (\backupbegin / \refsbegin / \backupend) congelando X/N
+%   - Slide de encerramento padronizado (\ifsslideencerramento[atalhos])
+%   - Cartão de destaque métrico (\metriccard{valor}{legenda})
+% ==============================================================================
+\ProvidesPackage{tema-ifs}[2026/12/25 Tema Beamer Institucional do IFS v3.0]
 
 \RequirePackage{tikz}
 \RequirePackage{xcolor}
 \RequirePackage{booktabs}
+\RequirePackage{etoolbox}
 
 % Paleta Institucional do IFS (Verde + Grafite + Neutros Sóbrios)
-\definecolor{IFSVerde}{HTML}{006B3F}
-\definecolor{IFSVerdeClaro}{HTML}{10B981}
-\definecolor{IFSVerdeSuave}{HTML}{ECFDF5}
+\definecolor{IFSVerde}{HTML}{359830}
+\definecolor{IFSVerdeClaro}{HTML}{72B96D}
+\definecolor{IFSVerdeSuave}{HTML}{EFF8EE}
 \definecolor{IFSGrafite}{HTML}{0F172A}
 \definecolor{IFSCinzaTexto}{HTML}{334155}
 \definecolor{IFSCinzaClaro}{HTML}{E2E8F0}
-\definecolor{IFSVermelho}{HTML}{B91C1C}
+\definecolor{IFSVermelho}{HTML}{C90C0F}
 \definecolor{IFSFundo}{HTML}{FFFFFF}
 
 % Base limpa sem poluição visual
@@ -40,12 +49,13 @@
 \setbeamercolor{subsection in toc}{fg=IFSCinzaTexto}
 
 % Tipografia limpa (100% pdflatex, sem avisos de fontes externas)
-\setbeamerfont{title}{size=\LARGE, series=\bfseries}
-\setbeamerfont{subtitle}{size=\normalsize, series=\mdseries}
+\setbeamerfont{title}{size=\Large, series=\bfseries}
+\setbeamerfont{subtitle}{size=\small, series=\mdseries}
 \setbeamerfont{frametitle}{size=\Large, series=\bfseries}
 \setbeamerfont{framesubtitle}{size=\small, series=\mdseries}
 \setbeamerfont{block title}{size=\normalsize, series=\bfseries}
 \setbeamerfont{footline}{size=\scriptsize}
+\setlength{\emergencystretch}{3pt}
 \setbeamerfont{bibliography item}{size=\footnotesize}
 \setbeamerfont{bibliography entry author}{size=\footnotesize}
 \setbeamerfont{bibliography entry title}{size=\footnotesize}
@@ -56,6 +66,7 @@
 \setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[IFSVerde] (0,0) circle (2pt);}}
 \setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\draw[IFSVerdeClaro, thick] (0,0) circle (1.8pt);}}
 \setbeamertemplate{enumerate item}{\textbf{\color{IFSVerde}\insertenumlabel.}}
+\setlength{\itemsep}{0.2em}
 
 % Blocos sóbrios (sem sombras 3D pesadas)
 \setbeamercolor{block title}{fg=IFSVerde, bg=IFSVerdeSuave}
@@ -67,30 +78,274 @@
 \setbeamertemplate{blocks}[rounded][shadow=false]
 
 % Margens confortáveis em 16:9
-\setbeamersize{text margin left=1.0cm, text margin right=1.0cm}
+\setbeamersize{text margin left=1.25cm, text margin right=1.25cm}
 
 % Cabeçalho de cada slide (Frametitle com faixa institucional e linha divisória)
 \setbeamertemplate{frametitle}{%
+  \vspace*{0.90cm}%
   \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, ht=1.15cm, dp=0.25cm, leftskip=1.0cm, rightskip=1.0cm]{frametitle}%
-    \usebeamerfont{frametitle}\insertframetitle%
+  \begin{beamercolorbox}[wd=\paperwidth, sep=0pt, leftskip=1.25cm, rightskip=1.25cm]{frametitle}%
+    \vspace*{0.22cm}%
+    {\usebeamerfont{frametitle}\insertframetitle\par}%
     \ifx\insertframesubtitle\@empty\else%
-      \par\vspace{1pt}{\usebeamerfont{framesubtitle}\color{IFSCinzaTexto}\insertframesubtitle}%
+      \vspace{4pt}%
+      {\usebeamerfont{framesubtitle}\color{IFSCinzaTexto}\insertframesubtitle\par}%
     \fi%
+    \vspace*{0.22cm}%
   \end{beamercolorbox}%
   \nointerlineskip%
-  \begin{tikzpicture}[remember picture]
-    \fill[IFSVerde] (0,0) rectangle (2.6cm, 1.8pt);
-    \fill[IFSCinzaClaro] (2.6cm,0) rectangle (\paperwidth, 0.8pt);
-  \end{tikzpicture}%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2pt, dp=0pt]{frametitle}%
+    \begin{tikzpicture}
+      \fill[IFSVerde] (0,0) rectangle (2.6cm, 1.8pt);
+      \fill[IFSCinzaClaro] (2.6cm,0) rectangle (\paperwidth, 0.8pt);
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
 }
+
+% ==============================================================================
+% INTEGRAÇÃO NATIVA COM ../src/metadados.tex (Fonte Única de Verdade — Zero Node)
+% ==============================================================================
+\makeatletter
+\newcommand{\ifsfootlinecenter}{\ifx\insertshorttitle\@empty IFS\else\insertshorttitle\fi}
+\newcommand{\setifsfootline}[1]{\renewcommand{\ifsfootlinecenter}{#1}}
+
+\newif\ififs@meta@projeto \ifs@meta@projetofalse
+\newif\ififs@meta@orientadorfem \ifs@meta@orientadorfemfalse
+\newif\ififs@meta@coorientadorfem \ifs@meta@coorientadorfemfalse
+\newif\ififs@meta@bancaumfem \ifs@meta@bancaumfemfalse
+\newif\ififs@meta@bancadoisfem \ifs@meta@bancadoisfemfalse
+\newif\ififs@meta@bancatresfem \ifs@meta@bancatresfemfalse
+
+\newcommand{\ifs@meta@sigla}{IFS}
+\newcommand{\ifs@meta@titulo}{Trabalho de Conclusão de Curso}
+\newcommand{\ifs@meta@autor}{Autor}
+\newcommand{\ifs@meta@local}{}
+\newcommand{\ifs@meta@data}{\the\year}
+\newcommand{\ifs@meta@instituicao}{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe}
+\newcommand{\ifs@meta@tipo}{Trabalho de Conclusão de Curso}
+\newcommand{\ifs@meta@orientador}{}
+\newcommand{\ifs@meta@coorientador}{}
+\newcommand{\ifs@meta@dataaprovacao}{}
+\newcommand{\ifs@meta@localdefesa}{}
+\newcommand{\ifs@meta@defesastatus}{}
+\newcommand{\ifs@meta@bancaum}{}
+\newcommand{\ifs@meta@bancadois}{}
+\newcommand{\ifs@meta@bancatres}{}
+
+\newcommand{\ifs@meta@setfem}[2]{%
+  \def\ifs@tmpval{#2}%
+  \def\ifs@tmpsim{sim}%
+  \ifx\ifs@tmpval\ifs@tmpsim
+    \csname #1true\endcsname
+  \else
+    \csname #1false\endcsname
+  \fi
+}
+
+% Verifica se uma string contém \underline (para ignorar placeholder de data em branco)
+\newif\ififs@hasunderline
+\def\ifs@checkunderline#1{\ifs@hasunderlinefalse\ifs@chk@ul#1\underline\ifs@end}
+\def\ifs@chk@ul#1\underline#2\ifs@end{%
+  \ifx\relax#2\relax\else\ifs@hasunderlinetrue\fi%
+}
+
+% Helpers públicos para uso opcional no apresentacao.tex
+\newcommand{\semodoprojeto}[2]{\ififs@meta@projeto #1\else #2\fi}
+\newcommand{\semodofinal}[1]{\ififs@meta@projeto\else #1\fi}
+\newcommand{\ifstitulo}{\ifs@meta@titulo}
+\newcommand{\ifsautor}{\ifs@meta@autor}
+\newcommand{\ifsorientador}{\ifs@meta@orientador}
+\newcommand{\ifsdata}{\ifs@meta@data}
+\newcommand{\ifslocal}{\ifs@meta@local}
+\newcommand{\ifsrotuloorientador}{\ififs@meta@orientadorfem Orientadora\else Orientador\fi}
+\newcommand{\ifsrotulocoorientador}{\ififs@meta@coorientadorfem Coorientadora\else Coorientador\fi}
+
+\newcommand{\carregarmetadadostcc}[1]{%
+  \begingroup
+    % Receptores compatíveis com todas as macros de src/metadados.tex
+    \def\modotcc##1{%
+      \def\ifs@tmpmod{##1}%
+      \def\ifs@tmpproj{projeto}%
+      \ifx\ifs@tmpmod\ifs@tmpproj\global\ifs@meta@projetotrue\else\global\ifs@meta@projetofalse\fi
+    }%
+    \def\semodoprojeto##1##2{\ififs@meta@projeto ##1\else ##2\fi}%
+    \def\semodofinal##1{\ififs@meta@projeto\else ##1\fi}%
+    \def\instituicaosigla##1{\gdef\ifs@meta@sigla{##1}}%
+    \def\titulo##1{\gdef\ifs@meta@titulo{##1}}%
+    \def\autor##1{\gdef\ifs@meta@autor{##1}}%
+    \def\local##1{\gdef\ifs@meta@local{##1}}%
+    \def\data##1{\gdef\ifs@meta@data{##1}}%
+    \long\def\instituicao##1{\gdef\ifs@meta@instituicao{##1}}%
+    \def\tipotrabalho##1{\gdef\ifs@meta@tipo{##1}}%
+    \long\def\preambulo##1{}%
+    \def\orientador##1{\gdef\ifs@meta@orientador{##1}}%
+    \def\orientadorinstituicao##1{}%
+    \def\orientadorfeminino##1{\ifs@meta@setfem{ifs@meta@orientadorfem}{##1}}%
+    \def\orientadorlattes##1{}%
+    \def\orientadororcid##1{}%
+    \def\orientadorarea##1{}%
+    \def\orientadorcargo##1{}%
+    \def\coorientador##1{\gdef\ifs@meta@coorientador{##1}}%
+    \def\coorientadorinstituicao##1{}%
+    \def\coorientadorfeminino##1{\ifs@meta@setfem{ifs@meta@coorientadorfem}{##1}}%
+    \def\coorientadorlattes##1{}%
+    \def\coorientadororcid##1{}%
+    \def\coorientadorarea##1{}%
+    \def\defesastatus##1{\gdef\ifs@meta@defesastatus{##1}}%
+    \def\localdefesa##1{\gdef\ifs@meta@localdefesa{##1}}%
+    \def\dataaprovacao##1{\gdef\ifs@meta@dataaprovacao{##1}}%
+    \def\bancaum##1{\gdef\ifs@meta@bancaum{##1}}%
+    \def\bancauminstituicao##1{}%
+    \def\bancaumfeminino##1{\ifs@meta@setfem{ifs@meta@bancaumfem}{##1}}%
+    \def\bancaumlattes##1{}%
+    \def\bancaumorcid##1{}%
+    \def\bancaumarea##1{}%
+    \def\bancadois##1{\gdef\ifs@meta@bancadois{##1}}%
+    \def\bancadoisinstituicao##1{}%
+    \def\bancadoisfeminino##1{\ifs@meta@setfem{ifs@meta@bancadoisfem}{##1}}%
+    \def\bancadoislattes##1{}%
+    \def\bancadoisorcid##1{}%
+    \def\bancadoisarea##1{}%
+    \def\bancatres##1{\gdef\ifs@meta@bancatres{##1}}%
+    \def\bancatresinstituicao##1{}%
+    \def\bancatresfeminino##1{\ifs@meta@setfem{ifs@meta@bancatresfem}{##1}}%
+    \def\bancatreslattes##1{}%
+    \def\bancatresorcid##1{}%
+    \def\bancatresarea##1{}%
+    \newcommand{\linkartefato}[3][]{}%
+    % Carrega o arquivo sem afetar macros globais fora do grupo
+    \IfFileExists{#1}{\input{#1}}{}%
+  \endgroup
+  % Aplica automaticamente nos metadados nativos do Beamer (seguros para hyperref/PDF)
+  \title[\ifs@meta@sigla\ -- Defesa de TCC]{\ifs@meta@titulo}%
+  \subtitle{\ifs@meta@tipo}%
+  \author[\ifs@meta@autor]{%
+    \ifs@meta@autor%
+    \ifdefempty{\ifs@meta@orientador}{}{%
+      \\[3pt]{\footnotesize\normalfont\ifsrotuloorientador: \ifs@meta@orientador}%
+    }%
+    \ifdefempty{\ifs@meta@coorientador}{}{%
+      \\[1pt]{\scriptsize\normalfont\ifsrotulocoorientador: \ifs@meta@coorientador}%
+    }%
+  }%
+  \institute[\ifs@meta@sigla]{%
+    \begingroup\let\par\newline\ifs@meta@instituicao\endgroup%
+  }%
+  % Se \dataaprovacao estiver vazia ou ainda com \underline (placeholder), usa Local, Ano
+  \ifdefempty{\ifs@meta@dataaprovacao}{%
+    \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\ $\cdot$\ \ifs@meta@data}}%
+  }{%
+    \expandafter\ifs@checkunderline\expandafter{\ifs@meta@dataaprovacao}%
+    \ififs@hasunderline
+      \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\ $\cdot$\ \ifs@meta@data}}%
+    \else
+      \date{\ifs@meta@dataaprovacao}%
+    \fi
+  }%
+  % Rodapé central automático (evita hardcode de campus/curso)
+  \renewcommand{\ifsfootlinecenter}{\ifs@meta@sigla\ifdefempty{\ifs@meta@local}{}{ $\cdot$ \ifs@meta@local}}%
+}
+
+% Controle de slides de backup (congela o total de quadros principais no rodapé)
+\newif\ififsbackup
+\ifsbackupfalse
+\newif\ififsrefs
+\ifsrefsfalse
+\newcommand{\ifsmainframenumber}{\inserttotalframenumber}
+\newcommand{\backupbegin}{%
+  \ifsbackuptrue%
+  \ifsrefsfalse%
+  \immediate\write\@auxout{\string\gdef\string\ifsmainframenumber{\arabic{framenumber}}}%
+  \setcounter{framenumber}{0}%
+}
+\newcommand{\refsbegin}{\ifsrefstrue}
+\newcommand{\backupend}{\ifsbackupfalse\ifsrefsfalse}
+
+% Helper para exibir o logotipo oficial com fallback automático
+\newcommand{\ifs@renderlogo}[1]{%
+  \IfFileExists{../resources/institucional/identidade-visual/IFS-horizontal-01.png}{%
+    \begin{tikzpicture}
+      \node[fill=white, rounded corners=5pt, inner sep=6pt] {%
+        \includegraphics[width=#1]{../resources/institucional/identidade-visual/IFS-horizontal-01.png}%
+      };
+    \end{tikzpicture}%
+  }{%
+    \IfFileExists{../src/logo_ifs.png}{%
+      \begin{tikzpicture}
+        \node[fill=white, rounded corners=5pt, inner sep=6pt] {%
+          \includegraphics[width=#1]{../src/logo_ifs.png}%
+        };
+      \end{tikzpicture}%
+    }{}%
+  }%
+}
+
+% Slide de Encerramento Institucional Padronizado (consome metadados + atalhos opcionais)
+\newcommand{\ifsslideencerramento}[1][]{%
+  \begin{frame}[plain]
+    \hypertarget{fim}{}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[IFSGrafite] (current page.south west) rectangle (current page.north east);
+      \fill[IFSVerde] (current page.south west) rectangle ([xshift=0.55cm]current page.north west);
+    \end{tikzpicture}
+    \vspace*{0.7cm}
+    \centering
+    \ifs@renderlogo{3.0cm}\par
+    \vspace{0.18cm}
+    {\Large\bfseries\color{IFSFundo}Obrigado!\par}
+    {\small\color{IFSVerdeClaro}Perguntas e considerações da banca examinadora\par}
+    \vspace{0.20cm}
+    {\footnotesize\color{IFSFundo}\textbf{\ifs@meta@autor}\par}
+    \ifdefempty{\ifs@meta@orientador}{}{%
+      {\scriptsize\color{IFSCinzaClaro}\ifsrotuloorientador: \ifs@meta@orientador\par}%
+    }
+    \ifdefempty{\ifs@meta@coorientador}{}{%
+      {\scriptsize\color{IFSCinzaClaro}\ifsrotulocoorientador: \ifs@meta@coorientador\par}%
+    }
+    {\scriptsize\color{IFSCinzaClaro}\begingroup\def\par{ $\cdot$ }\ifs@meta@instituicao\endgroup\par}
+    \ifboolexpr{ not test {\ifdefempty{\ifs@meta@bancaum}} or not test {\ifdefempty{\ifs@meta@bancadois}} or not test {\ifdefempty{\ifs@meta@bancatres}} }{%
+      {\scriptsize\color{IFSCinzaClaro}Banca: %
+        \ifs@meta@bancaum%
+        \ifboolexpr{ not test {\ifdefempty{\ifs@meta@bancaum}} and not test {\ifdefempty{\ifs@meta@bancadois}} }{ $\cdot$ }{}%
+        \ifs@meta@bancadois%
+        \ifboolexpr{ (not test {\ifdefempty{\ifs@meta@bancaum}} or not test {\ifdefempty{\ifs@meta@bancadois}}) and not test {\ifdefempty{\ifs@meta@bancatres}} }{ $\cdot$ }{}%
+        \ifs@meta@bancatres%
+      \par}%
+    }{}
+    {\scriptsize\color{IFSCinzaClaro}\insertdate\par}
+    \ifstrempty{#1}{}{%
+      \vspace{0.18cm}
+      {\tiny\color{IFSCinzaClaro}Apoio: #1\par}%
+    }
+    \vfill
+  \end{frame}
+}
+\makeatother
 
 % Rodapé minimalista com barra de progresso e numeração (oculto no slide de título)
 \setbeamertemplate{footline}{%
-  \ifnum\theframenumber>1\relax%
+  \ififsbackup%
     \leavevmode%
     \hbox{\begin{tikzpicture}%
-      \pgfmathsetmacro{\progress}{min(1, (\insertframenumber - 1) / max(1, \inserttotalframenumber - 1))}%
+      \fill[IFSVerdeClaro] (0,0) rectangle (\paperwidth, 1.5pt);%
+    \end{tikzpicture}}%
+    \par\nointerlineskip%
+    \hbox{%
+      \begin{beamercolorbox}[wd=0.38\paperwidth, ht=0.38cm, dp=0.14cm, leftskip=1.0cm]{footline}%
+        \color{IFSCinzaTexto}\insertshortauthor%
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=0.47\paperwidth, ht=0.38cm, dp=0.14cm, center]{footline}%
+        \hyperlink{fim}{\color{IFSCinzaTexto}$\leftarrow$\,Voltar ao encerramento}%
+      \end{beamercolorbox}%
+      \begin{beamercolorbox}[wd=0.15\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
+        \hfill\ififsrefs\textbf{\color{IFSVerde}Referências}\else\textbf{\color{IFSVerde}Backup~B\insertframenumber}\fi%
+      \end{beamercolorbox}%
+    }%
+    \vspace*{0.8cm}%
+  \else\ifnum\theframenumber>1\relax%
+    \leavevmode%
+    \hbox{\begin{tikzpicture}%
+      \pgfmathsetmacro{\progress}{min(1, (\insertframenumber - 1) / max(1, \ifsmainframenumber - 1))}%
       \fill[IFSCinzaClaro] (0,0) rectangle (\paperwidth, 1.5pt);%
       \fill[IFSVerdeClaro] (0,0) rectangle (\progress*\paperwidth, 1.5pt);%
     \end{tikzpicture}}%
@@ -100,57 +355,51 @@
         \color{IFSCinzaTexto}\insertshortauthor%
       \end{beamercolorbox}%
       \begin{beamercolorbox}[wd=0.47\paperwidth, ht=0.38cm, dp=0.14cm, center]{footline}%
-        \color{IFSCinzaTexto}\insertshorttitle%
+        \color{IFSCinzaTexto}\ifsfootlinecenter%
       \end{beamercolorbox}%
       \begin{beamercolorbox}[wd=0.15\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
-        \hfill\textbf{\color{IFSVerde}\insertframenumber}\color{IFSCinzaTexto}\,/\,\inserttotalframenumber%
+        \hfill\textbf{\color{IFSVerde}\insertframenumber}\color{IFSCinzaTexto}\,/\,\ifsmainframenumber%
       \end{beamercolorbox}%
     }%
-  \fi%
+    \vspace*{0.8cm}%
+  \fi\fi%
 }
 
 % Slide de Capa Institucional do IFS (Faixa verde à esquerda + painel elegante)
 \setbeamertemplate{title page}{%
   \begin{tikzpicture}[remember picture, overlay]
-    % Fundo principal verde institucional escuro
     \fill[IFSGrafite] (current page.south west) rectangle (current page.north east);
-    % Faixa vertical verde institucional à esquerda
     \fill[IFSVerde] (current page.south west) rectangle ([xshift=0.55cm]current page.north west);
-    % Detalhe geométrico sutil no canto superior direito
     \fill[IFSVerde, opacity=0.22] ([xshift=-4.2cm]current page.north east) -- (current page.north east) -- ([yshift=-4.2cm]current page.north east) -- cycle;
     \fill[IFSVerdeClaro, opacity=0.14] ([xshift=-2.4cm]current page.north east) -- (current page.north east) -- ([yshift=-2.4cm]current page.north east) -- cycle;
   \end{tikzpicture}%
-  \vspace{0.3cm}%
+  \vspace*{0.72cm}%
+  \setlength{\columnsep}{0pt}%
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.76\textwidth}
+    \begin{column}{0.72\textwidth}
       {\footnotesize\bfseries\color{IFSVerdeClaro}\insertinstitute\par}%
-      \vspace{0.65cm}%
-      {\usebeamerfont{title}\color{IFSFundo}\inserttitle\par}%
+      \vspace{0.35cm}%
+      {\large\bfseries\raggedright\color{IFSFundo}\inserttitle\par}%
       \ifx\insertsubtitle\@empty\else%
-        \vspace{0.25cm}%
-        {\usebeamerfont{subtitle}\color{IFSCinzaClaro}\insertsubtitle\par}%
+        \vspace{0.20cm}%
+        {\usebeamerfont{subtitle}\raggedright\color{IFSCinzaClaro}\insertsubtitle\par}%
       \fi%
-      \vspace{0.45cm}%
+      \vspace{0.30cm}%
       \begin{tikzpicture}
         \fill[IFSVerdeClaro] (0,0) rectangle (3.2cm, 2pt);
       \end{tikzpicture}\par%
-      \vspace{0.35cm}%
-      {\normalsize\color{IFSFundo}\textbf{\insertauthor}\par}%
       \vspace{0.25cm}%
+      {\normalsize\color{IFSFundo}\textbf{\insertauthor}\par}%
+      \vspace{0.18cm}%
       {\small\color{IFSCinzaClaro}\insertdate\par}%
     \end{column}
-    \begin{column}{0.22\textwidth}
+    \begin{column}{0.28\textwidth}
       \centering
-      \IfFileExists{../src/logo_ifs.png}{%
-        \vspace{0.2cm}%
-        \begin{tikzpicture}
-          \node[fill=white, rounded corners=6pt, inner sep=8pt] {%
-            \includegraphics[width=0.78\linewidth]{../src/logo_ifs.png}%
-          };
-        \end{tikzpicture}%
-      }{}%
+      \vspace{0.15cm}%
+      \csname ifs@renderlogo\endcsname{0.84\linewidth}%
     \end{column}
   \end{columns}%
+  \vfill%
 }
 
 % Slide de divisão automática de seção (opcional via \AtBeginSection)

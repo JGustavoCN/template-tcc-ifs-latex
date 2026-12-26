@@ -117,8 +117,26 @@ class TCCChecker {
         prohibitedDashes: [],
         archaicTermIssues: [],
         denseParagraphIssues: []
-      }
+      },
+      acronymsAudit: {
+        source: null,
+        declaredCount: 0,
+        outOfOrder: [],
+        missingFromList: [],
+        unusedInText: [],
+        unexpandedFirstUse: []
+      },
+      bibAbnt2023Issues: [],
+      syncIssues: []
     };
+  }
+
+  /**
+   * Emite aviso ou promove para erro fatal quando --strict está ativo.
+   */
+  bumpStrictableIssue() {
+    if (this.options.strict) this.bumpError();
+    else this.bumpWarning();
   }
 
   printSection(title) {
@@ -812,7 +830,7 @@ class TCCChecker {
   }
 
   getTexFiles() {
-    const searchDirs = ['capitulos', 'apendices', 'anexos'];
+    const searchDirs = ['capitulos', 'projeto', 'apendices', 'anexos'];
     const files = [];
 
     for (const dirName of searchDirs) {
@@ -983,7 +1001,7 @@ class TCCChecker {
         });
 
         // D. Travessões proibidos (--- ou --) no corpo do texto
-        const isContentFile = relPath.startsWith('src/capitulos/') || relPath.startsWith('src/apendices/') || relPath.startsWith('src/anexos/');
+        const isContentFile = relPath.startsWith('src/capitulos/') || relPath.startsWith('src/projeto/') || relPath.startsWith('src/apendices/') || relPath.startsWith('src/anexos/');
         if (isContentFile) {
           lines.forEach((line, index) => {
             const trimmed = line.trim();
@@ -1041,9 +1059,15 @@ class TCCChecker {
           });
         });
 
-        // F. Parágrafos excessivamente extensos (> 250 palavras)
+        // F. Parágrafos excessivamente extensos (> 250 palavras — ignorando ambientes não-prosa)
         if (isContentFile) {
-          const rawParagraphs = content.split(/\r?\n\s*\r?\n/);
+          const stripNonProsePreservingLines = (srcText) =>
+            srcText.replace(
+              /\\begin\{(table|quadro|figure|lstlisting|equation|align\*?|tabular|tabularx|longtable)\}[\s\S]*?\\end\{\1\}/g,
+              (blk) => blk.replace(/[^\r\n]/g, '')
+            );
+          const proseOnlyContent = stripNonProsePreservingLines(content);
+          const rawParagraphs = proseOnlyContent.split(/\r?\n\s*\r?\n/);
           let currentLineTracker = 1;
 
           rawParagraphs.forEach((par) => {
@@ -1089,12 +1113,445 @@ class TCCChecker {
     // Auditoria estática prévia de citações (cruza chaves dos .tex com src/referencias.bib)
     this.checkStaticCitations();
 
+    // Auditorias integradas v3.0.0 (avisos por padrão; erros com --strict)
+    this.checkAcronyms();
+    this.checkBibAbnt2023();
+    this.checkMetadataSync();
+
     // Contagem inteligente de palavras textuais e estimativa de tempo de leitura
     const wordStats = countProjectWords(this.rootDir);
     this.report.wordStats = wordStats;
     this.report.summary.textualWords = wordStats.textualWords;
     this.report.summary.readingTimeMinutes = wordStats.readingTimeMinutes;
     this.report.summary.readingTimeFormatted = wordStats.readingTimeFormatted;
+  }
+
+  /**
+   * Remove comandos LaTeX com chaves balanceadas (incluindo multilinha) preservando quebras de linha.
+   */
+  stripBalancedCommandsPreservingLines(text, commandSpecs) {
+    let out = String(text || '');
+    const blankKeepLines = (seg) => seg.replace(/[^\r\n]/g, ' ');
+
+    const skipOptionalBracket = (str, pos) => {
+      let i = pos;
+      while (i < str.length && /\s/.test(str[i])) i++;
+      if (str[i] !== '[') return pos;
+      let depth = 1;
+      i++;
+      while (i < str.length && depth > 0) {
+        if (str[i] === '\\') { i += 2; continue; }
+        if (str[i] === '[') depth++;
+        else if (str[i] === ']') depth--;
+        i++;
+      }
+      return i;
+    };
+
+    const skipBalancedBrace = (str, pos) => {
+      let i = pos;
+      while (i < str.length && /\s/.test(str[i])) i++;
+      if (str[i] !== '{') return pos;
+      let depth = 1;
+      i++;
+      while (i < str.length && depth > 0) {
+        if (str[i] === '\\') { i += 2; continue; }
+        if (str[i] === '{') depth++;
+        else if (str[i] === '}') depth--;
+        i++;
+      }
+      return i;
+    };
+
+    for (const spec of commandSpecs) {
+      const re = new RegExp(`\\\\(?:${spec.names})\\*?(?![a-zA-Z])`, 'g');
+      let result = '';
+      let lastIdx = 0;
+      let m;
+      while ((m = re.exec(out)) !== null) {
+        if (m.index < lastIdx) continue;
+        let end = m.index + m[0].length;
+        if (spec.optionalArg) end = skipOptionalBracket(out, end);
+        const argsCount = spec.args || 1;
+        for (let a = 0; a < argsCount; a++) {
+          const nextEnd = skipBalancedBrace(out, end);
+          if (nextEnd === end) break;
+          end = nextEnd;
+        }
+        result += out.slice(lastIdx, m.index) + blankKeepLines(out.slice(m.index, end));
+        lastIdx = end;
+        re.lastIndex = end;
+      }
+      result += out.slice(lastIdx);
+      out = result;
+    }
+    return out;
+  }
+
+  /**
+   * Auditoria completa de siglas (src/main.tex se ativo, senão src/pre-textuais/siglas.tex,
+   * src/siglas.tex ou src/pre-textuais.tex): ordem alfabética, usadas/ausentes, órfãs e 1ª ocorrência.
+   */
+  checkAcronyms() {
+    const stripComments = (txt) => String(txt || '')
+      .split(/\r?\n/)
+      .map(line => line.replace(/(^|[^\\])%.*/, '$1'))
+      .join('\n');
+
+    const mainPath = path.join(this.srcDir, 'main.tex');
+    const newSiglasPath = path.join(this.srcDir, 'pre-textuais', 'siglas.tex');
+    const siglasPath = path.join(this.srcDir, 'siglas.tex');
+    const prePath = path.join(this.srcDir, 'pre-textuais.tex');
+    let sourceFile = null;
+    let rawContent = '';
+
+    const mainRaw = fs.existsSync(mainPath) ? fs.readFileSync(mainPath, 'utf-8') : '';
+    const mainActiveTxt = stripComments(mainRaw);
+
+    if (/\\begin\{siglas\}/.test(mainActiveTxt)) {
+      sourceFile = 'src/main.tex';
+      rawContent = mainRaw;
+    } else if (fs.existsSync(newSiglasPath)) {
+      sourceFile = 'src/pre-textuais/siglas.tex';
+      rawContent = fs.readFileSync(newSiglasPath, 'utf-8');
+    } else if (fs.existsSync(siglasPath)) {
+      sourceFile = 'src/siglas.tex';
+      rawContent = fs.readFileSync(siglasPath, 'utf-8');
+    } else if (fs.existsSync(prePath)) {
+      const preTxt = fs.readFileSync(prePath, 'utf-8');
+      if (/\\begin\{siglas\}/.test(stripComments(preTxt))) {
+        sourceFile = 'src/pre-textuais.tex';
+        rawContent = preTxt;
+      }
+    }
+
+    if (!sourceFile) return;
+    this.report.acronymsAudit.source = sourceFile;
+
+    const blockMatch = rawContent.match(/\\begin\{siglas\}([\s\S]*?)\\end\{siglas\}/);
+    if (!blockMatch) return;
+
+    const declared = [];
+    const itemRe = /^[ \t]*\\item\[([^\]]+)\]\s*(.+)$/gm;
+    let im;
+    while ((im = itemRe.exec(blockMatch[1])) !== null) {
+      const sigla = im[1].trim();
+      const desc = im[2].trim();
+      if (sigla) declared.push({ sigla, desc });
+    }
+    this.report.acronymsAudit.declaredCount = declared.length;
+    const declaredSet = new Set(declared.map(d => d.sigla));
+
+    // Subtokens de siglas compostas já declaradas (ex.: CNE/CP -> CNE, CP; JSON-RPC -> JSON, RPC; SEP-1865 -> SEP)
+    const compoundParts = new Set();
+    for (const d of declared) {
+      if (/[\/-]/.test(d.sigla)) {
+        for (const part of d.sigla.split(/[\/-]+/)) {
+          if (part.length >= 2) compoundParts.add(part);
+        }
+      }
+    }
+
+    // (a) Ordem alfabética
+    for (let i = 1; i < declared.length; i++) {
+      const prev = declared[i - 1].sigla;
+      const curr = declared[i].sigla;
+      if (prev.localeCompare(curr, 'pt-BR', { sensitivity: 'base' }) > 0) {
+        this.report.acronymsAudit.outOfOrder.push({ previous: prev, current: curr, file: sourceFile });
+        this.bumpStrictableIssue();
+      }
+    }
+
+    // Descobre capítulos e módulos ativos conforme \modotcc e src/main.tex
+    const metaPath = path.join(this.srcDir, 'metadados.tex');
+    const isProjeto = fs.existsSync(metaPath) && /^[ \t]*\\modotcc\{projeto\}/m.test(stripComments(fs.readFileSync(metaPath, 'utf-8')));
+
+    const capFiles = [];
+    const capsDir = path.join(this.srcDir, 'capitulos');
+    if (fs.existsSync(capsDir)) {
+      for (const f of fs.readdirSync(capsDir).filter(x => x.endsWith('.tex')).sort()) {
+        if (isProjeto && /^0[45]-/.test(f)) continue;
+        capFiles.push({ fullPath: path.join(capsDir, f), relPath: `src/capitulos/${f}` });
+      }
+    }
+    const projDir = path.join(this.srcDir, 'projeto');
+    if (fs.existsSync(projDir)) {
+      for (const f of fs.readdirSync(projDir).filter(x => x.endsWith('.tex')).sort()) {
+        const base = f.replace(/\.tex$/, '');
+        const escBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (isProjeto || new RegExp(`\\\\input\\{\\s*projeto/${escBase}(?:\\.tex)?\\s*\\}`).test(mainActiveTxt)) {
+          capFiles.push({ fullPath: path.join(projDir, f), relPath: `src/projeto/${f}` });
+        }
+      }
+    }
+    if (capFiles.length === 0) return;
+
+    // Coleta corpus completo ativo (para checar siglas órfãs sem falsos positivos)
+    const corpusParts = [];
+    for (const cf of capFiles) {
+      corpusParts.push(stripComments(fs.readFileSync(cf.fullPath, 'utf-8')));
+    }
+    for (const extraDir of ['apendices', 'anexos']) {
+      const dirPath = path.join(this.srcDir, extraDir);
+      if (!fs.existsSync(dirPath)) continue;
+      for (const f of fs.readdirSync(dirPath).filter(x => x.endsWith('.tex')).sort()) {
+        corpusParts.push(stripComments(fs.readFileSync(path.join(dirPath, f), 'utf-8')));
+      }
+    }
+    const resumoPath = path.join(this.srcDir, 'pre-textuais', 'resumo.tex');
+    if (fs.existsSync(resumoPath)) {
+      corpusParts.push(stripComments(fs.readFileSync(resumoPath, 'utf-8')));
+    } else if (fs.existsSync(prePath)) {
+      const preClean = stripComments(fs.readFileSync(prePath, 'utf-8'))
+        .replace(/\\begin\{siglas\}[\s\S]*?\\end\{siglas\}/g, ' ');
+      corpusParts.push(preClean);
+    }
+    const fullCorpus = corpusParts.join('\n');
+
+    // (c) Siglas órfãs — testadas ANTES de qualquer IGNORE_TOKENS com fronteiras Unicode case-sensitive
+    const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const unusedList = [];
+    for (const d of declared) {
+      const usedRe = new RegExp(`(?<![A-Za-zÀ-ÿ0-9])${escapeRegExp(d.sigla)}(?:s|es)?(?![A-Za-zÀ-ÿ])`);
+      if (!usedRe.test(fullCorpus)) {
+        unusedList.push({ sigla: d.sigla, file: sourceFile });
+      }
+    }
+
+    const IGNORE_MISSING = new Set([
+      'II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'XIII', 'XIV', 'XV',
+      'SE', 'SP', 'RJ', 'DF', 'MG', 'BA', 'PE', 'AL', 'CE', 'PR', 'SC', 'RS', 'GO',
+      'PB', 'RN', 'ES', 'PA', 'MA', 'PI', 'MT', 'MS', 'TO', 'RO', 'RR', 'AP', 'AC', 'AM',
+      'BR', 'PT', 'EN', 'OK', 'ID', 'PDF', 'PNG', 'JPG', 'JPEG', 'SVG', 'HTML', 'CSS',
+      'URL', 'HTTP', 'HTTPS', 'DOI', 'JSON', 'XML', 'YAML', 'ZIP', 'CSV', 'UTF',
+      'GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS',
+      'AA', 'AAA', 'NA', 'AO', 'OU', 'DE', 'DA', 'DO', 'EM', 'NO', 'UM', 'OS', 'AS',
+      'NAO', 'SIM', 'EX', 'OBS', 'FIG', 'TAB', 'ART', 'PAR', 'INC', 'CAP', 'SEC'
+    ]);
+
+    const firstOccurrence = new Map();
+    const missingMap = new Map();
+
+    const stripSpecs = [
+      { names: 'cite[a-zA-Z]*|parencite|citep|citet|textcite|citeonline|footcite', optionalArg: true, args: 1 },
+      { names: 'label|ref|autoref|pageref|eqref|cref|Cref|url|input|include|texttt', optionalArg: false, args: 1 },
+      { names: 'includegraphics', optionalArg: true, args: 1 },
+      { names: 'href', optionalArg: false, args: 2 }
+    ];
+
+    for (const { fullPath, relPath } of capFiles) {
+      const raw = fs.readFileSync(fullPath, 'utf-8');
+      if (/%\s*check-ignore:\s*siglas\b/i.test(raw)) continue;
+
+      // Remove blocos verbatim/lstlisting/minted preservando numeração de linha
+      let noCode = raw
+        .replace(/\\begin\{(lstlisting|verbatim|minted)\*?\}[\s\S]*?\\end\{\1\*?\}/g, (b) => b.replace(/[^\r\n]/g, ' '));
+      // Remove comandos técnicos (inclusive multilinha como \texttt{...\allowbreak...}) preservando linhas
+      noCode = this.stripBalancedCommandsPreservingLines(noCode, stripSpecs);
+
+      const lines = noCode.split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (line.trim().startsWith('%') || /%\s*check-ignore(?::\s*(?:all|siglas))?\b/i.test(line)) return;
+        const clean = line
+          .replace(/(^|[^\\])%.*/, '$1')
+          .replace(/\\caption(?:\[[^\]]*\])?\{/g, ' ')
+          .replace(/\\[a-zA-Z]+/g, ' ');
+
+        const tokRe = /(?<![A-Za-zÀ-ÿ0-9_])([A-Z]{2,6})(?![A-Za-zÀ-ÿ0-9_])/g;
+        let tm;
+        while ((tm = tokRe.exec(clean)) !== null) {
+          const tok = tm[1];
+          // Ignora tokens adjacentes a \_ (SNAKE\_CASE em LaTeX) ou seguidos de -<dígito> (ex.: DOC-01, COVID-19)
+          const prevChar = tm.index > 0 ? clean[tm.index - 1] : '';
+          const nextSlice = clean.slice(tm.index + tok.length, tm.index + tok.length + 3);
+          const prevSlice = clean.slice(Math.max(0, tm.index - 2), tm.index);
+          if (prevChar === '_' || prevSlice === '\\_' || /^\\?_/.test(nextSlice) || /^-\d/.test(nextSlice)) continue;
+
+          if (declaredSet.has(tok)) {
+            if (!firstOccurrence.has(tok)) {
+              const before = clean.slice(Math.max(0, tm.index - 120), tm.index);
+              const after = clean.slice(tm.index + tok.length, tm.index + tok.length + 60);
+              const isInParensAfterExpansion = /\(\s*$/.test(before) && /\s*[a-zA-ZÀ-ÿ]{3,}\s+[a-zA-ZÀ-ÿ]{2,}/.test(before);
+              const hasExpansionAfter = /^\s*\([A-Za-zÀ-ÿ\\]{4,}/.test(after);
+              firstOccurrence.set(tok, {
+                file: relPath,
+                line: idx + 1,
+                expanded: isInParensAfterExpansion || hasExpansionAfter
+              });
+            }
+          } else if (!compoundParts.has(tok) && !IGNORE_MISSING.has(tok) && !missingMap.has(tok)) {
+            // Ignora ocorrências dentro de sequências de 2+ palavras em CAIXA ALTA (títulos/estados/constantes)
+            const surrounding = clean.slice(Math.max(0, tm.index - 20), tm.index + tok.length + 20);
+            if (/[A-ZÀ-Ý]{3,}\s+[A-ZÀ-Ý]{3,}/.test(surrounding)) continue;
+            missingMap.set(tok, { sigla: tok, file: relPath, line: idx + 1 });
+          }
+        }
+      });
+    }
+
+    // (b) Siglas ausentes na lista
+    for (const item of missingMap.values()) {
+      this.report.acronymsAudit.missingFromList.push(item);
+      this.bumpStrictableIssue();
+    }
+
+    // (c) Siglas órfãs
+    for (const u of unusedList) {
+      this.report.acronymsAudit.unusedInText.push(u);
+      this.bumpStrictableIssue();
+    }
+
+    // (d) 1ª ocorrência sem expansão por extenso
+    for (const [sigla, info] of firstOccurrence.entries()) {
+      if (!info.expanded) {
+        this.report.acronymsAudit.unexpandedFirstUse.push({ sigla, file: info.file, line: info.line });
+        this.report.summary.suggestionsCount++;
+      }
+    }
+  }
+
+  /**
+   * Blindagem ABNT NBR 10520:2023 em src/referencias.bib:
+   * alerta author/editor/shortauthor com palavras de 4+ letras em CAIXA ALTA
+   * (ex.: BRASIL -> Brasil), poupando siglas legítimas e siglas hifenizadas (ex.: JSON-RPC).
+   */
+  checkBibAbnt2023() {
+    const bibPath = path.join(this.srcDir, 'referencias.bib');
+    if (!fs.existsSync(bibPath)) return;
+
+    const ACRONYM_ALLOWLIST = new Set([
+      'IBGE', 'INEP', 'ABNT', 'IEEE', 'CAPES', 'CNPQ', 'UNESCO', 'IETF', 'NIST',
+      'OWASP', 'LGPD', 'SUAP', 'RIFS', 'PROEN', 'PROPEX', 'SBSI', 'SBPC', 'ANPD',
+      'CONEP', 'BNCC', 'ENEM', 'PISA', 'OECD', 'PAHO', 'OPAS', 'FIOCRUZ', 'IPEA',
+      'EMBRAPA', 'BNDES', 'BACEN', 'ANATEL', 'ANEEL', 'ANVISA', 'IBAMA', 'INSS',
+      'UFMG', 'UFRJ', 'UFPE', 'UFSC', 'UFRN', 'UFBA', 'UNICAMP', 'UTFPR', 'IFSP',
+      'IFSC', 'IFCE', 'IFBA', 'IFRN', 'IFPB', 'IFAL', 'IFMA', 'IFPI', 'IFES', 'NASA',
+      'JSON', 'HTML', 'HTTP', 'HTTPS', 'WCAG', 'WHATWG', 'ECMA', 'OASIS', 'ANSI',
+      'MPEG', 'JPEG', 'MQTT', 'REST', 'YAML', 'GRPC', 'OPENAPI', 'CUDA', 'LLVM',
+      'DARPA', 'SIAM', 'AAAI', 'ICML', 'CVPR', 'EMNLP', 'VLDB', 'SIGMOD', 'SIGIR',
+      'ICSE', 'SOSP', 'OSDI', 'NSDI', 'USENIX', 'NDSS', 'CEUR', 'LNCS', 'SBBD',
+      'SBRC', 'SBES', 'SBLP', 'SBSEG', 'SBIE', 'WEIT', 'ERBASE', 'BRACIS', 'ENIAC',
+      'CLEF', 'JIDM', 'SBCAS', 'UEFS', 'UFPB', 'UFAL', 'UNESP', 'INPE', 'LNCC',
+      'MCTI', 'FAPESP', 'FAPITEC'
+    ]);
+
+    const content = fs.readFileSync(bibPath, 'utf-8');
+    const lines = content.split(/\r?\n/);
+    let currentKey = 'desconhecida';
+    let ignoreNext = false;
+
+    const readFieldValue = (line, startIdx) => {
+      const ch = line[startIdx];
+      if (ch === '"') {
+        const end = line.indexOf('"', startIdx + 1);
+        return end !== -1 ? line.slice(startIdx + 1, end) : line.slice(startIdx + 1);
+      }
+      if (ch === '{') {
+        let depth = 1;
+        let i = startIdx + 1;
+        while (i < line.length && depth > 0) {
+          if (line[i] === '{') depth++;
+          else if (line[i] === '}') depth--;
+          i++;
+        }
+        return line.slice(startIdx + 1, depth === 0 ? i - 1 : i);
+      }
+      return '';
+    };
+
+    lines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (/^%\s*check-ignore:\s*bib-case\b/i.test(trimmed)) {
+        ignoreNext = true;
+        return;
+      }
+      const entryM = trimmed.match(/^@\w+\s*\{\s*([^,\s]+)/);
+      if (entryM) {
+        currentKey = entryM[1].trim();
+        return;
+      }
+      if (trimmed === '}') {
+        ignoreNext = false;
+        return;
+      }
+      if (ignoreNext || trimmed.startsWith('%') || /%\s*check-ignore(?::\s*(?:all|bib-case))?\b/i.test(line)) return;
+
+      const fieldM = line.match(/^\s*(author|editor|shortauthor)\s*=\s*([{"])/i);
+      if (!fieldM) return;
+
+      const valStart = line.indexOf(fieldM[2], fieldM.index + fieldM[0].length - 1);
+      const rawVal = readFieldValue(line, valStart);
+      // Remove siglas hifenizadas em caixa alta (ex.: JSON-RPC) antes de auditar palavras comuns
+      const cleanVal = rawVal
+        .replace(/[{}]/g, ' ')
+        .replace(/(?<![A-Za-zÀ-ÿ])[A-Z]{2,}-[A-Z]{2,}(?![A-Za-zÀ-ÿ])/g, ' ');
+      const words = cleanVal.match(/[A-ZÀ-Ý]{4,}/g) || [];
+
+      for (const word of words) {
+        if (ACRONYM_ALLOWLIST.has(word)) continue;
+        // Ignora palavra que contém minúsculas adjacentes
+        const suggest = word.charAt(0) + word.slice(1).toLowerCase();
+        this.report.bibAbnt2023Issues.push({
+          file: 'src/referencias.bib',
+          line: idx + 1,
+          key: currentKey,
+          field: fieldM[1].toLowerCase(),
+          term: word,
+          suggestion: suggest,
+          message: `Campo '${fieldM[1]}' em '${currentKey}' contém '${word}' em caixa alta. Pela ABNT NBR 10520:2023, citações no texto usam inicial maiúscula ('${suggest}') e o biblatex-abnt converte automaticamente para caixa alta apenas na lista final de Referências.`
+        });
+        this.bumpStrictableIssue();
+      }
+    });
+  }
+
+  /**
+   * Verifica coerência básica entre docs/banca/banca.json, src/metadados.tex e slides/apresentacao.tex.
+   */
+  checkMetadataSync() {
+    const metaPath = path.join(this.srcDir, 'metadados.tex');
+    if (!fs.existsSync(metaPath)) return;
+    const metaTxt = fs.readFileSync(metaPath, 'utf-8');
+
+    // 1. docs/banca/banca.json -> src/metadados.tex
+    const bancaJsonPath = path.join(this.rootDir, 'docs', 'banca', 'banca.json');
+    if (fs.existsSync(bancaJsonPath)) {
+      try {
+        const banca = JSON.parse(fs.readFileSync(bancaJsonPath, 'utf-8'));
+        const roleMap = { orientador: 'orientador', coorientador: 'coorientador', banca1: 'bancaum', banca2: 'bancadois', banca3: 'bancatres' };
+        for (const m of banca.membros || []) {
+          const macro = roleMap[m.papel];
+          if (!macro || !m.nome) continue;
+          const re = new RegExp(`^[ \\t]*\\\\${macro}\\s*\\{([^\\r\\n}]*)\\}`, 'm');
+          const hit = metaTxt.match(re);
+          const metaName = hit ? hit[1].trim() : '';
+          if (metaName !== m.nome.trim()) {
+            this.report.syncIssues.push({
+              source: 'docs/banca/banca.json ↔ src/metadados.tex',
+              message: `Divergência em '${macro}': banca.json='${m.nome}' vs. metadados.tex='${metaName || '(ausente)'}'. Execute 'make banca ARGS="sync"'.`
+            });
+            this.bumpStrictableIssue();
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. slides/apresentacao.tex -> \carregarmetadadostcc
+    const slidesPath = path.join(this.rootDir, 'slides', 'apresentacao.tex');
+    if (fs.existsSync(slidesPath)) {
+      const slidesTxt = fs.readFileSync(slidesPath, 'utf-8');
+      if (!/\\carregarmetadadostcc/.test(slidesTxt)) {
+        const metaTitleMatch = metaTxt.match(/^[ \t]*\\titulo\s*\{([^\r\n}]*)\}/m);
+        const slideTitleMatch = slidesTxt.match(/^[ \t]*\\title(?:\[[^\]]*\])?\s*\{([^\r\n}]*)\}/m);
+        if (metaTitleMatch && slideTitleMatch && metaTitleMatch[1].trim() !== slideTitleMatch[1].trim()) {
+          this.report.syncIssues.push({
+            source: 'src/metadados.tex ↔ slides/apresentacao.tex',
+            message: 'Título dos slides difere de src/metadados.tex. Considere usar \\carregarmetadadostcc{../src/metadados.tex} em slides/apresentacao.tex.'
+          });
+          this.bumpStrictableIssue();
+        }
+      }
+    }
   }
 
   checkStaticCitations() {
@@ -1475,6 +1932,49 @@ class TCCChecker {
       ) {
         console.log(`  ${GREEN}[OK]${RESET} Figuras, tabelas e redação seguem integralmente o padrão ABNT e as diretrizes de estilo.`);
       }
+
+      // Seção extra: Siglas, NBR 10520:2023 (.bib) e Sincronia (v3.0.0)
+      const ac = this.report.acronymsAudit;
+      const bib2023 = this.report.bibAbnt2023Issues;
+      const syncIss = this.report.syncIssues;
+      const extraNum = doBuild ? (this.options.noGeometry ? '4' : '5') : '2';
+      this.printSection(`${extraNum}. Siglas, ABNT NBR 10520:2023 (.bib) e Sincronia`);
+
+      if (ac.source) {
+        ac.outOfOrder.forEach(o => {
+          console.log(`  ${YELLOW}[SIGLAS - ORDEM]${RESET} ${o.file}: '${o.previous}' aparece antes de '${o.current}' (ordene A-Z).`);
+        });
+        ac.missingFromList.forEach(m => {
+          console.log(`  ${YELLOW}[SIGLAS - AUSENTE]${RESET} ${m.file}:${m.line} — sigla '${m.sigla}' usada no texto, mas ausente em ${ac.source}.`);
+        });
+        ac.unusedInText.forEach(u => {
+          console.log(`  ${YELLOW}[SIGLAS - ÓRFÃ]${RESET} ${u.file}: sigla '${u.sigla}' listada, mas não encontrada nos capítulos ativos.`);
+        });
+        if (ac.unexpandedFirstUse.length > 0) {
+          console.log(`  ${CYAN}[SUGESTÃO - 1ª OCORRÊNCIA]${RESET} ${ac.unexpandedFirstUse.length} sigla(s) sem expansão aparente na primeira menção:`);
+          ac.unexpandedFirstUse.slice(0, 6).forEach(x => {
+            console.log(`    • ${x.file}:${x.line} — '${x.sigla}' (ex.: Nome por Extenso (${x.sigla}))`);
+          });
+        }
+      }
+
+      bib2023.forEach(b => {
+        console.log(`  ${YELLOW}[BIB - NBR 10520:2023]${RESET} ${b.file}:${b.line} — ${b.message}`);
+      });
+
+      syncIss.forEach(si => {
+        console.log(`  ${YELLOW}[SINCRONIA]${RESET} ${si.source}: ${si.message}`);
+      });
+
+      if (
+        ac.outOfOrder.length === 0 &&
+        ac.missingFromList.length === 0 &&
+        ac.unusedInText.length === 0 &&
+        bib2023.length === 0 &&
+        syncIss.length === 0
+      ) {
+        console.log(`  ${GREEN}[OK]${RESET} Siglas (${ac.declaredCount}), referências NBR 10520:2023 e sincronia de metadados aprovadas.`);
+      }
     }
 
     // Painel de Resumo Final
@@ -1510,6 +2010,7 @@ function parseArgs() {
     noBuild: args.includes('--no-build'),
     noGeometry: args.includes('--no-geometry'),
     ink: args.includes('--ink'),
+    strict: args.includes('--strict'),
     buildOnly: args.includes('--build-only') || args.includes('-b'),
     textOnly: args.includes('--text-only') || args.includes('-t'),
     showFloats: args.includes('--floats') || args.includes('-f'),
@@ -1525,6 +2026,7 @@ Opções:
   --no-build        Audita o último log existente sem disparar auto-build
   --no-geometry     Pula a inspeção geométrica do PDF (Poppler/PyMuPDF)
   --ink             Inclui auditoria de tinta real (figuras/bordas) via Ghostscript (mgs/gs)
+  --strict          Promove avisos de siglas, NBR 10520:2023 (.bib) e sincronia para erro (exit 1)
   --floats, -f      Exibe o catálogo completo de flutuadores (tabelas e figuras) mapeados no PDF
   --build-only, -b  Executa apenas o diagnóstico de compilação, layout e flutuadores
   --text-only, -t   Executa apenas a auditoria ABNT nos arquivos .tex (sem compilar)

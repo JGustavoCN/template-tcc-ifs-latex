@@ -10,9 +10,10 @@ Toda atualização obedece estritamente às 3 zonas declaradas em [`template-man
 
 | Zona | O que contém | Comportamento do `--sync-infra` |
 | :--- | :--- | :--- |
-| **🟢 Zona 1 — Infraestrutura Pura** | `scripts/*`, `web/template.html`, `Makefile`, `make.bat`, `.gitattributes`, `.github/workflows/*`, `src/config.tex` *(opcional com `--skip-config`)*, `slides/tema-ifs.sty`, `CHECKLIST_DEFESA.md`, `.agents/rules/mcp_gdocs.md`, `.agents/skills/*`, `template-manifest.json` | Atualizada automaticamente a partir de `upstream/main` após criar tag de backup. |
-| **🟡 Zona 2 — Híbrida / Assistida** | `src/main.tex`, `src/metadados.tex`, `.gitignore`, `AGENTS.md`, `GEMINI.md`, `README.md`, `slides/apresentacao.tex` | **NUNCA sobrescrita cegamente.** O `.gitignore` recebe apenas *append* idempotente de regras novas (mantendo regras locais como `cache/`); `slides/apresentacao.tex` só é criado se não existir; `main.tex` e `metadados.tex` recebem relatório de migração assistida. |
-| **🔴 Zona 3 — Sagrada / Autoral** | `src/capitulos/**`, `src/pre-textuais.tex`, `src/referencias.bib`, `src/apendices/**`, `src/anexos/**`, `src/figuras/**`, `docs/pdfs/**`, `docs/guias/**`, `resources/**`, `cache/**`, `example/**` | **PROIBIÇÃO ABSOLUTA** de sobrescrita, limpeza ou remoção. |
+| **🟢 Zona 1 — Infraestrutura Pura** | `scripts/*` (incluindo `banca.js`, `init_project.js`), `web/template.html`, `Makefile`, `make.bat`, `.gitattributes`, `setup-windows.ps1`, `.github/workflows/*`, `src/config.tex` *(opcional com `--skip-config`)*, `slides/tema-ifs.sty`, `CHECKLIST_DEFESA.md`, `README.tcc-example.md`, `docs/normas/in-06-2024-e-projeto-ifs.md`, `docs/banca/banca.example.json`, `.agents/rules/mcp_gdocs.md`, 17 skills em `.agents/skills/*` *(incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`)*, `template-manifest.json` | Atualizada automaticamente a partir de `upstream/main` após criar tag de backup. |
+| **📦 `createIfMissing`** | `slides/apresentacao.tex`, `docs/banca/README.md`, `docs/pdfs/README.md`, `.gitkeep` em `src/figuras/{diagramas,graficos,capturas}/` | Criados **somente se ainda não existirem**. Arquivos autorais existentes (ex.: `docs/banca/README.md` com dossiê próprio) **nunca** são sobrescritos, e `.tex` de exemplo (`siglas.tex`, `cronograma.tex`) **nunca** são despejados em TCCs existentes. |
+| **🟡 Zona 2 — Híbrida / Assistida** | `src/main.tex`, `src/metadados.tex`, `src/pre-textuais/siglas.tex`, `src/siglas.tex`, `.gitignore`, `AGENTS.md`, `GEMINI.md`, `README.md`, `src/README.md`, `slides/apresentacao.tex` | **NUNCA sobrescrita cegamente.** O `.gitignore` recebe apenas *append* idempotente de regras novas (`slides/build/`, `docs/pdfs/*.pdf`, `docs/banca/privado/`, `docs/banca/lattes/`, `docs/normas/*.pdf`); demais arquivos recebem apenas relatório opcional de migração assistida. |
+| **🔴 Zona 3 — Sagrada / Autoral** | `src/capitulos/**`, `src/projeto/**`, `src/pre-textuais/**`, `src/pre-textuais.tex`, `src/siglas.tex`, `src/referencias.bib`, `src/apendices/**`, `src/anexos/**`, `src/figuras/**`, `docs/banca/README.md`, `docs/banca/*.md`, `docs/banca/banca.json`, `docs/banca/privado/**`, `docs/banca/lattes/**`, `docs/pdfs/**`, `docs/guias/**`, `docs/normas/*.pdf`, `resources/**`, `cache/**`, `example/**` | **PROIBIÇÃO ABSOLUTA** de sobrescrita, limpeza ou remoção. |
 
 ---
 
@@ -178,43 +179,82 @@ O comando exibirá:
   ```
 O script cria automaticamente uma tag Git `backup/pre-update-YYYYMMDD-HHMMSS` e grava a lista exata de arquivos novos em `.git/template-update-last.json` antes de modificar qualquer arquivo. Se você rodar `--rollback`, ele restaura a tag, remove **somente** os arquivos novos criados pelo update (sem nunca tocar em arquivos seus) e, caso tenha usado `--branch`, retorna automaticamente à sua branch original!
 
-### 4. Migração Assistida da Zona 2 (Opcional)
-Se o relatório da Zona 2 indicar recursos novos ausentes no seu projeto antigo, você (ou a IA, com sua autorização) pode ativá-los pontualmente sem perder seus capítulos:
+### 4. Guia de Migração Assistida `v2.5.0 → v3.0.0` (Zona 2 — Opcional e Progressiva)
 
-- **`src/metadados.tex` (se quiser usar Folha de Aprovação automática):**
+> **Retrocompatibilidade garantida:** Projetos em `v2.5.0` que usam `src/pre-textuais.tex` único e `\begin{siglas}` dentro de `src/main.tex` **continuam compilando, passando no `check.js` e gerando o Portal Web (`build_portal.js`) sem nenhuma obrigação de refatoração.**
+
+#### Decisão crítica: `src/config.tex` (`--skip-config` vs. completo)
+Na `v3.0.0`, `src/config.tex` adiciona:
+- `\modotcc{projeto|final}`, flexão de gênero (`\orientadorfeminino`, `\bancaumfeminino` etc.) e `\imprimirlistascondicionais`;
+- Cabeçalhos limpos no padrão ABNT (`\aliaspagestyle{abntheadings}{simple}`);
+- `\@fptop=0pt` (alinhamento superior de flutuadores isolados);
+- Numeração contínua de `Código` (`\counterwithout{lstlisting}{chapter}`);
+- `\renewcommand{\listfigurename}{LISTA DE FIGURAS}` e `\hypersetup{pageanchor=false}` na capa.
+
+> **⚠️ Recomendação pré-defesa:** Se o seu PDF já foi entregue à banca ou você está às vésperas da defesa e não quer alterar nenhuma quebra de página, **use `--skip-config`**:
+> ```powershell
+> node scripts/update_template.js --sync-infra --branch --skip-config --verify
+> ```
+
+#### Snippets opcionais para adotar os recursos da `v3.0.0`
+
+- **`src/metadados.tex` (TCC 1/2, gênero, Portal Web 2.0 e Slides):**
   ```latex
+  \modotcc{final} % ou {projeto} para TCC 1
   \orientadorinstituicao{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
+  \orientadorfeminino{nao}
   \dataaprovacao{Lagarto -- SE, \underline{\hspace{1cm}} de \underline{\hspace{3cm}} de 2026.}
   \bancaum{Prof. Dr. Avaliador Um}
   \bancauminstituicao{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
+  % \bancaumlattes{http://lattes.cnpq.br/...}
+  % \bancaumorcid{0000-0000-0000-0000}
+  % \bancaumarea{Engenharia de Software; IA}
   \bancadois{Prof. Me. Avaliador Dois}
   \bancadoisinstituicao{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
+  % Links públicos exibidos automaticamente no Portal Web 2.0:
+  % \linkartefato[codigo]{Repositório no GitHub}{https://github.com/usuario/projeto}
   ```
-- **`src/main.tex` (somente se desejar ativar Ficha Catalográfica, Folha de Aprovação ou Lista de Quadros):**
+- **`src/main.tex` (opcional: modularização, listas condicionais e caixa alta em Referências):**
   ```latex
   % Logo após \imprimirfolhaderosto:
   % \inserirfichacatalografica{figuras/ficha-catalografica.pdf}
   \imprimirfolhadeaprovacao
 
-  % Entre \listoffigures* e \listoftables*:
-  \pdfbookmark[0]{\listofquadrosname}{loq}
-  \listofquadros*
-  \cleardoublepage
+  % Opção v3.0.0 (requer src/config.tex atualizado):
+  % \imprimirlistascondicionais
+
+  % Título em caixa alta conforme ABNT:
+  \printbibliography[heading=bibintoc, title={REFERÊNCIAS}]
+  ```
+  *(Opcionalmente, você pode dividir `src/pre-textuais.tex` e `\begin{siglas}` em `src/pre-textuais/{dedicatoria,agradecimentos,epigrafe,resumo,siglas}.tex`.)*
+- **`slides/apresentacao.tex` (sincronia com `src/metadados.tex`):**
+  ```latex
+  \usepackage{tema-ifs}
+  \carregarmetadadostcc{../src/metadados.tex} % preenche título, autor, orientador, banca e rodapé
+  ```
+  *(Se preferir manter os metadados manuais nos slides, o `tema-ifs.sty` v3.0 usa `\insertshorttitle` automaticamente no centro do rodapé — ou você pode definir `\setifsfootline{IFS · Campus Lagarto · BSI}`.)*
+- **Ecossistema da banca (`make banca`):**
+  ```powershell
+  .\make.bat banca init   # cria docs/banca/banca.json preservando dossiês .md e README.md existentes
   ```
 
-### 5. Valide Ambiente, Build e Geometria
+### 5. Valide Ambiente, Build, Rigor ABNT e Portal Web
 ```bash
-.\make.bat doctor            # Linux/Mac: make doctor
-.\make.bat check             # Linux/Mac: make check (auto-build + flutuadores + geometria do PDF)
-.\make.bat preview --issues  # Se houver qualquer aviso, inspecione em PNG
+.\make.bat doctor                 # Linux/Mac: make doctor
+.\make.bat check --strict         # Linux/Mac: make check ARGS="--strict" (inclui siglas, NBR 10520:2023 e sincronia)
+.\make.bat slides                 # Linux/Mac: make slides
+.\make.bat portal                 # Linux/Mac: make portal
+.\make.bat preview --issues       # Se houver qualquer aviso visual, inspecione em PNG
 ```
 
-### 6. Confirme no Git ou Desfaça em 1 Comando
+### 6. Confirme no Git, Limpe Backups Antigos ou Desfaça em 1 Comando
 - **Tudo certo:**
   ```bash
   git diff --stat
   git add .
-  git commit -m "chore(template): sincroniza infraestrutura do template oficial"
+  git commit -m "chore(template): sincroniza infraestrutura do template oficial v3.0.0"
+  # Opcional após estabilizar: remove tags backup/pre-update-* antigas (mantém a mais recente)
+  .\make.bat update --prune-backups
   ```
 - **Quer voltar exatamente ao estado anterior:**
   ```bash

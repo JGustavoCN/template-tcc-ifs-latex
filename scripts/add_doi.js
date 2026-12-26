@@ -50,6 +50,30 @@ function escapeBibtexText(str) {
     .trim();
 }
 
+const PORTUGUESE_PARTICLES = new Set(['da', 'de', 'do', 'das', 'dos', 'e', 'von', 'van', 'del', 'della']);
+const KNOWN_AUTHOR_ACRONYMS = new Set([
+  'IBGE', 'IFS', 'INEP', 'MEC', 'ABNT', 'IEEE', 'ACM', 'SBC', 'CAPES', 'CNPQ',
+  'ONU', 'OMS', 'UNESCO', 'W3C', 'ISO', 'IETF', 'NIST', 'OWASP', 'LGPD', 'SUAP', 'RIFS'
+]);
+
+/**
+ * Normaliza nomes vindos inteiramente em CAIXA ALTA do CrossRef/DataCite
+ * para capitalização compatível com a ABNT NBR 10520:2023 (ex.: SILVA -> Silva, BRASIL -> Brasil).
+ */
+function normalizeAuthorCase(raw) {
+  const clean = escapeBibtexText(raw);
+  if (!clean) return clean;
+  return clean.split(/\s+/).map((token, idx) => {
+    const bare = token.replace(/[^A-Za-zÀ-ÿ0-9-]/g, '');
+    if (KNOWN_AUTHOR_ACRONYMS.has(bare.toUpperCase())) return bare.toUpperCase() + token.slice(bare.length);
+    const hasLower = /[a-zà-ÿ]/.test(bare);
+    if (hasLower || bare.length < 3) return token;
+    const lower = token.toLowerCase();
+    if (idx > 0 && PORTUGUESE_PARTICLES.has(lower)) return lower;
+    return lower.charAt(0).toUpperCase() + lower.slice(1);
+  }).join(' ');
+}
+
 /**
  * Protege siglas em caixa alta (ex: RAG, LLM, MCP, API) em títulos para evitar
  * que biblatex converta para minúsculas ao aplicar sentence-case.
@@ -117,9 +141,9 @@ async function fetchFromCrossref(doi) {
 
   const entryType = mapCrossrefType(msg.type);
   const authorsArr = (msg.author || []).map(a => {
-    if (a.name) return `{${escapeBibtexText(a.name)}}`;
-    const family = escapeBibtexText(a.family || '');
-    const given = escapeBibtexText(a.given || '');
+    if (a.name) return `{${normalizeAuthorCase(a.name)}}`;
+    const family = normalizeAuthorCase(a.family || '');
+    const given = normalizeAuthorCase(a.given || '');
     return given ? `${family}, ${given}` : family;
   }).filter(Boolean);
 
@@ -182,9 +206,9 @@ async function fetchFromDataCite(doi) {
 
   const creators = (attr.creators || []).map(c => {
     if (c.familyName && c.givenName) {
-      return `${escapeBibtexText(c.familyName)}, ${escapeBibtexText(c.givenName)}`;
+      return `${normalizeAuthorCase(c.familyName)}, ${normalizeAuthorCase(c.givenName)}`;
     }
-    return escapeBibtexText(c.name || '');
+    return normalizeAuthorCase(c.name || '');
   }).filter(Boolean);
 
   const firstSurname = attr.creators && attr.creators[0]

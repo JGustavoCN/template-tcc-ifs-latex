@@ -10,11 +10,32 @@ Este repositório fornece um ambiente pronto, profissional e altamente automatiz
 
 Além do suporte à compilação local ou conteinerizada, o grande diferencial deste template é a sua arquitetura preparada para o **Model Context Protocol (MCP)**. Utilizando o servidor **[mcp-gdocs-latex](https://github.com/JGustavoCN/mcp-gdocs-latex)**, agentes de IA podem orquestrar um fluxo supremo de ponta a ponta: lendo feedbacks do seu orientador no Google Docs, espelhando no código LaTeX local, recompilando e sincronizando as atualizações de forma mágica!
 
+## ✨ Novidades da `v3.0.0` (Fluxo Integrado Ponta a Ponta)
+
+- **Fonte Única de Verdade (`src/metadados.tex`):** título, autor, orientação (com flexão automática *Orientador/Orientadora* e *Avaliador/Avaliadora*), banca examinadora, fase do trabalho e artefatos (`\linkartefato`) alimentam simultaneamente **LaTeX**, **Slides Beamer** (`\carregarmetadadostcc`) e **Portal Web 2.0**.
+- **TCC 1 (Projeto) ↔ TCC 2 (Monografia Final):** alterne `\modotcc{projeto}` ou `\modotcc{final}` (ou use `make init`) para ativar automaticamente o `src/projeto/cronograma.tex` ou a Folha de Aprovação/Resultados/Conclusão, com **listas condicionais** (oculta listas vazias!).
+- **Ecossistema da Banca (`make banca`):** pesquisa pública via OpenAlex/ORCID/CrossRef + ingestão local de Lattes (XML/HTML/PDF em `docs/banca/lattes/`), sincronia para `src/metadados.tex`, cruzamento com `.bib` e separação rígida entre dados públicos (`banca.json`) e notas privadas (`docs/banca/privado/`).
+- **Siglas & ABNT NBR 10520:2023:** lista desacoplada em `src/pre-textuais/siglas.tex` com auditoria automática (ordem A–Z, ausentes, órfãs e 1ª ocorrência por extenso) + detector de `author` em caixa alta indevida no `.bib` (`BRASIL` vs. `Brasil`, poupando siglas reais como `IBGE`/`IFS`). Use `--strict` para bloquear no CI se desejar.
+- **Portal Web 2.0 (GitHub Pages):** alternador **Monografia | Slides** no mesmo viewport, **Resumo/Abstract** com chips de palavras-chave, cards da **Banca** (links Lattes/ORCID), **Artefatos** e SEO Google Scholar (`citation_*` + JSON-LD).
+- **CI/CD Limpo:** GitHub Pages atualiza a cada `push` na `main`; **Releases** são criadas **apenas em tags semânticas** (`v*` ou `marco/*`), anexando `main.pdf`, `apresentacao.pdf` e ZIP do Overleaf.
+
+### 🚀 Começando seu TCC em 2 Minutos
+
+1. No GitHub, clique em **"Use this template"** *(evita herdar tags antigas — se usou `git clone`, você pode limpar tags `backup/pre-update-*` com `make update ARGS="--prune-backups"`).*
+2. Clone o seu novo repositório e execute o assistente interativo:
+   ```bash
+   .\make.bat init     # Windows
+   make init           # Linux / macOS
+   ```
+   Ele configura `src/metadados.tex` (TCC 1 ou TCC 2) e pode gerar automaticamente o **`README.md` do seu TCC** a partir de [`README.tcc-example.md`](./README.tcc-example.md).
+
+---
+
 ## 🤖 Skills do Agente e Diretrizes de Autonomia
 
-Para fazer toda a orquestração do MCP junto com este template LaTeX funcionar perfeitamente, o repositório conta com a pasta [`.agents/skills/`](./.agents/skills/). Ela armazena um conjunto de "habilidades" (skills) modulares — como o *TCC-Bridge Workflow* e a *Triagem de Erros* — que ensinam agentes de IA a compilar, editar e sincronizar seu TCC de forma inteligente e segura, sem quebrar o código ABNT.
+Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **17 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`, `academic_writing_style` (roteado para os 8 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
 
-As diretrizes completas de autonomia, comandos de compilação e normas de pesquisa com BibTeX estão detalhadas no arquivo [`AGENTS.md`](./AGENTS.md).
+As diretrizes completas de autonomia, comandos de compilação e normas de pesquisa estão detalhadas em [`AGENTS.md`](./AGENTS.md).
 
 ---
 

@@ -1,44 +1,59 @@
 % ==============================================================================
 % APRESENTAÇÃO DE DEFESA DE TCC — INSTITUTO FEDERAL DE SERGIPE (IFS)
-% Formato Widescreen 16:9 | 100% compatível com pdflatex
-% Reutiliza automaticamente ../src/referencias.bib e ../src/figuras/
+% Formato Widescreen 16:9 | 100% compatível com pdflatex e Overleaf
+% Consome automaticamente ../src/metadados.tex, ../src/referencias.bib e ../src/figuras/
 %
+% Ritmo recomendado (IN nº 06/2024 IFS): 15 a 20 minutos + slides de backup
 % Compilação recomendada (na raiz do projeto):
 %   Windows:   .\make.bat slides
 %   Linux/Mac: make slides
 % ==============================================================================
-\documentclass[aspectratio=169, 11pt]{beamer}
+\pdfminorversion=7
+\documentclass[aspectratio=169, 10pt]{beamer}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
 \usepackage{lmodern}
 \usepackage{csquotes}
+\usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit, backgrounds}
 
 % Tema Institucional do IFS (slides/tema-ifs.sty)
 \usepackage{tema-ifs}
 
+% Evita bordas coloridas padrão em links (ex.: cartão de vídeo ou atalhos de backup)
+\hypersetup{hidelinks}
+
+% Exemplo opcional de vídeo local para demonstração prática:
+% \newcommand{\demoVideoTarget}{run:../../cache/demo.mp4}
+
 % Reaproveita automaticamente todas as figuras e diagramas do TCC (zero duplicação)
 \graphicspath{{../src/figuras/}{../src/figuras/diagramas/}{../src/figuras/graficos/}{../src/figuras/capturas/}{../src/}}
 
-% Reaproveita a mesma base bibliográfica do TCC no padrão ABNT
-\usepackage[backend=biber, style=abnt]{biblatex}
+% Reaproveita a mesma base bibliográfica do TCC no padrão ABNT (compacta para projeção)
+\usepackage[backend=biber, style=abnt, url=false, doi=false, isbn=false]{biblatex}
 \addbibresource{../src/referencias.bib}
 \setbeamertemplate{bibliography item}{}
+\renewcommand*{\bibfont}{\scriptsize}
 
 % ==============================================================================
-% METADADOS DA APRESENTAÇÃO (Alinhe com src/metadados.tex)
+% CARREGAMENTO AUTOMÁTICO DOS METADADOS (Fonte Única: ../src/metadados.tex)
 % ==============================================================================
-\title[RAG e MCP — Defesa de TCC]{Avaliação Experimental de Arquiteturas Baseadas em RAG e MCP}
-\subtitle{Trabalho de Conclusão de Curso — Bacharelado em Sistemas de Informação}
-\author[José Gustavo C. Nascimento]{José Gustavo Correia Nascimento \\[4pt] {\footnotesize\normalfont Orientação: Prof. Diego Armando}}
-\institute{INSTITUTO FEDERAL DE SERGIPE — CAMPUS LAGARTO}
-\date{Lagarto -- SE, 2026}
+\carregarmetadadostcc{../src/metadados.tex}
 
-% Exibe slide de transição suave no início de cada seção (comente se preferir pular)
-\AtBeginSection[]{\ifssectionframe}
+% Opcional: descomente se quiser personalizar título curto, data ou rodapé
+% \title[Título Curto da Defesa]{\ifstitulo}
+% \date{Defesa: DD de mês de AAAA · HHh}
+% \setifsfootline{IFS · Campus Lagarto · BSI}
+
+% Desativa slides intermediários de transição (mantém ritmo enxuto de 15-20 min)
+% \AtBeginSection[]{\ifssectionframe}
 
 \begin{document}
 
@@ -50,159 +65,220 @@
 \end{frame}
 
 % ==============================================================================
-% 2. ROTEIRO DA APRESENTAÇÃO
+% BLOCO 1: PROBLEMA, LACUNA E OBJETIVOS
 % ==============================================================================
-\begin{frame}{Roteiro da Apresentação}
-  \tableofcontents
-\end{frame}
+\section{Problema e Objetivos}
 
-% ==============================================================================
-% 3. INTRODUÇÃO
-% ==============================================================================
-\section{Introdução e Objetivos}
-
-\begin{frame}{Contextualização e Problema de Pesquisa}
-  \framesubtitle{Por que este problema é relevante para a Engenharia de Software e IA?}
+\begin{frame}{Contextualização, Problema e Lacuna de Pesquisa}
+  \framesubtitle{Qual o problema investigado e por que ele importa para a área?}
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.52\textwidth}
-      \begin{block}{Contexto}
-        A adoção de fluxos reprodutíveis e arquiteturas modulares eleva a confiabilidade de sistemas baseados em conhecimento~\cite{exemplo2026}.
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Problema}
+        Descreva a dor prática ou científica motivadora do trabalho com apoio da literatura~\cite{exemplo2026}.
       \end{block}
-      \vspace{0.25cm}
-      \begin{itemize}
-        \item Ambientes padronizados reduzem falhas de integração~\cite{devcontainer}.
-        \item Necessidade de métricas objetivas para comparar arquiteturas.
-      \end{itemize}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{alertblock}{Problema de Pesquisa}
-        Como avaliar experimentalmente, de forma reproduzível e auditável, o desempenho de arquiteturas baseadas em RAG e MCP sob restrições reais?
-      \end{alertblock}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Lacuna}
+        Sintetize o que os trabalhos relacionados ainda não resolvem de modo satisfatório~\cite{devcontainer}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{exampleblock}{Proposta deste TCC}
+        Apresente em uma frase como esta pesquisa aborda a lacuna e qual critério avalia o sucesso.
+      \end{exampleblock}
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Objetivos da Pesquisa}
   \begin{block}{Objetivo Geral}
-    Avaliar experimentalmente arquiteturas baseadas em RAG e MCP, estabelecendo critérios quantitativos e qualitativos de precisão, latência e rastreabilidade.
+    Avaliar experimentalmente a solução proposta segundo critérios objetivos de eficácia, desempenho e reprodutibilidade~\cite{brasil2024in06}.
   \end{block}
-  \vspace{0.3cm}
+  \vspace{0.25cm}
   \textbf{\color{IFSVerde}Objetivos Específicos:}
   \begin{enumerate}
-    \item Mapear a fundamentação teórica e os requisitos arquiteturais da literatura.
-    \item Projetar e implementar o ambiente experimental reprodutível.
-    \item Conduzir experimentos controlados com coleta sistemática de métricas.
-    \item Analisar comparativamente os resultados e documentar recomendações práticas.
+    \item Mapear o estado da arte e os requisitos normativos e técnicos do domínio~\cite{ifs2024suap}.
+    \item Projetar e implementar o protótipo ou protocolo de investigação.
+    \item Conduzir experimentos controlados com coleta sistemática de dados.
+    \item Analisar comparativamente os resultados e documentar limites e recomendações.
   \end{enumerate}
 \end{frame}
 
 % ==============================================================================
-% 4. METODOLOGIA
+% BLOCO 2: METODOLOGIA
 % ==============================================================================
-\section{Metodologia e Arquitetura}
+\section{Metodologia}
 
-\begin{frame}{Arquitetura e Fluxo Metodológico}
-  \framesubtitle{Diagrama reutilizado diretamente de \texttt{src/figuras/exemplo-diagrama.pdf}}
-  \centering
-  \IfFileExists{../src/figuras/exemplo-diagrama.pdf}{%
-    \includegraphics[width=0.78\textwidth, height=0.62\textheight, keepaspectratio]{exemplo-diagrama.pdf}
-  }{%
-    \begin{exampleblock}{Espaço reservado para figura}
-      Execute \texttt{make figures} para gerar o diagrama vetorial em \texttt{src/figuras/}.
-    \end{exampleblock}
-  }
-  \par\vspace{0.2cm}
-  {\scriptsize\color{IFSCinzaTexto}Fonte: Elaborado pelo autor (2026).}
+\begin{frame}{Delineamento Metodológico e Critérios de Avaliação}
+  \framesubtitle{Classificação da pesquisa, amostra, instrumentos e protocolo experimental}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \small
+      \begin{tabularx}{\linewidth}{@{}lXX@{}}
+        \toprule
+        \textbf{Fator} & \textbf{Nível A (Controle)} & \textbf{Nível B (Intervenção)} \\
+        \midrule
+        Configuração & Linha de base & Proposta avaliada \\
+        Métricas     & Acurácia, tempo & Acurácia, tempo \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      {\small\textcolor{IFSVerde}{\textbf{Etapa 1 · Preparação}}\\Levantamento e modelagem dos casos.\par\vspace{0.22cm}}
+      {\small\textcolor{IFSGrafite}{\textbf{Etapa 2 · Piloto}}\\Calibração dos instrumentos e métricas.\par\vspace{0.22cm}}
+      {\small\textcolor{IFSVermelho}{\textbf{Etapa 3 · Coleta}}\\Execução reproduzível e análise estatística.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ==============================================================================
-% 5. RESULTADOS E DISCUSSÃO
+% BLOCO 3: ARQUITETURA / PROTÓTIPO
 % ==============================================================================
-\section{Resultados e Discussão}
+\section{Arquitetura}
+
+\begin{frame}{Arquitetura da Solução Proposta}
+  \framesubtitle{Diagrama esquemático nativo em TikZ (ou substitua por \texttt{\textbackslash includegraphics})}
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.45cm,
+    box/.style={rectangle,rounded corners=4pt,draw=IFSGrafite!50,fill=IFSCinzaClaro!35!white,inner sep=6pt,text width=2.7cm,minimum height=1.8cm,font=\small,align=center},
+    sbox/.style={rectangle,rounded corners=4pt,draw=IFSVerde,thick,fill=IFSVerdeSuave,inner sep=6pt,text width=4.0cm,minimum height=1.8cm,font=\small,align=center},
+    arr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,color=IFSVerde}
+  ]
+    \node[box] (client) {Entrada / Interface\\do usuário};
+    \node[sbox,right=of client] (core) {Núcleo da Solução\\regras, validação e\\orquestração};
+    \node[box,right=of core] (data) {Bases de Dados\\e documentos\\normativos};
+    \draw[arr] (client.east)--(core.west);
+    \draw[arr] (core.east)--(data.west);
+  \end{tikzpicture}
+  \vspace{0.25cm}
+  \begin{exampleblock}{Dica de demonstração prática}
+    Prefira gravar um vídeo curto (60--90s, sem áudio embutido) como Plano B e narrá-lo ao vivo na defesa.
+  \end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% BLOCO 4: RESULTADOS E DISCUSSÃO
+% ==============================================================================
+\section{Resultados}
 
 \begin{frame}{Principais Resultados Obtidos}
-  \framesubtitle{Síntese quantitativa dos experimentos (substitua pelos dados finais do TCC)}
+  \framesubtitle{Substitua os valores de exemplo pelos achados reais do seu TCC}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.31\textwidth}
-      \metriccard{94,2\%}{Acurácia Média na Validação}
+      \metriccard{94,2\%}{Métrica Principal de Conformidade}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \metriccard{--38\%}{Redução no Tempo de Resposta}
+      \metriccard{--38\%}{Redução de Tempo / Latência}
     \end{column}
     \begin{column}{0.31\textwidth}
       \metriccard{100\%}{Reprodutibilidade dos Testes}
     \end{column}
   \end{columns}
 
-  \vspace{0.5cm}
+  \vspace{0.45cm}
   \centering
   \small
   \begin{tabular}{@{}lccc@{}}
     \toprule
-    \textbf{Arquitetura} & \textbf{Precisão (\%)} & \textbf{Latência (ms)} & \textbf{Cobertura (\%)} \\
+    \textbf{Cenário} & \textbf{Precisão (\%)} & \textbf{Latência (ms)} & \textbf{Cobertura (\%)} \\
     \midrule
-    Baseline (Consulta Direta) & 78,4 & 420 & 81,0 \\
-    RAG Convencional           & 88,9 & 610 & 92,5 \\
-    \textbf{RAG + MCP (Proposta)} & \textbf{94,2} & \textbf{380} & \textbf{97,8} \\
+    Linha de base              & 78,4 & 420 & 81,0 \\
+    Abordagem intermediária    & 88,9 & 610 & 92,5 \\
+    \textbf{Solução proposta}  & \textbf{94,2} & \textbf{380} & \textbf{97,8} \\
     \bottomrule
   \end{tabular}
 \end{frame}
 
 % ==============================================================================
-% 6. CONCLUSÃO
+% BLOCO 5: CONCLUSÃO
 % ==============================================================================
-\section{Conclusão e Trabalhos Futuros}
+\section{Conclusão}
 
-\begin{frame}{Considerações Finais}
+\begin{frame}{Contribuições, Limites e Trabalhos Futuros}
+  \framesubtitle{Separe claramente a contribuição principal de eventuais subprodutos auxiliares}
   \begin{columns}[T, onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Principais Contribuições}
+    \begin{column}{0.47\textwidth}
+      \begin{exampleblock}{Principais Contribuições}
         \begin{itemize}
-          \item Validação experimental comparativa entre arquiteturas.
-          \item Protocolo reproduzível de avaliação e auditoria.
-          \item Base documental e ferramental aberta para novos estudos.
+          \item Evidência experimental sobre a hipótese central.
+          \item Protocolo reproduzível e documentação aberta.
+        \end{itemize}
+      \end{exampleblock}
+      \begin{block}{Limitações}
+        \begin{itemize}
+          \item Escopo amostral, ambiente ou recorte avaliado.
         \end{itemize}
       \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Trabalhos Futuros}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Trabalhos Futuros}
         \begin{itemize}
-          \item Expansão da base experimental para novos domínios.
-          \item Avaliação com modelos locais de menor custo computacional.
-          \item Integração contínua em ambiente produtivo institucional.
+          \item Avaliação com usuários reais em ambiente produtivo.
+          \item Ampliação para novos cenários e métricas.
         \end{itemize}
-      \end{exampleblock}
+      \end{block}
+      \begin{alertblock}{Salvaguardas}
+        \begin{itemize}
+          \item Supervisão humana, privacidade e rastreabilidade.
+        \end{itemize}
+      \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% 7. REFERÊNCIAS (EXTRAÍDAS DE ../src/referencias.bib)
+% REFERÊNCIAS EM 1 ÚNICA PÁGINA COMPACTA (ANTES DO SLIDE "OBRIGADO!")
 % ==============================================================================
-\begin{frame}[allowframebreaks]{Referências}
+\begin{frame}{Referências}
+  \hypertarget{refs}{}%
+  \renewcommand*{\bibfont}{\tiny}
+  \setlength{\bibitemsep}{2pt}
   \printbibliography[heading=none]
 \end{frame}
 
 % ==============================================================================
-% 8. ENCERRAMENTO / BANCA EXAMINADORA
+% ENCERRAMENTO PADRONIZADO (Consome Autor, Orientador, Curso e Banca do metadados.tex)
 % ==============================================================================
-\begin{frame}[plain]
-  \begin{tikzpicture}[remember picture, overlay]
-    \fill[IFSGrafite] (current page.south west) rectangle (current page.north east);
-    \fill[IFSVerde] (current page.south west) rectangle ([xshift=0.55cm]current page.north west);
-  \end{tikzpicture}
-  \vfill
-  \centering
-  {\Huge\bfseries\color{IFSFundo}Obrigado!\par}
-  \vspace{0.35cm}
-  {\large\color{IFSVerdeClaro}Perguntas e Considerações da Banca Examinadora\par}
-  \vspace{0.6cm}
-  \begin{tikzpicture}\fill[IFSVerdeClaro] (0,0) rectangle (3.5cm, 2pt);\end{tikzpicture}
-  \vspace{0.45cm}
-  {\normalsize\color{IFSFundo}\textbf{José Gustavo Correia Nascimento}\par}
-  \vspace{0.15cm}
-  {\footnotesize\color{IFSCinzaClaro}Bacharelado em Sistemas de Informação — IFS Campus Lagarto\par}
-  \vfill
+\ifsslideencerramento[\hyperlink{b1}{B1} · \hyperlink{b2}{B2} · \hyperlink{refs}{Referências}]
+
+% ==============================================================================
+% SLIDES DE BACKUP (FORA DA CONTAGEM PRINCIPAL X/N — RESERVADOS PARA ARGUIÇÃO)
+% ==============================================================================
+\backupbegin
+
+\begin{frame}{Backup B1 — Detalhamento Técnico e Matriz de Casos}
+  \hypertarget{b1}{}%
+  \framesubtitle{Slide reservado para perguntas detalhadas da banca examinadora}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}lXX@{}}
+    \toprule
+    \textbf{Item} & \textbf{Descrição} & \textbf{Evidência / Observação} \\
+    \midrule
+    Caso 1 & Exemplo de cenário de borda avaliado & Substitua pelos dados reais da sua pesquisa \\
+    Caso 2 & Critério adicional de validação      & Referencie a tabela/quadro correspondente no TCC \\
+    \bottomrule
+  \end{tabularx}
 \end{frame}
+
+\begin{frame}{Backup B2 — Transparência, Reprodutibilidade e Uso de IA}
+  \hypertarget{b2}{}%
+  \framesubtitle{Registro de versões, ambiente experimental e declaração ética}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Reprodutibilidade}
+        Informe as tags Git, versões de bibliotecas e scripts utilizados para reproduzir a coleta e as figuras.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Uso Instrumental de IA}
+        Declare com transparência eventuais ferramentas de apoio usadas na revisão e valide integralmente a autoria.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\backupend
 
 \end{document}

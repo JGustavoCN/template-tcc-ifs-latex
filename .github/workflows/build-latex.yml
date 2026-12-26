@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - main
+    tags:
+      - 'v*'
+      - 'marco/*'
 
 permissions:
-  contents: write  # Crucial para criar branches (gh-pages) e publicar Releases
+  contents: write  # Necessário para atualizar gh-pages e publicar Releases em tags semânticas
 
 jobs:
   build-and-deploy:
@@ -22,6 +25,23 @@ jobs:
           root_file: main.tex
           args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
 
+      - name: Check if Presentation Slides Exist
+        id: slides_check
+        run: |
+          if [ -f slides/apresentacao.tex ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compile Beamer Slides (Optional)
+        if: steps.slides_check.outputs.exists == 'true'
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: slides
+          root_file: apresentacao.tex
+          args: -pdf -outdir=build -interaction=nonstopmode
+
       - name: Setup Node.js for Quality Audit
         uses: actions/setup-node@v4
         with:
@@ -29,44 +49,49 @@ jobs:
 
       - name: Run TCC Quality & ABNT Audit
         run: |
-          node scripts/check.js
+          node scripts/check.js --no-build
 
       - name: Create Overleaf ZIP Pack
         run: |
-          # Cria um ZIP contendo apenas o conteúdo essencial para o Overleaf compilar sem sujeira
-          # Inclui o Makefile, os scripts base (se houver) e toda a pasta src/
-          zip -r tcc-overleaf-import.zip Makefile src/
-          
+          zip -r tcc-overleaf-import.zip Makefile src/ slides/
+
       - name: Prepare Files for GitHub Pages
         run: |
           mkdir -p public
           cp src/main.pdf public/main.pdf
+          if [ -f slides/build/apresentacao.pdf ]; then
+            cp slides/build/apresentacao.pdf public/apresentacao.pdf
+          fi
           node scripts/build_portal.js
 
       - name: Deploy to GitHub Pages
+        if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public
           force_orphan: true
 
-      - name: Create GitHub Release
+      - name: Create GitHub Release (Only for Semantic/Milestone Tags)
+        if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/marco/')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: "Entrega Automatizada #${{ github.run_number }}"
+          tag_name: ${{ github.ref_name }}
+          name: "Entrega ${{ github.ref_name }}"
           body: |
-            ### 🚀 Nova versão do TCC compilada com sucesso!
-            
-            Esta release foi gerada automaticamente pelo pipeline de CI/CD.
-            
+            ### 🚀 Marco oficial do TCC publicado com sucesso!
+
+            Esta release foi gerada automaticamente a partir da tag `${{ github.ref_name }}`.
+
             * **Commit:** `${{ github.sha }}`
             * **Download do PDF:** Baixe o arquivo `main.pdf` anexo abaixo.
-            * **Uso no Overleaf:** Baixe o arquivo `tcc-overleaf-import.zip` e faça o upload direto no Overleaf.
+            * **Slides da Defesa:** Quando presentes em `slides/apresentacao.tex`, baixe `apresentacao.pdf`.
+            * **Uso no Overleaf:** Baixe `tcc-overleaf-import.zip` e importe diretamente no Overleaf.
           draft: false
           prerelease: false
           files: |
             src/main.pdf
             tcc-overleaf-import.zip
+            public/apresentacao.pdf
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

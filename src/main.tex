@@ -12,10 +12,9 @@
 \input{config}
 
 % ==========================================
-% DADOS DO TRABALHO E DO AUTOR
+% DADOS DO TRABALHO, BANCA E ARTEFATOS
 % ==========================================
-% Os dados pessoais, título e orientador ficam isolados em metadados.tex
-% para evitar conflitos de versão ao atualizar o template.
+% Fonte Única de Verdade isolada em metadados.tex (compartilhada com Slides e Portal Web)
 \IfFileExists{metadados.tex}{\input{metadados}}{}
 
 \begin{document}
@@ -29,27 +28,22 @@
 \imprimirfolhaderosto
 
 % Ficha Catalográfica (descomente quando receber o PDF da biblioteca do IFS)
-% \inserirfichacatalografica{figuras/ficha-catalografica.pdf}
+% \semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}
 
+% Omitida automaticamente quando \modotcc{projeto} (TCC 1) estiver ativo
 \imprimirfolhadeaprovacao
 
-% Dedicatória, Agradecimentos, Epígrafe, Resumo, Abstract e Lista de Siglas
-\input{pre-textuais}
+% Elementos pré-textuais organizados em src/pre-textuais/
+\input{pre-textuais/dedicatoria}
+\input{pre-textuais/agradecimentos}
+\input{pre-textuais/epigrafe}
+\input{pre-textuais/resumo}
+\imprimirlistadesiglas
 
 % ------------------------------------------------------------------
-% LISTAS DE ILUSTRAÇÕES, QUADROS E TABELAS
+% LISTAS DE FIGURAS, QUADROS E TABELAS (Condicionais: oculta listas vazias)
 % ------------------------------------------------------------------
-\pdfbookmark[0]{\listfigurename}{lof}
-\listoffigures*
-\cleardoublepage
-
-\pdfbookmark[0]{\listofquadrosname}{loq}
-\listofquadros*
-\cleardoublepage
-
-\pdfbookmark[0]{\listtablename}{lot}
-\listoftables*
-\cleardoublepage
+\imprimirlistascondicionais
 
 % ------------------------------------------------------------------
 % SUMÁRIO
@@ -66,8 +60,18 @@
 \input{capitulos/01-introducao}
 \input{capitulos/02-referencial}
 \input{capitulos/03-metodologia}
-\input{capitulos/04-resultados}
-\input{capitulos/05-conclusao}
+
+% Cronograma de Execução (src/projeto/cronograma.tex):
+% Mantido ativo no template de exemplo para visualização de todos os recursos disponíveis.
+% Em TCC 2 final que não exija cronograma, comente a linha abaixo ou use:
+%   \semodoprojeto{\input{projeto/cronograma}}{}
+\input{projeto/cronograma}
+
+% No modo projeto (TCC 1), omite automaticamente Resultados e Conclusão.
+\semodofinal{%
+    \input{capitulos/04-resultados}
+    \input{capitulos/05-conclusao}
+}
 
 % ------------------------------------------------------------------
 % ELEMENTOS PÓS-TEXTUAIS
@@ -75,22 +79,26 @@
 \postextual
 
 \SingleSpacing
-\printbibliography[heading=bibintoc]
+\printbibliography[heading=bibintoc, title={REFERÊNCIAS}]
 
 % ------------------------------------------------------------------
 % APÊNDICES (Documentos elaborados pelo próprio autor)
 % ------------------------------------------------------------------
+\semodofinal{%
 \begin{apendicesenv}
     \partapendices
     \input{apendices/01-apendice-a}
 \end{apendicesenv}
+}
 
 % ------------------------------------------------------------------
 % ANEXOS (Documentos de terceiros não elaborados pelo autor)
 % ------------------------------------------------------------------
+\semodofinal{%
 \begin{anexosenv}
     \partanexos
     \input{anexos/01-anexo-a}
 \end{anexosenv}
+}
 
 \end{document}

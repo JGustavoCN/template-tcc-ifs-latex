@@ -14,18 +14,25 @@ O projeto separa claramente o que é **Área Livre do Aluno** (preservada ao atu
 
 ```text
 src/
-├── main.tex                   ← [Core] Arquivo mestre: ordem ABNT NBR 14724 (pré-textuais, capítulos e pós-textuais)
-├── config.tex                 ← [Core / Área Restrita] Pacotes, tipografia, quadro, aprovação, ficha e blindagem de layout
-├── metadados.tex              ← [Área do Aluno] Título, autor, orientador, coorientador, curso e membros da banca
-├── pre-textuais.tex           ← [Área do Aluno] Dedicatória, agradecimentos, epígrafe, resumo, abstract e siglas
-├── referencias.bib            ← [Área do Aluno] Fonte única de verdade bibliográfica (BibLaTeX / NBR 6023)
+├── main.tex                   ← [Core] Arquivo mestre: ordem ABNT NBR 14724 (pré-textuais, capítulos, projeto e pós-textuais)
+├── config.tex                 ← [Core / Área Restrita] Pacotes, tipografia, cabeçalho limpo ABNT, REFERÊNCIAS, quadro, aprovação e blindagem
+├── metadados.tex              ← [Fonte Única] Título, autor, fase (\modotcc), orientação, banca e \linkartefato (TCC + Slides + Portal)
+├── referencias.bib            ← [Área do Aluno] Fonte única de verdade bibliográfica (BibLaTeX / NBR 6023 / NBR 10520:2023)
 ├── logo_ifs.png               ← [Core] Brasão institucional oficial do IFS (capa e fallback Open Graph do portal)
+├── pre-textuais/              ← [Área do Aluno] Elementos pré-textuais organizados em arquivos independentes
+│   ├── dedicatoria.tex        ← Dedicatória (omitida automaticamente em \modotcc{projeto})
+│   ├── agradecimentos.tex     ← Agradecimentos (omitidos automaticamente em \modotcc{projeto})
+│   ├── epigrafe.tex           ← Epígrafe (omitida automaticamente em \modotcc{projeto})
+│   ├── resumo.tex             ← Resumo (pt-BR) + Palavras-chave e Abstract (EN) + Keywords (lido pelo Portal Web)
+│   └── siglas.tex             ← Lista de Abreviaturas e Siglas em ordem A–Z (auditada pelo make check)
 ├── capitulos/                 ← [Área do Aluno] Redação principal do TCC
 │   ├── 01-introducao.tex      ← Contextualização, problema, hipótese, objetivos e justificativa
 │   ├── 02-referencial.tex     ← Exemplos de citações diretas (curta/longa) e Quadro ABNT/IBGE
 │   ├── 03-metodologia.tex     ← Exemplos de figura vetorial Mermaid e listagem de código (listings)
 │   ├── 04-resultados.tex      ← Exemplo de Tabela numérica (booktabs)
 │   └── 05-conclusao.tex       ← Considerações finais e trabalhos futuros
+├── projeto/                   ← [Área do Aluno] Elementos específicos de Projeto de TCC (TCC 1)
+│   └── cronograma.tex         ← Quadro de Cronograma de Execução (ativo no exemplo para visualização completa)
 ├── apendices/                 ← [Área do Aluno] Documentos elaborados pelo próprio autor
 │   └── 01-apendice-a.tex      ← Ex.: roteiros de entrevista, questionários, provas de conceito
 ├── anexos/                    ← [Área do Aluno] Documentos de terceiros não elaborados pelo autor
@@ -49,6 +56,8 @@ Todos os comandos devem ser executados a partir da **raiz do repositório** via 
 
 | Comando (Windows) | Comando (Linux/Mac) | Finalidade |
 | :--- | :--- | :--- |
+| `.\make.bat init` | `make init` | **Assistente inicial:** Escolhe TCC 1 (`projeto`) ou TCC 2 (`final`), preenche `src/metadados.tex` e gera `README.md` do aluno. |
+| `.\make.bat banca init\|fetch\|import-lattes\|sync\|crossref` | `make banca ARGS="..."` | **Ecossistema da banca:** OpenAlex/ORCID/CrossRef, ingestão local do Lattes, sincronia com `src/metadados.tex` e cruzamento com `.bib`. |
 | `.\make.bat build` | `make build` | **Compilação enxuta:** Compila `src/main.tex` em `src/build/main.pdf` via `latexmk` + `biber` com `max_print_line=10000`. |
 | `.\make.bat figures` | `make figures` | **Diagramas Mermaid:** Varre `src/figuras/*.mmd` e `src/figuras/diagramas/*.mmd`, gera PDFs vetoriais e recorta com `pdfcrop`. |
 | `.\make.bat check` | `make check` | **Auditoria completa (4 camadas):** Auto-build inteligente, erros/`Overfull \hbox` (rastreando `main.lot`/`lof`/`loq` → `.tex`), flutuadores (`--floats`), **geometria real do PDF** via Poppler/MiKTeX ou PyMuPDF (`--ink` para tinta real) e linter ABNT + contagem de palavras. |
@@ -81,7 +90,7 @@ As configurações em [`src/config.tex`](./config.tex) implementam rigorosamente
 | **Listas sem Corte de Página** | `\setpnumwidth{2.5em}` + `\setrmarg{3.5em plus 1fil}` | Suporta TCCs de 100+ páginas e evita corte de números na Lista de Tabelas/Figuras/Quadros. |
 | **Compatibilidade PDF 1.7** | `\pdfminorversion=7` | Aceita gráficos vetoriais modernos (Matplotlib, R, Mermaid, Canva, Inkscape) sem avisos. |
 | **Quadro vs. Tabela (IBGE)** | Ambiente nativo `quadro` + `\listofquadros*` vs. `table` (`booktabs`) | Separa dados textuais (moldura fechada) de dados numéricos (bordas laterais abertas), conforme cobrado pelas bancas do IFS. |
-| **Bibliografia e URLs** | `biblatex` (`style=abnt`, `sorting=nty`, `\bibitemsep=\baselineskip`) + `xurl` | Ordenação alfabética ABNT NBR 6023, quebra limpa de URLs longas e 1 linha em branco entre entradas. |
+| **Bibliografia e URLs** | `biblatex` (`style=abnt`, `sorting=nty`, `\bibitemsep=\baselineskip`, `title={REFERÊNCIAS}`) + `xurl` | Ordenação alfabética ABNT NBR 6023, cabeçalho `REFERÊNCIAS`, quebra limpa de URLs e NBR 10520:2023. |
 | **Aprovação e Ficha** | `\imprimirfolhadeaprovacao` + `\inserirfichacatalografica{...}` (`pdfpages`) | Gera a folha de aprovação com os dados de `metadados.tex` e anexa o PDF oficial da biblioteca do IFS no verso da folha de rosto. |
 
 ---

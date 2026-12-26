@@ -673,7 +673,7 @@ class LayoutInspector {
   }
 
   getTexFiles() {
-    const searchDirs = ['capitulos', 'apendices', 'anexos'];
+    const searchDirs = ['capitulos', 'projeto', 'pre-textuais', 'apendices', 'anexos'];
     const files = [];
 
     for (const dirName of searchDirs) {

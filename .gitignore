@@ -12,6 +12,10 @@ src/main.pdf
 # PDFs de referência locais (livros/artigos protegidos por copyright não sobem ao Git)
 docs/pdfs/*.pdf
 
+# Dossiês estratégicos privados de arguição e exportações locais do Lattes
+docs/banca/privado/
+docs/banca/lattes/
+docs/normas/*.pdf
 # Arquivos auxiliares comuns gerados na compilação LaTeX
 *.aux
 *.fdb_latexmk

@@ -34,11 +34,12 @@ Antes de qualquer coisa, verifique se `scripts/update_template.js` local já sup
    ```
 4. Apresente ao usuário um resumo claro dividido nas **3 Zonas**:
    - **Versão local $\to$ Versão oficial** e tipo de histórico Git (compartilhado ou independente).
-   - **🟢 Zona 1 (Infraestrutura):** quantos e quais arquivos serão atualizados/criados + novas entradas no `.gitignore`.
-   - **🟡 Zona 2 (Assistida):** pendências opcionais detectadas em `src/main.tex` e `src/metadados.tex` (nunca aplicadas automaticamente).
-   - **🔴 Zona 3 (Sagrada):** confirme explicitamente quais pastas/arquivos autorais foram detectados e permanecerão 100% intocados (`src/capitulos/`, `src/figuras/`, `src/referencias.bib`, `docs/guias/`, `docs/pdfs/`, `resources/`, `cache/`).
-5. **Pergunte ao usuário antes de aplicar:**
-   - Deseja aplicar a atualização completa (`--sync-infra`) ou preservar `src/config.tex` (`--sync-infra --skip-config`, recomendado se o TCC estiver às vésperas da banca)?
+   - **🟢 Zona 1 (Infraestrutura):** quantos e quais arquivos serão atualizados/criados (incluindo os novos scripts `banca.js` e `init_project.js`, `docs/normas/in-06-2024-e-projeto-ifs.md`, `docs/banca/banca.example.json`, `README.tcc-example.md`, 17 skills — como `projeto_tcc`, `entrega_tcc`, `banca_intelligence` —, `slides/tema-ifs.sty`, `web/template.html` e `src/config.tex`) + novas entradas no `.gitignore` (`docs/banca/privado/`, `docs/banca/lattes/`, `docs/normas/*.pdf`).
+   - **🟡 Zona 2 (Assistida):** pendências opcionais detectadas em `src/main.tex`, `src/metadados.tex`, `slides/apresentacao.tex`, `AGENTS.md` / `GEMINI.md` (nunca aplicadas automaticamente). Confirme que arquivos `.tex` de exemplo (`src/pre-textuais/siglas.tex`, `src/projeto/cronograma.tex`) **nunca** são inseridos em projetos existentes pelo `--sync-infra`.
+   - **🔴 Zona 3 (Sagrada):** confirme explicitamente quais pastas/arquivos autorais foram detectados e permanecerão 100% intocados (`src/capitulos/`, `src/projeto/`, `src/pre-textuais/`, `src/pre-textuais.tex`, `src/siglas.tex`, `src/figuras/`, `src/referencias.bib`, `docs/banca/README.md`, `docs/banca/*.md`, `docs/banca/banca.json`, `docs/banca/privado/`, `docs/banca/lattes/`, `docs/guias/`, `docs/pdfs/`, `resources/`, `cache/`, `example/`).
+5. **Pergunte ao usuário antes de aplicar (atenção especial para `src/config.tex` na `v3.0.0`):**
+   - Na `v3.0.0`, `src/config.tex` introduz `\modotcc{projeto|final}`, flexão de gênero, `\imprimirlistascondicionais`, cabeçalhos limpos (`\aliaspagestyle{abntheadings}{simple}`), `\@fptop=0pt`, numeração contínua de `Código` e `LISTA DE FIGURAS`.
+   - Deseja aplicar a atualização completa (`--sync-infra`) ou preservar `src/config.tex` (`--sync-infra --skip-config`, **fortemente recomendado se o PDF já foi entregue à banca ou às vésperas da defesa**)?
 
 ### Passo 2 — Execução Segura com Branch Isolada, Tag de Backup e Comparativo Real
 Somente após aprovação explícita do usuário:
@@ -53,20 +54,27 @@ Somente após aprovação explícita do usuário:
    ```
    *(Observação: quando `src/config.tex` está na lista de atualização, `--verify` e `--auto` garantem automaticamente a existência de `.aux`/`.log` pré-update — compilando o estado antigo antes se necessário — e já retornam o bloco `verification.configImpactComparison` comparando paginação e flutuadores Antes vs. Depois.)*
 
-### Passo 3 — Migração Assistida da Zona 2 (Somente se o usuário quiser)
-- Nunca edite `src/main.tex`, `src/metadados.tex`, `AGENTS.md` ou `README.md` sem aprovação explícita.
-- Se o usuário quiser ativar novos recursos opcionais (ex.: `\imprimirfolhadeaprovacao`, `\listofquadros*`, `\inserirfichacatalografica`, variáveis de banca em `src/metadados.tex`), mostre exatamente o bloco a adicionar (usando `.agents/skills/change_review/SKILL.md`) antes de editar.
+### Passo 3 — Migração Assistida `v2.5.0 → v3.0.0` (Zona 2 — Opcional e Progressiva)
+- Nunca edite `src/main.tex`, `src/metadados.tex`, `slides/apresentacao.tex`, `AGENTS.md`, `GEMINI.md` ou `README.md` sem aprovação explícita.
+- **Retrocompatibilidade garantida sem mexer em nada na Zona 2:** projetos com `src/pre-textuais.tex` único e `\begin{siglas}` dentro de `src/main.tex` continuam compilando, passando por `check.js` (que detecta automaticamente `\begin{siglas}` em `src/main.tex`) e gerando o Portal Web (`build_portal.js`) sem obrigação de refatoração.
+- Se o usuário quiser ativar novos recursos da `v3.0.0` (sempre mostrando o Antes vs. Depois via `.agents/skills/change_review/SKILL.md` antes de editar):
+  - **`src/metadados.tex`:** adicionar `\modotcc{final}` (ou `projeto`), `\orientadorfeminino{nao}`, links públicos da banca (`\bancaumlattes`, `\bancaumorcid`, `\bancaumarea`), e `\linkartefato[codigo]{Repositório}{https://...}` (alimenta automaticamente o Portal Web 2.0).
+  - **`src/main.tex`:** opcionalmente modularizar `src/pre-textuais/` (`dedicatoria.tex`, `agradecimentos.tex`, `epigrafe.tex`, `resumo.tex`, `siglas.tex`), trocar `title={Referências}` por `title={REFERÊNCIAS}`, e adotar `\imprimirlistascondicionais`, `\imprimirfolhadeaprovacao` e `\inserirfichacatalografica`.
+  - **`slides/apresentacao.tex`:** opcionalmente trocar metadados manuais por `\carregarmetadadostcc{../src/metadados.tex}`. Se mantiver metadados manuais, o `tema-ifs.sty` v3.0 usa `\insertshorttitle` automaticamente no rodapé central (ou pode definir `\setifsfootline{IFS · Campus Lagarto · BSI}`).
+  - **Banca (`make banca`):** opcionalmente executar `.\make.bat banca init` para criar `docs/banca/banca.json` preservando integralmente dossiês `.md` e `docs/banca/README.md` já existentes.
+  - **Higiene e auditoria estrita:** `.\make.bat check --strict`, `.\make.bat portal`, `.\make.bat slides` e `.\make.bat update --prune-backups`.
 
 ### Passo 4 — Checklist Obrigatório de Certeza Pós-Atualização e Relatório Final
 Antes de declarar sucesso, confirme todos estes itens no JSON retornado ou via comandos locais:
 1. **Geração real dos artefatos de compilação:** verifique que `src/build/main.pdf`, `src/build/main.aux` e `src/build/main.log` foram gerados após a atualização (`buildDiagnostics.hasBuildFiles: true`, `buildConverged: true`, `layoutAudit.hasAux: true`). Se o PDF ainda estiver desatualizado ou sem `.aux`, execute `.\make.bat build` (ou `make build`) e `.\make.bat check --json` novamente.
-2. **Prova de integridade da Zona 3 e Zona 2:** verifique `sacredIntact: true` e confirme via `git diff --name-status backup/pre-update-*` que nenhum arquivo em `src/capitulos/`, `src/figuras/`, `src/referencias.bib`, `src/main.tex`, `src/metadados.tex`, `src/pre-textuais.tex`, `docs/guias/`, `docs/pdfs/`, `resources/` ou `cache/` foi alterado.
-3. **Resíduos e órfãos:** verifique se há `saveErrorFiles` (`*-SAVE-ERROR`) — limpe com `.\make.bat clean` — e alerte (sem apagar sozinho) se existirem scripts/PDFs legados órfãos em `scripts/` (ex.: `scripts/verify_abnt.js`, `scripts/main.pdf`).
-4. **Comparativo de `src/config.tex` (`configImpactComparison`):** compare páginas (`before.pages` vs. `after.pages`), deslocamento dos flutuadores (`floatsShifted`), `Underfull \vbox`, `Overfull \hbox`, `floatDrifts` e `hyphenatedPageBreaks`. Se houver alerta visual, rode `.\make.bat preview --issues`.
-5. **Entregue o Relatório Final de Validação** contendo:
+2. **Prova de integridade da Zona 3 e Zona 2:** verifique `sacredIntact: true` e confirme via `git diff --name-status backup/pre-update-*` que nenhum arquivo em `src/capitulos/`, `src/projeto/`, `src/pre-textuais/`, `src/pre-textuais.tex`, `src/siglas.tex`, `src/figuras/`, `src/referencias.bib`, `src/main.tex`, `src/metadados.tex`, `docs/banca/` (exceto eventual `banca.example.json` novo), `docs/guias/`, `docs/pdfs/`, `resources/` ou `cache/` foi alterado.
+3. **Auditoria v3.0.0 (siglas, NBR 10520:2023 e sincronia):** confira `acronymsAudit` (qual fonte foi detectada, ex.: `src/main.tex` ou `src/pre-textuais/siglas.tex`, `outOfOrder`, `missingFromList`, `unusedInText`), `bibAbnt2023Issues` e `syncIssues`. Rode `.\make.bat check --strict --no-build` quando o autor quiser validar rigorosamente esses critérios.
+4. **Resíduos e órfãos:** verifique se há `saveErrorFiles` (`*-SAVE-ERROR`) — limpe com `.\make.bat clean` — e alerte (sem apagar sozinho) se existirem scripts/PDFs legados órfãos em `scripts/` (ex.: `scripts/verify_abnt.js`, `scripts/main.pdf`).
+5. **Comparativo de `src/config.tex` (`configImpactComparison`):** compare páginas (`before.pages` vs. `after.pages`), deslocamento dos flutuadores (`floatsShifted`), `Underfull \vbox`, `Overfull \hbox`, `floatDrifts` e `hyphenatedPageBreaks`. Se houver alerta visual, rode `.\make.bat preview --issues`.
+6. **Entregue o Relatório Final de Validação** contendo:
    - **Branches e Backup (sem apagar nenhuma branch sem pedido explícito):** estado da branch original, nome da branch isolada criada, tag `backup/pre-update-*` e **qual branch o usuário deve manter ativa para continuar escrevendo o TCC** após aprovar/integrar;
-   - **Prova da Zona 3** (`git status`/`git diff`);
-   - **Saúde e Comparativo (`doctor` + `check` + `configImpactComparison`)** confirmando `.aux`/`.log` gerados e zero regressões;
+   - **Prova da Zona 3** (`git status`/`git diff`, incluindo `docs/banca/`);
+   - **Saúde e Comparativo (`doctor` + `check` + `configImpactComparison` + `acronymsAudit`/`bibAbnt2023Issues`/`syncIssues`)** confirmando `.aux`/`.log` gerados e zero regressões;
    - **Decisão recomendada:** commitar e integrar na branch de trabalho, reaplicar com `--skip-config` ou desfazer 100% com `node scripts/update_template.js --rollback`.
 
 ---
@@ -76,4 +84,5 @@ Antes de declarar sucesso, confirme todos estes itens no JSON retornado ou via c
 - ✅ **Always:** Execute `--dry-run --json` e aguarde aprovação antes de rodar `--sync-infra`.
 - ✅ **Always:** Exija working tree limpo para que a tag `backup/pre-update-*` capture 100% do estado prévio do TCC.
 - 🚫 **Never:** Nunca rode `git merge upstream/main --allow-unrelated-histories` nem `git reset --hard` fora do `--rollback` autorizado.
-- 🚫 **Never:** Nunca sobrescreva ou delete arquivos da Zona 3 (`src/capitulos/`, `src/figuras/`, `src/referencias.bib`, `src/pre-textuais.tex`, `docs/pdfs/`, `docs/guias/`, `resources/`, `cache/`).
+- **Nunca** sobrescreva ou delete arquivos da Zona 3 (`src/capitulos/`, `src/projeto/`, `src/pre-textuais/`, `src/pre-textuais.tex`, `src/siglas.tex`, `src/figuras/`, `src/referencias.bib`, `docs/banca/README.md`, `docs/banca/*.md`, `docs/banca/banca.json`, `docs/banca/privado/`, `docs/banca/lattes/`, `docs/pdfs/`, `docs/guias/`, `resources/`, `cache/`).
+- **Limpeza de backups antigos:** após estabilizar a atualização, o usuário pode remover tags `backup/pre-update-*` antigas com `make update ARGS="--prune-backups"` (ou `--prune-all` para remover todas).

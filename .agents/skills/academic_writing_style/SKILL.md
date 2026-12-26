@@ -41,3 +41,17 @@ Garantir que a redação do TCC seja clara, objetiva, moderna e direta, alinhada
   - *Autoexperimentação (Validação Técnica):* uso das credenciais do autor em ambiente de desenvolvimento apenas para verificar a conectividade de rotas da API do SUAP.
   - *Experimento Científico (Avaliação Quantitativa):* uso exclusivo de um *dataset* de arquétipos/personas fictícias (*mockados*) para garantir a LGPD, a reprodutibilidade e a isenção do teste.
 - **Status das Simulações:** Deixar cristalino no texto o momento de execução dos testes (distinguindo o que foi testado preliminarmente no TCC I do que será executado sistematicamente no TCC II).
+
+### 5. Roteamento para os Guias Metodológicos (`docs/guias/` e `docs/normas/`)
+Antes de orientar ou revisar qualquer seção estrutural do TCC, consulte o guia correspondente:
+| Seção / Tema | Guia Oficial no Repositório |
+| :--- | :--- |
+| Normas IFS (TCC 1 vs. TCC 2, Banca, RIFS) | [`docs/normas/in-06-2024-e-projeto-ifs.md`](../../../docs/normas/in-06-2024-e-projeto-ifs.md) |
+| Resumo e Abstract | [`docs/guias/guia-resumo-lakatos-severino.md`](../../../docs/guias/guia-resumo-lakatos-severino.md) |
+| Referencial Teórico | [`docs/guias/guia-referencial-teorico.md`](../../../docs/guias/guia-referencial-teorico.md) |
+| Trabalhos Relacionados | [`docs/guias/guia-secao-trabalhos-relacionados.md`](../../../docs/guias/guia-secao-trabalhos-relacionados.md) |
+| Metodologia | [`docs/guias/guia-metodologia-lakatos-severino.md`](../../../docs/guias/guia-metodologia-lakatos-severino.md) |
+| Capítulo de Desenvolvimento | [`docs/guias/guia-capitulo-desenvolvimento-lakatos-severino.md`](../../../docs/guias/guia-capitulo-desenvolvimento-lakatos-severino.md) |
+| Resultados e Discussão | [`docs/guias/guia-resultados-discussao-lakatos-severino.md`](../../../docs/guias/guia-resultados-discussao-lakatos-severino.md) |
+| Conclusão | [`docs/guias/guia-conclusao-lakatos-severino.md`](../../../docs/guias/guia-conclusao-lakatos-severino.md) |
+| Diagramação, Flutuadores e Diagnóstico PDF | [`docs/guias/guia-melhorias-template-e-diagnostico-pdf.md`](../../../docs/guias/guia-melhorias-template-e-diagnostico-pdf.md) |

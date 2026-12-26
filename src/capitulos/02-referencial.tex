@@ -14,14 +14,14 @@ Já nas citações diretas longas (com mais de três linhas), utiliza-se o ambie
 A padronização documental em trabalhos acadêmicos de Sistemas de Informação facilita a revisão por pares, assegura consistência bibliográfica segundo a ABNT NBR 6023 e permite a automação do fluxo editorial sem comprometer a autoria intelectual do pesquisador \cite[p.~52]{exemplo2026}.
 \end{citacao}
 
-\section{Diferenciação entre Quadro e Tabela (ABNT / IBGE)}
+\section{Diferenciação entre Quadro e Tabela}
 
-Segundo a ABNT NBR 14724 e as normas de apresentação tabular do IBGE, elementos com conteúdo predominantemente textual ou comparativo devem ser formatados como \textbf{Quadros} (com bordas laterais fechadas), enquanto dados essencialmente numéricos utilizam \textbf{Tabelas} (com bordas laterais abertas). O \autoref{quadro:diferenca-quadro-tabela} sintetiza essa distinção, complementando o fluxo de ambientes isolados discutido por \textcite{devcontainer}.
+Segundo a ABNT NBR 14724 e as normas de apresentação tabular do Instituto Brasileiro de Geografia e Estatística (IBGE), elementos com conteúdo predominantemente textual ou comparativo devem ser formatados como \textbf{Quadros} (com bordas laterais fechadas), enquanto dados essencialmente numéricos utilizam \textbf{Tabelas} (com bordas laterais abertas). O \autoref{quadro:diferenca-quadro-tabela} sintetiza essa distinção, complementando o fluxo de ambientes isolados discutido por \textcite{devcontainer}.
 
 \begin{quadro}[!htbp]
     \centering
     \caption{Distinção normativa entre Quadro e Tabela segundo a ABNT e o IBGE}
-    \begin{tabularx}{\textwidth}{|l|X|X|}
+    \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
         \hline
         \textbf{Critério} & \textbf{Quadro (\texttt{quadro})} & \textbf{Tabela (\texttt{table})} \\
         \hline

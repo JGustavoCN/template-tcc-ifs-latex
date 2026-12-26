@@ -23,6 +23,9 @@
   <meta name="twitter:title" content="{{TITULO}}">
   <meta name="twitter:description" content="{{OG_DESCRIPTION}}">
   <meta name="twitter:image" content="{{OG_IMAGE_URL}}">
+
+  <!-- Metatags Acadêmicas (Google Scholar / HighWire + JSON-LD) -->
+  <!-- {{ACADEMIC_SEO_META}} -->
   
   <!-- Favicon com a Logo Oficial do Projeto -->
   <link rel="icon" type="image/svg+xml" href="logo.svg">
@@ -549,6 +552,210 @@
       border-radius: 8px;
     }
 
+    /* Portal v3.0: Badge de Fase, Toggle Monografia/Slides e Cards da Banca/Resumo/Artefatos */
+    .badge-phase {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: var(--accent);
+    }
+
+    .doc-switcher {
+      display: none;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      margin-right: 0.35rem;
+    }
+
+    .doc-switcher.visible {
+      display: inline-flex;
+    }
+
+    .doc-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.34rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .doc-switch-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .drawer-section {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .drawer-section-title {
+      font-family: var(--font-heading);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .abstract-toggle {
+      display: inline-flex;
+      gap: 0.25rem;
+    }
+
+    .abstract-tab {
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      cursor: pointer;
+    }
+
+    .abstract-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .abstract-text {
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.75rem 0.85rem;
+      text-align: justify;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.55rem;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 9999px;
+      padding: 0.18rem 0.55rem;
+    }
+
+    .member-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .member-name {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .member-role {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .member-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .member-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.25rem;
+    }
+
+    .mini-link {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-decoration: none;
+      padding: 0.14rem 0.48rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mini-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .artifact-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.42rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .artifact-link:hover {
+      border-color: var(--primary);
+      transform: translateX(3px);
+    }
+
+    .artifact-type {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 0.12rem 0.42rem;
+      border-radius: 4px;
+    }
+
     /* Modal Citar este Trabalho (ABNT + BibTeX) */
     .modal-overlay {
       position: fixed;
@@ -712,15 +919,21 @@
       <img src="logo.svg" alt="Logo Template TCC IFS" class="brand-logo" id="headerLogo" />
       <div class="brand-info">
         <div class="brand-title-wrap">
-          <span class="brand-badge">IFS • LAGARTO</span>
+          <span class="brand-badge">{{BADGE_INSTITUCIONAL}}</span>
+          <!-- {{PHASE_BADGE}} -->
           <span class="brand-title" title="{{TITULO}}">{{TITULO}}</span>
         </div>
         <span class="brand-sub">{{AUTOR}} &bull; {{CURSO_NOME}} &bull; {{DATA}}</span>
       </div>
     </div>
 
-    <!-- Barra de Ações com Compartilhar e Sumário -->
+    <!-- Barra de Ações com Switcher Monografia/Slides, Compartilhar e Sumário -->
     <div class="header-actions">
+      <!-- Toggle Monografia vs Slides (exibido automaticamente quando apresentacao.pdf existir) -->
+      <div class="doc-switcher" id="docSwitcher" role="tablist" aria-label="Alternar documento">
+        <button type="button" class="doc-switch-btn active" id="switchMonoBtn" data-doc="mono">Monografia</button>
+        <button type="button" class="doc-switch-btn" id="switchSlidesBtn" data-doc="slides">Slides</button>
+      </div>
       <!-- Botão para abrir o painel com todas as informações e sumário -->
       <button class="btn btn-secondary" id="openDrawerBtn" title="Ver Sumário e Informações do TCC">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -760,14 +973,14 @@
         <span>GitHub</span>
       </a>
 
-      <!-- Download Direto do PDF -->
-      <a href="main.pdf" download class="btn btn-primary" title="Baixar PDF Oficial">
+      <!-- Download Direto do PDF Ativo -->
+      <a href="main.pdf" download class="btn btn-primary" id="downloadActiveBtn" title="Baixar PDF Oficial">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        <span>Baixar PDF ({{TAMANHO}})</span>
+        <span id="downloadActiveLabel">Baixar PDF ({{TAMANHO}})</span>
       </a>
 
       <!-- Alternador de Tema -->
@@ -827,7 +1040,7 @@
             <span class="info-value">{{AUTOR}}</span>
           </div>
           <div class="info-row">
-            <span class="info-label">Orientador</span>
+            <span class="info-label">{{ROTULO_ORIENTADOR}}</span>
             <span class="info-value">{{ORIENTADOR}}</span>
           </div>
         </div>
@@ -879,6 +1092,36 @@
             <span class="info-value" style="font-family: monospace; font-size: 0.8rem;">{{COMMIT_SHA}}</span>
           </div>
         </div>
+      </div>
+
+      <!-- Resumo & Palavras-chave (extraídos de src/pre-textuais.tex) -->
+      <div class="drawer-section" id="abstractSection" style="display:none;">
+        <div class="drawer-section-title">
+          <span id="abstractHeading">Resumo</span>
+          <div class="abstract-toggle" id="abstractToggle" style="display:none;">
+            <button type="button" class="abstract-tab active" data-lang="pt">PT-BR</button>
+            <button type="button" class="abstract-tab" data-lang="en">EN</button>
+          </div>
+        </div>
+        <p class="abstract-text" id="abstractText"></p>
+        <div class="chip-list" id="keywordsList"></div>
+      </div>
+
+      <!-- Banca Examinadora (extraída exclusivamente de src/metadados.tex) -->
+      <div class="drawer-section" id="bancaSection" style="display:none;">
+        <div class="drawer-section-title">
+          <span>Banca Examinadora</span>
+          <span class="toc-badge" id="bancaBadge"></span>
+        </div>
+        <div id="bancaList"></div>
+      </div>
+
+      <!-- Artefatos & Links Públicos (extraídos de \linkartefato em src/metadados.tex) -->
+      <div class="drawer-section" id="artefatosSection" style="display:none;">
+        <div class="drawer-section-title">
+          <span>Artefatos &amp; Links do Projeto</span>
+        </div>
+        <div id="artefatosList"></div>
       </div>
 
       <!-- Sumário Navegável Completo (com Capítulos, Apêndices e Anexos) -->
@@ -1109,6 +1352,162 @@
           citationPayload = portalData.citation;
         }
 
+        // 1. Toggle Monografia vs Slides da Defesa (quando apresentacao.pdf existir)
+        const docSwitcher = document.getElementById('docSwitcher');
+        const switchMonoBtn = document.getElementById('switchMonoBtn');
+        const switchSlidesBtn = document.getElementById('switchSlidesBtn');
+        const downloadActiveBtn = document.getElementById('downloadActiveBtn');
+        const downloadActiveLabel = document.getElementById('downloadActiveLabel');
+        let activeDoc = 'mono';
+
+        function setActiveDoc(mode, pageHash = '') {
+          activeDoc = mode;
+          if (switchMonoBtn) switchMonoBtn.classList.toggle('active', mode === 'mono');
+          if (switchSlidesBtn) switchSlidesBtn.classList.toggle('active', mode === 'slides');
+          if (mode === 'slides' && portalData.slides && portalData.slides.hasSlides) {
+            pdfFrame.src = `apresentacao.pdf#toolbar=1&navpanes=1&zoom=page-width`;
+            downloadActiveBtn.href = 'apresentacao.pdf';
+            downloadActiveLabel.textContent = `Baixar Slides (${portalData.slides.sizeFormatted})`;
+          } else {
+            pdfFrame.src = pageHash ? `main.pdf#${pageHash}&zoom=page-width` : `main.pdf#toolbar=1&navpanes=1&zoom=page-width`;
+            downloadActiveBtn.href = 'main.pdf';
+            downloadActiveLabel.textContent = `Baixar PDF (${portalData.stats ? portalData.stats.sizeFormatted : ''})`;
+          }
+        }
+
+        if (portalData.slides && portalData.slides.hasSlides && docSwitcher) {
+          docSwitcher.classList.add('visible');
+          switchSlidesBtn.textContent = `Slides (${portalData.slides.pages})`;
+          switchMonoBtn.addEventListener('click', () => setActiveDoc('mono'));
+          switchSlidesBtn.addEventListener('click', () => setActiveDoc('slides'));
+        }
+
+        // 2. Resumo / Abstract & Palavras-chave (de src/pre-textuais.tex)
+        const pre = portalData.preTextuais || {};
+        const abstractSection = document.getElementById('abstractSection');
+        const abstractHeading = document.getElementById('abstractHeading');
+        const abstractToggle = document.getElementById('abstractToggle');
+        const abstractText = document.getElementById('abstractText');
+        const keywordsList = document.getElementById('keywordsList');
+
+        function renderAbstract(lang) {
+          const isEn = lang === 'en' && pre.abstract;
+          abstractHeading.textContent = isEn ? 'Abstract' : 'Resumo';
+          abstractText.textContent = isEn ? pre.abstract : (pre.resumo || pre.abstract || '');
+          const kws = isEn ? (pre.keywords || []) : (pre.palavrasChave || []);
+          keywordsList.innerHTML = '';
+          kws.forEach(kw => {
+            const span = document.createElement('span');
+            span.className = 'chip';
+            span.textContent = kw;
+            keywordsList.appendChild(span);
+          });
+        }
+
+        if (pre.resumo || pre.abstract) {
+          abstractSection.style.display = 'block';
+          renderAbstract(pre.resumo ? 'pt' : 'en');
+          if (pre.resumo && pre.abstract) {
+            abstractToggle.style.display = 'inline-flex';
+            abstractToggle.querySelectorAll('.abstract-tab').forEach(tab => {
+              tab.addEventListener('click', () => {
+                abstractToggle.querySelectorAll('.abstract-tab').forEach(t => t.classList.toggle('active', t === tab));
+                renderAbstract(tab.dataset.lang);
+              });
+            });
+          }
+        }
+
+        // 3. Banca Examinadora (extraída exclusivamente de src/metadados.tex)
+        const banca = (portalData.meta && Array.isArray(portalData.meta.banca)) ? portalData.meta.banca : [];
+        const bancaSection = document.getElementById('bancaSection');
+        const bancaBadge = document.getElementById('bancaBadge');
+        const bancaList = document.getElementById('bancaList');
+
+        if (banca.length > 0) {
+          bancaSection.style.display = 'block';
+          bancaBadge.textContent = `${banca.length} membro(s)`;
+          banca.forEach(m => {
+            const card = document.createElement('div');
+            card.className = 'member-card';
+            const top = document.createElement('div');
+            top.className = 'member-top';
+            const nameEl = document.createElement('span');
+            nameEl.className = 'member-name';
+            nameEl.textContent = m.nome;
+            const roleEl = document.createElement('span');
+            roleEl.className = 'member-role';
+            roleEl.textContent = m.rotuloPapel;
+            top.appendChild(nameEl);
+            top.appendChild(roleEl);
+            card.appendChild(top);
+
+            if (m.instituicao) {
+              const instEl = document.createElement('div');
+              instEl.className = 'member-meta';
+              instEl.textContent = m.instituicao;
+              card.appendChild(instEl);
+            }
+            if (m.area) {
+              const areaEl = document.createElement('div');
+              areaEl.className = 'member-meta';
+              areaEl.style.fontStyle = 'italic';
+              areaEl.textContent = m.area;
+              card.appendChild(areaEl);
+            }
+            if (m.lattes || m.orcid) {
+              const linksDiv = document.createElement('div');
+              linksDiv.className = 'member-links';
+              if (m.lattes) {
+                const a = document.createElement('a');
+                a.className = 'mini-link';
+                a.href = m.lattes;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = 'Lattes ↗';
+                linksDiv.appendChild(a);
+              }
+              if (m.orcid) {
+                const a = document.createElement('a');
+                a.className = 'mini-link';
+                a.href = m.orcid;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = 'ORCID ↗';
+                linksDiv.appendChild(a);
+              }
+              card.appendChild(linksDiv);
+            }
+            bancaList.appendChild(card);
+          });
+        }
+
+        // 4. Artefatos & Links Públicos (de \linkartefato em src/metadados.tex)
+        const artefatos = (portalData.meta && Array.isArray(portalData.meta.artefatos)) ? portalData.meta.artefatos : [];
+        const artefatosSection = document.getElementById('artefatosSection');
+        const artefatosList = document.getElementById('artefatosList');
+        const typeLabels = { software: 'Software', demo: 'Demo', dataset: 'Dados', registro: 'INPI', docs: 'Docs', outro: 'Link' };
+
+        if (artefatos.length > 0) {
+          artefatosSection.style.display = 'block';
+          artefatos.forEach(art => {
+            const a = document.createElement('a');
+            a.className = 'artifact-link';
+            a.href = art.url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = art.rotulo;
+            const typeSpan = document.createElement('span');
+            typeSpan.className = 'artifact-type';
+            typeSpan.textContent = typeLabels[art.tipo] || 'Link';
+            a.appendChild(labelSpan);
+            a.appendChild(typeSpan);
+            artefatosList.appendChild(a);
+          });
+        }
+
+        // 5. Sumário Navegável e Busca
         const tocList = document.getElementById('tocList');
         const tocBadge = document.getElementById('tocBadge');
         const allItems = Array.isArray(portalData.toc) ? portalData.toc : [];
@@ -1127,7 +1526,6 @@
 
           allItems.forEach(item => {
             if (item.type === 'part') {
-              // Oculta divisórias quando houver filtro ativo para manter a lista limpa
               if (normQuery) return;
               const partLi = document.createElement('li');
               partLi.style.padding = '0.75rem 0.5rem 0.25rem';
@@ -1159,7 +1557,7 @@
 
             a.addEventListener('click', (e) => {
               e.preventDefault();
-              pdfFrame.src = `main.pdf#page=${item.page}&zoom=page-width`;
+              setActiveDoc('mono', `page=${item.page}`);
               closeDrawer();
             });
 
