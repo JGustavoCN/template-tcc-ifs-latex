@@ -62,6 +62,7 @@ Conforme os **Arts. 3º e 9º** da IN nº 06/2024, o Projeto Pedagógico do Curs
   - Membros convidados assinam o Termo de Aprovação no ato da defesa;
   - Assinatura do orientador fica condicionada à conclusão adequada das correções no prazo de **1 (uma) semana**.
 - **Plágio e Direitos Autorais (Arts. 20 § 5º, 23 e 24):** comprovação de plágio implica reprovação e abertura de processo acadêmico conforme o ROD; ao IFS são reservados direitos de coautoria em TCCs que resultem em inovação tecnológica com pedido de patente.
+- **Integridade no Uso de Inteligência Artificial (complemento federal):** observe a **Resolução CNE/CP nº 1, de 11/11/2026** (síntese completa em [`resolucao-cne-cp-1-2026-ia-educacao.md`](./resolucao-cne-cp-1-2026-ia-educacao.md)) — ela reforça a autoria humana integral (Arts. 10 § 1º e 28 par. único), exige declaração quando houver contribuição relevante de IA na pesquisa/redação/programação (Art. 28), veda sanção fundada exclusivamente em detectores automatizados (Art. 41, X) e dá prazo de 12 meses (até nov./2027) para que o IFS e os PPCs detalhem suas regras próprias. No *template*, use o modelo modular [`src/pre-textuais/declaracao-ia.tex`](../../src/pre-textuais/declaracao-ia.tex).
 
 ---
 

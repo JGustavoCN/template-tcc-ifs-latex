@@ -14,7 +14,7 @@
 
 ## Resumo
 
-*(Substitua este parágrafo pelo resumo do trabalho ou mantenha sincronizado com `src/pre-textuais.tex`.)*
+*(Substitua este parágrafo pelo resumo do trabalho ou mantenha sincronizado com `src/pre-textuais/resumo.tex`.)*
 
 ---
 

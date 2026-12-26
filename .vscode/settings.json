@@ -11,6 +11,7 @@
     "latex-workshop.latex.rootFile.doNotPrompt": true,
     "latex-workshop.latex.watch.files.ignore": [
         "**/build/**",
+        "**/public/**",
         "**/example/**"
     ],
 

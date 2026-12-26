@@ -26,6 +26,7 @@
   ```
   - [ ] `Total de Erros: 0` e `Total de Avisos: 0` (incluindo `Overfull \hbox`, `Float Drift` e geometria do PDF).
   - [ ] [`src/pre-textuais/siglas.tex`](./src/pre-textuais/siglas.tex) em ordem alfabética, sem siglas ausentes/órfãs e com 1ª ocorrência por extenso.
+  - [ ] **Declaração de Uso de IA ([`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex)):** preenchida com ferramentas/modelos, versões, finalidades e verificação humana (ou substituída pelo bloco de Declaração Negativa / comentada se não houve uso relevante de IA), **sem** a caixa editorial de aviso; conferir eventuais atualizações da **Resolução CNE/CP nº 1/2026** e normas do IFS/PPC ([síntese](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md)).
   - [ ] [`src/referencias.bib`](./src/referencias.bib) em conformidade com a **ABNT NBR 10520:2023** (`(Silva, 2026)`, `(Brasil, 2024)` no texto; `SILVA,`, `BRASIL.` nas Referências; siglas como `(IBGE, 2022)` / `(IFS, 2024)`).
   - [ ] Quadros (`\begin{quadro}`, bordas fechadas) e Tabelas (`\begin{table}`, `booktabs`) devidamente separados, com `\caption`, `\fonte` e `\autoref{...}`.
 - [ ] **Conferir Portal Web 2.0 (`public/`):** toggle `Monografia | Slides`, Resumo/Abstract, cards da Banca (sem dados privados!) e botão **Citar este Trabalho**.
@@ -36,7 +37,7 @@
 
 - [ ] **Validar versão de defesa com o(a) orientador(a)** e confirmar frequência mínima de **75%** nas orientações (Art. 19, II).
 - [ ] **Confirmar composição e homologação da banca** (pelo menos 1 docente do curso; orientador(a) preside; videoconferência permitida — Art. 18).
-- [ ] **Enviar o PDF da via de defesa** aos avaliadores respeitando o prazo do curso (e congelar a paginação desse PDF até a defesa!).
+- [ ] **Enviar o PDF da via de defesa** aos avaliadores respeitando o prazo do curso (e congelar a paginação desse PDF até a defesa!). *(Nota: pela Resolução CNE/CP nº 1/2026, Art. 41, X, é vedada sanção acadêmica fundada exclusivamente em detector automatizado de IA — manter a declaração transparente reforça a integridade metodológica perante a banca.)*
 - [ ] **Publicar marco oficial via tag semântica** (gera Release com `main.pdf`, `apresentacao.pdf` e ZIP do Overleaf):
   ```bash
   git tag -a marco/entrega-banca -m "Via entregue à banca examinadora"

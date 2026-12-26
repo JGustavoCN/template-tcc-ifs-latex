@@ -10,9 +10,9 @@ Toda atualização obedece estritamente às 3 zonas declaradas em [`template-man
 
 | Zona | O que contém | Comportamento do `--sync-infra` |
 | :--- | :--- | :--- |
-| **🟢 Zona 1 — Infraestrutura Pura** | `scripts/*` (incluindo `banca.js`, `init_project.js`), `web/template.html`, `Makefile`, `make.bat`, `.gitattributes`, `setup-windows.ps1`, `.github/workflows/*`, `src/config.tex` *(opcional com `--skip-config`)*, `slides/tema-ifs.sty`, `CHECKLIST_DEFESA.md`, `README.tcc-example.md`, `docs/normas/in-06-2024-e-projeto-ifs.md`, `docs/banca/banca.example.json`, `.agents/rules/mcp_gdocs.md`, 17 skills em `.agents/skills/*` *(incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`)*, `template-manifest.json` | Atualizada automaticamente a partir de `upstream/main` após criar tag de backup. |
-| **📦 `createIfMissing`** | `slides/apresentacao.tex`, `docs/banca/README.md`, `docs/pdfs/README.md`, `.gitkeep` em `src/figuras/{diagramas,graficos,capturas}/` | Criados **somente se ainda não existirem**. Arquivos autorais existentes (ex.: `docs/banca/README.md` com dossiê próprio) **nunca** são sobrescritos, e `.tex` de exemplo (`siglas.tex`, `cronograma.tex`) **nunca** são despejados em TCCs existentes. |
-| **🟡 Zona 2 — Híbrida / Assistida** | `src/main.tex`, `src/metadados.tex`, `src/pre-textuais/siglas.tex`, `src/siglas.tex`, `.gitignore`, `AGENTS.md`, `GEMINI.md`, `README.md`, `src/README.md`, `slides/apresentacao.tex` | **NUNCA sobrescrita cegamente.** O `.gitignore` recebe apenas *append* idempotente de regras novas (`slides/build/`, `docs/pdfs/*.pdf`, `docs/banca/privado/`, `docs/banca/lattes/`, `docs/normas/*.pdf`); demais arquivos recebem apenas relatório opcional de migração assistida. |
+| **🟢 Zona 1 — Infraestrutura Pura** | `scripts/*` (incluindo `banca.js`, `init_project.js`), `update.ps1`, `update.sh`, `.devcontainer/*`, `.vscode/{extensions,tasks}.json`, `assets/{logo-template.svg,README.md}`, `web/{template.html,favicon.png,og-cover-default.png}`, `Makefile`, `make.bat`, `.gitattributes`, `setup-windows.ps1`, `.github/workflows/*`, `src/config.tex` *(opcional com `--skip-config`)*, `slides/tema-ifs.sty`, `CHECKLIST_DEFESA.md`, `README.tcc-example.md`, `docs/normas/in-06-2024-e-projeto-ifs.md`, `docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md` + PDF oficial `brasil2026cne1-diretrizes-ia-educacao.pdf`, `docs/banca/banca.example.json`, `.agents/rules/{autonomia,mcp_gdocs}.md`, 17 skills em `.agents/skills/*` *(incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`)*, `template-manifest.json` | Atualizada automaticamente a partir de `upstream/main` após criar tag de backup. |
+| **📦 `createIfMissing`** | `.vscode/settings.json`, `slides/apresentacao.tex`, `docs/banca/README.md`, `docs/pdfs/README.md`, 8 guias em `docs/guias/*.md`, `.gitkeep` em `src/figuras/{diagramas,graficos,capturas}/` | Criados **somente se ainda não existirem**. Arquivos autorais existentes (ex.: `docs/banca/README.md` com dossiê próprio ou guias já personalizados) **nunca** são sobrescritos, e `.tex` de exemplo (`siglas.tex`, `declaracao-ia.tex`, `cronograma.tex`) **nunca** são despejados em TCCs existentes. |
+| **🟡 Zona 2 — Híbrida / Assistida** | `src/main.tex`, `src/metadados.tex`, `src/pre-textuais/siglas.tex`, `src/siglas.tex`, `.gitignore`, `.vscode/settings.json`, `AGENTS.md`, `GEMINI.md`, `README.md`, `src/README.md`, `slides/apresentacao.tex` | **NUNCA sobrescrita cegamente.** O `.gitignore` recebe apenas *append* idempotente de regras novas (`slides/build/`, `docs/pdfs/*.pdf`, `docs/banca/privado/`, `docs/banca/lattes/`, `docs/normas/*.pdf`, `!docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf`); demais arquivos recebem apenas relatório opcional de migração assistida. |
 | **🔴 Zona 3 — Sagrada / Autoral** | `src/capitulos/**`, `src/projeto/**`, `src/pre-textuais/**`, `src/pre-textuais.tex`, `src/siglas.tex`, `src/referencias.bib`, `src/apendices/**`, `src/anexos/**`, `src/figuras/**`, `docs/banca/README.md`, `docs/banca/*.md`, `docs/banca/banca.json`, `docs/banca/privado/**`, `docs/banca/lattes/**`, `docs/pdfs/**`, `docs/guias/**`, `docs/normas/*.pdf`, `resources/**`, `cache/**`, `example/**` | **PROIBIÇÃO ABSOLUTA** de sobrescrita, limpeza ou remoção. |
 
 ---
@@ -56,6 +56,20 @@ No assistente `--wizard`, você tem 4 escolhas claras:
 - **`[2]`** Atualizar em **branch isolada mantendo `src/config.tex`** intacto (ideal perto da banca);
 - **`[3]`** Trazer apenas o **kit mínimo para IA** (3 arquivos: script + skill + guia) sem alterar o TCC;
 - **`[0]`** Cancelar (limpando automaticamente qualquer arquivo temporário de bootstrap).
+
+### 🧪 Como atualizar um repositório existente que ainda NÃO tem a skill `template_updater`
+
+- **Cenário A — A partir do GitHub oficial (após `git push` na `main`):** dentro da pasta raiz do seu TCC, execute `irm https://raw.githubusercontent.com/JGustavoCN/template-tcc-ifs-latex/main/update.ps1 | iex` (no menu, escolha **`[3]`** para instalar apenas o kit da IA ou **`[1]`/`[2]`** para atualizar direto), ou use o prompt pronto para projetos antigos abaixo.
+- **Cenário B — Teste local offline a partir de um clone local do template (antes do `git push` no GitHub):** dentro da pasta raiz do TCC alvo, execute:
+  ```powershell
+  # Instala apenas o kit mínimo (script + skill + guia) a partir do clone local:
+  & "C:\caminho\para\template-tcc-ifs-latex\update.ps1" -SourceDir "C:\caminho\para\template-tcc-ifs-latex" -PrepareAI
+
+  # Ou roda o assistente interativo / modo direto mantendo src/config.tex intacto:
+  & "C:\caminho\para\template-tcc-ifs-latex\update.ps1" -SourceDir "C:\caminho\para\template-tcc-ifs-latex"
+  & "C:\caminho\para\template-tcc-ifs-latex\update.ps1" -SourceDir "C:\caminho\para\template-tcc-ifs-latex" -Auto -SkipConfig
+  ```
+  *(Antes do `git push` no template, lembre-se de passar `--source-dir="C:\caminho\para\template-tcc-ifs-latex"` ao `node scripts/update_template.js` quando conduzir manualmente ou via IA.)*
 
 ### 🤖 Opção 2 — Prompt Pronto para IA (Copie e Cole)
 
@@ -227,6 +241,13 @@ Na `v3.0.0`, `src/config.tex` adiciona:
   \printbibliography[heading=bibintoc, title={REFERÊNCIAS}]
   ```
   *(Opcionalmente, você pode dividir `src/pre-textuais.tex` e `\begin{siglas}` em `src/pre-textuais/{dedicatoria,agradecimentos,epigrafe,resumo,siglas}.tex`.)*
+- **Declaração de Uso de IA — Resolução CNE/CP nº 1/2026 (opcional na Zona 2/3):**
+  1. Copie manualmente `src/pre-textuais/declaracao-ia.tex` do template oficial para o seu TCC (e adicione a entrada `@legislation{brasil2026cne1, ...}` em `src/referencias.bib`);
+  2. Inclua `\input{pre-textuais/declaracao-ia}` em `src/main.tex` logo após o Resumo/Abstract e antes da Lista de Abreviaturas e Siglas;
+  3. Ajuste a tabela com as ferramentas/versões efetivamente utilizadas (ou ative a declaração negativa comentada no arquivo) e remova a caixa editorial de aviso antes da defesa.
+- **Limpeza opcional de arquivos legados na raiz/scripts:**
+  - `logo.svg` na raiz: a logo oficial agora reside em `assets/logo-template.svg` (`build_portal.js` prioriza `assets/logo-template.svg` automaticamente); se `logo.svg` for apenas resíduo antigo, você pode removê-lo opcionalmente.
+  - `scripts/verify_abnt.js`: encaminhador legado opcionalmente removível em favor de `scripts/check.js`.
 - **`slides/apresentacao.tex` (sincronia com `src/metadados.tex`):**
   ```latex
   \usepackage{tema-ifs}

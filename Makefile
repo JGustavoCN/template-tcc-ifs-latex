@@ -73,7 +73,7 @@ slides:
 	@echo "Slides compilados em $(SLIDES_DIR)/$(BUILD_DIR)/apresentacao.pdf"
 
 portal:
-	@node scripts/build_portal.js
+	@node scripts/build_portal.js $(ARGS)
 
 diff:
 	@node scripts/diff_report.js $(ARGS)

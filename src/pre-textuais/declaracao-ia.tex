@@ -1,0 +1,110 @@
+% ==============================================================================
+% [BLOCO] DECLARAÇÃO DE USO DE INTELIGÊNCIA ARTIFICIAL (OPCIONAL / MODULAR)
+% ==============================================================================
+% Base normativa: Resolução CNE/CP nº 1, de 11 de novembro de 2026
+% (DOU de 12/11/2026, Edição 213-B, Seção 1 - Extra B, p. 7)
+% Síntese completa: docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md
+%
+% ZONA 3 (SAGRADA): Este arquivo está FORA de createIfMissing no
+% template-manifest.json e nunca é sobrescrito pelo comando `make update`.
+%
+% LIBERDADE DE FORMATO E POSIÇÃO:
+% Caso o regulamento do IFS ou o PPC do curso defina outro local (ex.: subseção
+% na Metodologia ou Apêndice), basta mover `\input{pre-textuais/declaracao-ia}`
+% no arquivo `src/main.tex` sem reescrever este conteúdo.
+%
+% DISTINÇÃO IMPORTANTE (Anexo I, Verbete 17 vs. Verbetes 3, 40 e 87):
+%   - Compilação LaTeX, Makefile/make.bat e scripts determinísticos (check.js,
+%     build_portal.js, add_doi.js, banca.js, update_template.js) constituem
+%     AUTOMAÇÃO CONVENCIONAL e NÃO configuram uso de Inteligência Artificial.
+%   - O uso das skills/agentes de IA deste template (.agents/skills/, AGENTS.md,
+%     GEMINI.md, mcp-gdocs-latex) ou de LLMs externos configura uso individual
+%     de IA e deve ser declarado sempre que sua contribuição for relevante
+%     (Art. 28 da Resolução CNE/CP nº 1/2026).
+% ==============================================================================
+
+\cleardoublepage
+\pdfbookmark[0]{Declaração de Uso de Inteligência Artificial}{declaracaoia}
+\pretextualchapter{DECLARAÇÃO DE USO DE INTELIGÊNCIA ARTIFICIAL}
+
+\begin{SingleSpacing}
+\noindent
+Declaro que, durante a elaboração deste trabalho, foram utilizadas ferramentas de Inteligência Artificial (IA) exclusivamente como apoio instrumental, organizacional ou metodológico, em consonância com os princípios de transparência, integridade acadêmica e supervisão humana significativa estabelecidos pela Resolução CNE/CP n{\textordmasculine} 1, de 11 de novembro de 2026 \cite{brasil2026cne1} (Arts. 10, §~1{\textordmasculine}; 28; 38, §~1{\textordmasculine}; e 39, §~1{\textordmasculine}, IV). Os recursos determinísticos deste \textit{template} (compilação \LaTeX, \textit{Makefile} e \textit{scripts} de validação por regras fixas) caracterizam automação convencional (Anexo~I, Verbete~17) e não se confundem com uso de IA. A tabela abaixo discrimina apenas as etapas com participação efetiva de sistemas de IA (substitua pelos dados reais do seu uso ou remova as linhas não aplicáveis):
+
+\vspace{0.30cm}
+\noindent
+{\footnotesize%
+\setlength{\tabcolsep}{4pt}%
+\renewcommand{\arraystretch}{1.18}%
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Etapa} & \textbf{Ferramenta / Modelo e Versão} & \textbf{Finalidade de Uso} & \textbf{Verificação Humana} \\
+\midrule
+Formatação \LaTeX\ e diagramação ABNT &
+Agente de IA via \textit{template} \textit{[modelo/versão]} &
+Triagem de erros de compilação, ajuste de sintaxe \LaTeX/Mermaid e conferência de regras ABNT (Art.~38, §~1{\textordmasculine}, IV, baixo risco). &
+Conferência integral do PDF compilado, logs e diagramas pelo(a) autor(a). \\
+\addlinespace[2.5pt]
+Revisão linguística e clareza textual &
+Modelo de linguagem \textit{[nome/versão]} &
+Revisão ortográfica, gramatical e de fluidez não avaliativa, sem alteração da semântica autoral (Art.~38, §~1{\textordmasculine}, III, baixo risco). &
+Leitura crítica linha a linha e aprovação explícita de cada ajuste. \\
+\addlinespace[2.5pt]
+Apoio à pesquisa e organização metodológica &
+Agente de IA / LLM \textit{[nome/versão]} &
+Apoio à triagem de descritores, estruturação de tópicos e checagem de metadados bibliográficos (Arts.~28 e 39, §~1{\textordmasculine}, IV, risco moderado). &
+Leitura direta das fontes primárias, validação de DOIs/citações e redação própria. \\
+\addlinespace[2.5pt]
+Programação auxiliar e slides \textit{(opcional)} &
+Assistente de código \textit{[nome/versão]} &
+Depuração pontual de \textit{scripts} auxiliares e apoio à síntese dos slides de apresentação (Art.~28). &
+Execução de testes, auditoria do código-fonte e validação de todos os resultados. \\
+\bottomrule
+\end{tabularx}%
+}
+
+\vspace{0.30cm}
+\noindent
+Nos termos dos Arts.~10 (§~1{\textordmasculine}) e 28 (parágrafo único) de \textcite{brasil2026cne1}, o uso das ferramentas acima não transfere autoria nem responsabilidade aos sistemas de IA. O(A) autor(a) assume responsabilidade intelectual integral pela concepção, análise, veracidade dos dados, consistência científica, integridade das referências e revisão crítica de todo o conteúdo apresentado, bem como pela observância da legislação de proteção de dados pessoais (LGPD), declarando não ter submetido dados sigilosos ou dados pessoais de terceiros sem anonimização/autorização a plataformas externas.
+
+\vspace{0.35cm}
+\noindent
+\fcolorbox[gray]{0.45}{0.95}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{%
+    \footnotesize\raggedright
+    \textbf{Aviso de atualização normativa (REMOVER ANTES DA ENTREGA FINAL):}
+    Este modelo baseia-se na Resolução CNE/CP n{\textordmasculine} 1, de 11/11/2026 (vigência imediata; prazo de 12 meses para adequação institucional conforme Arts.~45 a 47). Antes de submeter o TCC à banca, verifique eventuais atualizações da resolução pelo CNE e as normas próprias do IFS ou do Projeto Pedagógico do Curso (PPC) quanto à obrigatoriedade, posicionamento e formato desta declaração. Remova esta caixa após preencher seus dados reais.
+  }%
+}
+
+\vspace{0.40cm}
+\begin{flushright}
+\small
+\imprimirlocal, \imprimirdata.
+\end{flushright}
+\end{SingleSpacing}
+
+% ==============================================================================
+% OPÇÃO ALTERNATIVA: DECLARAÇÃO NEGATIVA (Para quem NÃO utilizou IA)
+% ==============================================================================
+% Se você utilizou este template apenas como compilador LaTeX e automação
+% convencional (Verbete 17), sem acionar agentes de IA nem LLMs externos,
+% substitua o conteúdo acima (após \pretextualchapter) pelo bloco abaixo:
+%
+% \begin{SingleSpacing}
+% \noindent
+% Declaro que não foram utilizadas ferramentas de Inteligência Artificial (IA)
+% generativa ou agentes de IA na concepção, pesquisa, redação, revisão,
+% programação ou análise de dados deste trabalho, em conformidade com a
+% Resolução CNE/CP n{\textordmasculine} 1, de 11 de novembro de 2026
+% \cite{brasil2026cne1}. Os recursos empregados neste \textit{template}
+% restringiram-se à compilação \LaTeX\ e à automação determinística por regras
+% fixas (Anexo~I, Verbete~17). Assumo integral responsabilidade intelectual por
+% todo o conteúdo apresentado.
+%
+% \vspace{0.8cm}
+% \begin{flushright}
+% \small
+% \imprimirlocal, \imprimirdata.
+% \end{flushright}
+% \end{SingleSpacing}

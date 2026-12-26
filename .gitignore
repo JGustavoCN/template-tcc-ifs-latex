@@ -16,6 +16,7 @@ docs/pdfs/*.pdf
 docs/banca/privado/
 docs/banca/lattes/
 docs/normas/*.pdf
+!docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf
 # Arquivos auxiliares comuns gerados na compilação LaTeX
 *.aux
 *.fdb_latexmk

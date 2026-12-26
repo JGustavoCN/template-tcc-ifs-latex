@@ -1,6 +1,5 @@
 <div align="center">
-  <img src="logo.svg" height="120" alt="Logo Principal" style="margin-right: 20px;" />
-  <img src="src/logo_ifs.png" height="120" alt="Logo do IFS" />
+  <img src="assets/readme-banner.png" width="600" alt="Logo do Instituto Federal de Sergipe (IFS) e Logo do Template TCC em LaTeX" />
 
 # 🎓 Template de TCC em LaTeX (Híbrido)
 
@@ -16,7 +15,8 @@ Além do suporte à compilação local ou conteinerizada, o grande diferencial d
 - **TCC 1 (Projeto) ↔ TCC 2 (Monografia Final):** alterne `\modotcc{projeto}` ou `\modotcc{final}` (ou use `make init`) para ativar automaticamente o `src/projeto/cronograma.tex` ou a Folha de Aprovação/Resultados/Conclusão, com **listas condicionais** (oculta listas vazias!).
 - **Ecossistema da Banca (`make banca`):** pesquisa pública via OpenAlex/ORCID/CrossRef + ingestão local de Lattes (XML/HTML/PDF em `docs/banca/lattes/`), sincronia para `src/metadados.tex`, cruzamento com `.bib` e separação rígida entre dados públicos (`banca.json`) e notas privadas (`docs/banca/privado/`).
 - **Siglas & ABNT NBR 10520:2023:** lista desacoplada em `src/pre-textuais/siglas.tex` com auditoria automática (ordem A–Z, ausentes, órfãs e 1ª ocorrência por extenso) + detector de `author` em caixa alta indevida no `.bib` (`BRASIL` vs. `Brasil`, poupando siglas reais como `IBGE`/`IFS`). Use `--strict` para bloquear no CI se desejar.
-- **Portal Web 2.0 (GitHub Pages):** alternador **Monografia | Slides** no mesmo viewport, **Resumo/Abstract** com chips de palavras-chave, cards da **Banca** (links Lattes/ORCID), **Artefatos** e SEO Google Scholar (`citation_*` + JSON-LD).
+- **Portal Web 2.0 (GitHub Pages):** página editorial SSR com `<h1>`, alternador **Monografia | Slides**, **Resumo/Abstract**, cards da **Banca** (Lattes/ORCID), **Artefatos**, `favicon.png` (`192×192`), `og-cover.png` (`1200×630`) dinâmico, `robots.txt`, `sitemap.xml` e SEO Google Scholar (`citation_*` + JSON-LD `Thesis`).
+- **Declaração de Uso de IA (Resolução CNE/CP nº 1/2026):** modelo modular em [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex) (Zona 3), síntese normativa e PDF oficial em [`docs/normas/`](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md), com distinção entre automação convencional e agentes/LLMs + opção de declaração negativa.
 - **CI/CD Limpo:** GitHub Pages atualiza a cada `push` na `main`; **Releases** são criadas **apenas em tags semânticas** (`v*` ou `marco/*`), anexando `main.pdf`, `apresentacao.pdf` e ZIP do Overleaf.
 
 ### 🚀 Começando seu TCC em 2 Minutos
@@ -236,18 +236,21 @@ Se você iniciou seu TCC em uma versão anterior deste repositório e deseja obt
 
 O template foi projetado com separação estrita entre o conteúdo autoral do aluno e a infraestrutura de compilação:
 
-- **Área Livre do Aluno (Preservada):**
-  - `src/metadados.tex` (Seus dados pessoais, título do TCC, orientador e banca)
+- **Área Livre do Aluno (Preservada — Zona 3):**
+  - `src/metadados.tex` *(Zona 2 — Fonte Única com seus dados pessoais, título do TCC, orientador e banca)*
   - `src/capitulos/*.tex` (O texto dos seus capítulos)
+  - `src/pre-textuais/` (Dedicatória, agradecimentos, epígrafe, resumo, siglas e `declaracao-ia.tex` — ou `src/pre-textuais.tex` legado)
+  - `src/projeto/` (ex.: `cronograma.tex` no TCC 1)
+  - `src/apendices/` e `src/anexos/`
   - `src/referencias.bib` (Sua base bibliográfica)
   - `src/figuras/` (Seus diagramas e ilustrações)
-  - `src/pre-textuais.tex` (Agradecimentos, dedicatória e epígrafe)
-- **Área de Infraestrutura do Template (Atualizada):**
-  - `scripts/` (Linter ABNT `check.js`, gerador de portal `build_portal.js`, etc.)
-  - `web/` (Visualizador web e layout responsivo do GitHub Pages)
-  - `.github/workflows/` (Compilação e deploy na nuvem)
-  - `Makefile` e `make.bat` (Comandos multiplataforma)
-  - `src/config.tex` (Regras tipográficas institucionais do IFS)
+- **Área de Infraestrutura do Template (Atualizada — Zona 1):**
+  - `scripts/` (Linter ABNT `check.js`, gerador de portal `build_portal.js`, `banca.js`, `init_project.js`, etc.)
+  - `web/` (Visualizador web SSR/SEO, `favicon.png`, `og-cover-default.png` e layout responsivo do GitHub Pages)
+  - `assets/` (`logo-template.svg` e `README.md` de identidade visual)
+  - `slides/tema-ifs.sty` (Tema institucional Beamer 16:9)
+  - `.github/workflows/`, `.devcontainer/`, `.vscode/{extensions,tasks}.json` e `.agents/`
+  - `Makefile`, `make.bat`, `update.ps1`, `update.sh`, `setup-windows.ps1` e `src/config.tex` (Regras tipográficas institucionais do IFS)
 
 ---
 
@@ -355,7 +358,7 @@ Você também pode utilizar os comandos padrão do Git:
 1. Faça uma cópia de segurança (backup) da sua pasta atual de trabalho.
 2. Baixe o `.zip` mais recente do repositório oficial no GitHub.
 3. Extraia e substitua apenas os arquivos e pastas de automação:
-   - Pastas `scripts/`, `web/`, `.github/`, `.agents/`.
-   - Arquivos `Makefile`, `make.bat`, `.latexmkrc` e `src/config.tex`.
-4. **Não substitua** `src/capitulos/` nem `src/referencias.bib`.
+   - Pastas `scripts/`, `web/`, `assets/`, `.github/`, `.devcontainer/`, `.vscode/` (exceto `settings.json` se personalizado) e `.agents/`.
+   - Arquivos `Makefile`, `make.bat`, `update.ps1`, `update.sh`, `slides/tema-ifs.sty` e `src/config.tex`.
+4. **Não substitua** `src/capitulos/`, `src/pre-textuais/`, `src/projeto/`, `src/apendices/`, `src/anexos/`, `src/figuras/` nem `src/referencias.bib`.
 5. Se o seu `src/main.tex` antigo possuía os dados do trabalho diretamente nele, você pode movê-los para o novo arquivo `src/metadados.tex` para manter seu projeto limpo e desacoplado.

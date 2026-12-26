@@ -47,15 +47,22 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install PDF Geometry & SVG Renderers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils librsvg2-bin fonts-dejavu-core
+
       - name: Run TCC Quality & ABNT Audit
         run: |
           node scripts/check.js --no-build
 
       - name: Create Overleaf ZIP Pack
         run: |
-          zip -r tcc-overleaf-import.zip Makefile src/ slides/
+          zip -r tcc-overleaf-import.zip Makefile src/ slides/ -x "src/build/*" "slides/build/*" "src/main.pdf" "*.aux" "*.log" "*.bbl" "*.bcf" "*.blg" "*.fdb_latexmk" "*.fls" "*.lof" "*.lot" "*.loq" "*.out" "*.toc" "*.run.xml" "*.nav" "*.snm" "*.vrb" "*.synctex*"
 
       - name: Prepare Files for GitHub Pages
+        env:
+          PAGES_URL: ${{ vars.PAGES_URL }}
         run: |
           mkdir -p public
           cp src/main.pdf public/main.pdf

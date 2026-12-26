@@ -507,6 +507,9 @@ function inspectAssistedAndSacred(repoDir, manifest) {
     if (!/\\imprimirfolhadeaprovacao/.test(mainTxt)) optionalFeatures.push('\\imprimirfolhadeaprovacao');
     if (!/\\listofquadros|\\imprimirlistascondicionais/.test(mainTxt)) optionalFeatures.push('\\imprimirlistascondicionais');
     if (!/\\inserirfichacatalografica/.test(mainTxt)) optionalFeatures.push('\\inserirfichacatalografica');
+    if (!/declaracao-ia/.test(mainTxt) && !fs.existsSync(path.join(repoDir, 'src', 'pre-textuais', 'declaracao-ia.tex'))) {
+      optionalFeatures.push('Declaração de Uso de IA (src/pre-textuais/declaracao-ia.tex — Resolução CNE/CP nº 1/2026)');
+    }
     if (optionalFeatures.length > 0) {
       assistedFindings.push({
         file: 'src/main.tex',
@@ -553,6 +556,14 @@ function inspectAssistedAndSacred(repoDir, manifest) {
       file: filesLabel,
       severity: 'OPTIONAL',
       message: 'As novas skills (projeto_tcc, entrega_tcc, banca_intelligence) foram instaladas na Zona 1. Você pode atualizar este(s) arquivo(s) sob revisão para refletir a v3.0.0.'
+    });
+  }
+
+  if (fs.existsSync(path.join(repoDir, 'logo.svg'))) {
+    assistedFindings.push({
+      file: 'logo.svg',
+      severity: 'OPTIONAL',
+      message: 'A logo oficial do template agora fica em assets/logo-template.svg (build_portal.js prioriza assets/logo-template.svg automaticamente). Se logo.svg na raiz for apenas resíduo de versão anterior, você pode removê-lo opcionalmente.'
     });
   }
 
@@ -1612,6 +1623,7 @@ async function main() {
 
   if (opts.prepareAi) {
     const written = executePrepareAi(repoDir, src.existsInSource, src.readSourceFile);
+    const srcHint = opts.sourceDir ? ` (usando --source-dir="${path.resolve(opts.sourceDir)}")` : '';
     const out = {
       ok: true,
       mode: 'prepare-ai',
@@ -1619,7 +1631,7 @@ async function main() {
       source: src.sourceLabel,
       upstreamVersion: src.upstreamManifest.version || 'desconhecida',
       writtenFiles: written,
-      suggestedPrompt: 'Use a skill template_updater para verificar e atualizar a infraestrutura do template com segurança em branch isolada.'
+      suggestedPrompt: `Use a skill template_updater para verificar e atualizar a infraestrutura do template${srcHint} com segurança em branch isolada.`
     };
     if (opts.json) console.log(JSON.stringify(out, null, 2));
     else {

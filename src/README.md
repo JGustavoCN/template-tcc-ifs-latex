@@ -4,7 +4,7 @@
 > Instituto Federal de Educação, Ciência e Tecnologia de Sergipe (IFS) — *Campus* Lagarto  
 > Bacharelado em Sistemas de Informação
 
-Este diretório (`src/`) concentra todo o código-fonte acadêmico, a base bibliográfica, as figuras e as configurações institucionais ABNT do TCC. Ele funciona **100% localmente** (via `Makefile`/`make.bat` ou Docker) e também é reconhecido automaticamente pelo Portal Web (`public/`), pelos Slides da Banca (`slides/`) e pelo servidor MCP opcional **[mcp-gdocs-latex](https://github.com/JGustavoCN/mcp-gdocs-latex)** (v2.0.0).
+Este diretório (`src/`) concentra todo o código-fonte acadêmico, a base bibliográfica, as figuras e as configurações institucionais ABNT do TCC. Ele funciona **100% localmente** (via `Makefile`/`make.bat` ou Docker) e também é reconhecido automaticamente pelo Portal Web (`public/`), pelos Slides da Banca (`slides/`) e pelo servidor MCP opcional **[mcp-gdocs-latex](https://github.com/JGustavoCN/mcp-gdocs-latex)** (v2.2.0).
 
 ---
 
@@ -24,6 +24,7 @@ src/
 │   ├── agradecimentos.tex     ← Agradecimentos (omitidos automaticamente em \modotcc{projeto})
 │   ├── epigrafe.tex           ← Epígrafe (omitida automaticamente em \modotcc{projeto})
 │   ├── resumo.tex             ← Resumo (pt-BR) + Palavras-chave e Abstract (EN) + Keywords (lido pelo Portal Web)
+│   ├── declaracao-ia.tex      ← Declaração de Uso de IA (Resolução CNE/CP nº 1/2026 — protegida na Zona 3)
 │   └── siglas.tex             ← Lista de Abreviaturas e Siglas em ordem A–Z (auditada pelo make check)
 ├── capitulos/                 ← [Área do Aluno] Redação principal do TCC
 │   ├── 01-introducao.tex      ← Contextualização, problema, hipótese, objetivos e justificativa
@@ -214,12 +215,12 @@ O repositório inclui regras persistentes (`.agents/rules/`) e habilidades modul
 
 - **Regras (`.agents/rules/`):**
   - `autonomia.md`: proíbe alterações semânticas no texto autoral sem aprovação explícita.
-  - `mcp_gdocs.md`: detecta se o servidor MCP opcional `mcp-gdocs-latex` (v2.0.0) está conectado e evita chamadas a ferramentas inexistentes quando em modo local.
+  - `mcp_gdocs.md`: detecta se o servidor MCP opcional `mcp-gdocs-latex` (v2.2.0) está conectado e evita chamadas a ferramentas inexistentes quando em modo local.
 - **Skills principais (`.agents/skills/`):**
   - `academic_writing_style` e `bibliographic_research`: tom impessoal, vocabulário científico e gestão ABNT de `src/referencias.bib`.
   - `error_triage`: rotina pós-build completa (`check --json` → auditoria geométrica → `preview --issues` → checagem de efeito cascata antes de `clean`).
   - `change_review`: comparativo visual Antes vs. Depois (`make diff --html`, Carrossel e Mermaid) antes de reescritas de conteúdo.
   - `architecture_guardian`: protege `src/config.tex` contra edições acidentais.
-  - `mcp_gdocs_guide`, `tcc_bridge_workflow` e `health_check`: quando o servidor opcional **[mcp-gdocs-latex](https://github.com/JGustavoCN/mcp-gdocs-latex)** (v2.0.0, 20 ferramentas ortogonais) estiver conectado, permite espelhar `src/` no Google Docs (tabelas nativas IBGE, diagramas Mermaid, bibliografia NBR 6023, Sumário/Listas NBR 6027), ler/responder comentários do orientador e sincronizar `src/build/main.pdf` no Google Drive com paridade MD5/`%%EOF`.
+  - `mcp_gdocs_guide`, `tcc_bridge_workflow` e `health_check`: quando o servidor opcional **[mcp-gdocs-latex](https://github.com/JGustavoCN/mcp-gdocs-latex)** (v2.2.0, 22 ferramentas ortogonais) estiver conectado, permite espelhar `src/` no Google Docs (tabelas nativas IBGE, diagramas Mermaid, bibliografia NBR 6023, Sumário/Listas NBR 6027), ler/responder comentários do orientador e sincronizar `src/build/main.pdf` no Google Drive com paridade MD5/`%%EOF`.
 
 > 📋 **Preparando a entrega final?** Consulte o guia passo a passo em [`CHECKLIST_DEFESA.md`](../CHECKLIST_DEFESA.md) (baseado na IN 06/2024 do IFS) e os slides da banca em [`slides/apresentacao.tex`](../slides/apresentacao.tex).

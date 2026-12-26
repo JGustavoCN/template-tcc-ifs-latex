@@ -45,6 +45,10 @@ Conduzir o estudante desde a inicialização do repositório (`make init`) até 
    - Formate em ambiente `\begin{quadro}[!htbp]` (bordas fechadas, ABNT/IBGE) com atividades e meses alinhados ao calendário acadêmico do campus.
 5. **Siglas (`src/pre-textuais/siglas.tex`):**
    - Mantenha em ordem alfabética e garanta expansão por extenso na 1ª ocorrência no texto.
+6. **Transparência no Uso de IA (`src/pre-textuais/declaracao-ia.tex`):**
+   - Registre desde o TCC 1 eventuais ferramentas/modelos de IA, versões, finalidades e verificação humana conforme a **Resolução CNE/CP nº 1/2026** ([`docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md`](../../../docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md)).
+   - Distinga automação convencional (compilação LaTeX e *scripts* determinísticos — Verbete 17, não é IA) de agentes/LLMs (Verbetes 3 e 87). Se não utilizar IA, adote a declaração negativa comentada no arquivo.
+   - **LGPD (Verbete 87):** nunca submeta dados pessoais de participantes sem anonimização/autorização ética ou documentos sigilosos a plataformas externas de IA. Confira também normas específicas do IFS/PPC.
 
 ### 3. Validação do Projeto
 ```bash

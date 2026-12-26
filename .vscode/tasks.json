@@ -138,6 +138,94 @@
                 "reveal": "always",
                 "panel": "shared"
             }
+        },
+        {
+            "label": "TCC Checker Estrito (ABNT + Siglas + Flutuadores)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["check", "--strict", "--floats"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["check", "--strict", "--floats"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["check", "ARGS=--strict --floats"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["check", "ARGS=--strict --floats"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Build Slides da Banca (Beamer 16:9)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["slides"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["slides"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["slides"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["slides"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Gerar Portal Web (GitHub Pages)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["portal"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["portal"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["portal"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["portal"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "TCC Doctor (Diagnóstico de Ambiente)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["doctor"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["doctor"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["doctor"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["doctor"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
         }
     ]
 }

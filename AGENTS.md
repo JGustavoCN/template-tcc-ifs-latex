@@ -74,6 +74,7 @@ Sempre utilize o Makefile (ou `make.bat` no Windows). **Nunca execute `pdflatex 
 
 Consulte sempre os guias locais antes de estruturar ou revisar capítulos:
 - **Normas IFS (IN nº 06/2024 & Projeto ABNT):** [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)
+- **Diretrizes de IA na Educação (Resolução CNE/CP nº 1/2026):** [`docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md`](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md) *(PDF oficial: [`docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf`](./docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf))*
 - **Guias Lakatos/Severino e Engenharia (`docs/guias/`):** Resumo (`guia-resumo-lakatos-severino.md`), Referencial (`guia-referencial-teorico.md`), Trabalhos Relacionados (`guia-secao-trabalhos-relacionados.md`), Metodologia (`guia-metodologia-lakatos-severino.md`), Desenvolvimento (`guia-capitulo-desenvolvimento-lakatos-severino.md`), Resultados e Discussão (`guia-resultados-discussao-lakatos-severino.md`), Conclusão (`guia-conclusao-lakatos-severino.md`) e Diagramação/PDF (`guia-melhorias-template-e-diagnostico-pdf.md`).
 
 ---

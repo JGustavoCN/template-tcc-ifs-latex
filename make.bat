@@ -102,7 +102,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para executar o diagnostico e auditoria ABNT, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\check.js %2 %3 %4 %5 %6
+node scripts\check.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :doctor
@@ -112,7 +112,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para executar o diagnostico completo de dependencias, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\doctor.js %2 %3 %4 %5 %6
+node scripts\doctor.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :preview
@@ -122,7 +122,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para gerar previas em PNG, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\preview_page.js %2 %3 %4 %5 %6
+node scripts\preview_page.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :slides
@@ -143,7 +143,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para gerar o portal web, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\build_portal.js
+node scripts\build_portal.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :diff
@@ -153,7 +153,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para gerar o relatorio de mudancas, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\diff_report.js %2 %3 %4 %5 %6
+node scripts\diff_report.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :addref
@@ -163,7 +163,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para importar referencias via DOI, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\add_doi.js %2 %3 %4 %5 %6
+node scripts\add_doi.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :init
@@ -191,7 +191,7 @@ if %ERRORLEVEL% NEQ 0 (
     echo Para atualizar o template automaticamente, instale o Node.js: https://nodejs.org/
     exit /b 1
 )
-node scripts\update_template.js %2 %3 %4 %5 %6
+node scripts\update_template.js %2 %3 %4 %5 %6 %7 %8 %9
 goto :eof
 
 :clean

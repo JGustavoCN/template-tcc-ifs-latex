@@ -17,6 +17,8 @@ Criar um fluxo único e ético que transforma os perfis públicos da banca exami
 - **Dados públicos** (nome, titulação, instituição, áreas, Lattes, ORCID, Scholar, publicações): ficam em `docs/banca/banca.json` e `docs/banca/<id>.md` e são sincronizados em `src/metadados.tex` para uso no Portal Web.
 - **Notas táticas de arguição** (*"pontos vulneráveis / perguntas prováveis / roteiro de resposta"*): ficam **exclusivamente** em `docs/banca/privado/` (ignorado no `.gitignore`). **Nunca** exponha essas notas no Portal Web nem em `src/metadados.tex`.
 - **CAPTCHA do CNPq Lattes:** **NUNCA** tente automatizar ou burlar CAPTCHAs de `lattes.cnpq.br`. Peça ao usuário que baixe manualmente o XML/HTML/PDF no navegador e salve em `docs/banca/lattes/`.
+- **Vedação à perfilização comportamental/psicológica (Resolução CNE/CP nº 1/2026, Art. 2º V e Art. 41 IV):** a análise dos avaliadores limita-se estritamente à aderência acadêmico-temática de publicações e linhas de pesquisa públicas; nunca realize inferências psicológicas ou comportamentais sobre os docentes.
+- **Proteção de dados de terceiros (Verbete 87 / LGPD):** utilize apenas informações públicas e acadêmicas; nunca envie dados pessoais privados, contatos não públicos ou pareceres confidenciais para plataformas externas de IA.
 
 ---
 

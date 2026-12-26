@@ -1,7 +1,7 @@
 {
   "name": "template-tcc-ifs-latex",
   "version": "3.0.0",
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "officialRepo": "https://github.com/JGustavoCN/template-tcc-ifs-latex.git",
   "defaultBranch": "main",
   "zones": {
@@ -13,6 +13,12 @@
         "make.bat",
         ".gitattributes",
         "setup-windows.ps1",
+        "update.ps1",
+        "update.sh",
+        ".devcontainer/Dockerfile",
+        ".devcontainer/devcontainer.json",
+        ".vscode/extensions.json",
+        ".vscode/tasks.json",
         "CHECKLIST_DEFESA.md",
         "README.tcc-example.md",
         ".github/workflows/build-latex.yml",
@@ -28,12 +34,19 @@
         "scripts/lib/layout_inspector.js",
         "scripts/lib/word_counter.js",
         "scripts/lib/pdf_geometry.js",
+        "assets/logo-template.svg",
+        "assets/README.md",
         "web/template.html",
+        "web/favicon.png",
+        "web/og-cover-default.png",
         "slides/tema-ifs.sty",
         "src/config.tex",
         "docs/GUIA_ATUALIZACAO_TEMPLATE.md",
         "docs/normas/in-06-2024-e-projeto-ifs.md",
+        "docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md",
+        "docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf",
         "docs/banca/banca.example.json",
+        ".agents/rules/autonomia.md",
         ".agents/rules/mcp_gdocs.md",
         ".agents/skills/academic_writing_style/SKILL.md",
         ".agents/skills/architecture_guardian/SKILL.md",
@@ -60,9 +73,18 @@
     "createIfMissing": {
       "description": "Arquivos novos úteis que só são criados se ainda não existirem no projeto do aluno.",
       "paths": [
+        ".vscode/settings.json",
         "slides/apresentacao.tex",
         "docs/banca/README.md",
         "docs/pdfs/README.md",
+        "docs/guias/guia-resumo-lakatos-severino.md",
+        "docs/guias/guia-referencial-teorico.md",
+        "docs/guias/guia-secao-trabalhos-relacionados.md",
+        "docs/guias/guia-metodologia-lakatos-severino.md",
+        "docs/guias/guia-capitulo-desenvolvimento-lakatos-severino.md",
+        "docs/guias/guia-resultados-discussao-lakatos-severino.md",
+        "docs/guias/guia-conclusao-lakatos-severino.md",
+        "docs/guias/guia-melhorias-template-e-diagnostico-pdf.md",
         "src/figuras/diagramas/.gitkeep",
         "src/figuras/graficos/.gitkeep",
         "src/figuras/capturas/.gitkeep"
@@ -75,7 +97,8 @@
         "docs/pdfs/*.pdf",
         "docs/banca/privado/",
         "docs/banca/lattes/",
-        "docs/normas/*.pdf"
+        "docs/normas/*.pdf",
+        "!docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf"
       ]
     },
     "assisted": {
@@ -86,6 +109,7 @@
         "src/pre-textuais/siglas.tex",
         "src/siglas.tex",
         ".gitignore",
+        ".vscode/settings.json",
         "AGENTS.md",
         "GEMINI.md",
         "README.md",
@@ -112,6 +136,7 @@
         "docs/pdfs/**",
         "docs/guias/**",
         "docs/normas/*.pdf",
+        "!docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf",
         "resources/**",
         "cache/**",
         "example/**"

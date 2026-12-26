@@ -26,6 +26,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    Critérios de aprovação:
    - `0 erros` e `0 avisos` (incluindo `Float Drift`, `Overfull \hbox` em listas e geometria do PDF);
    - `src/pre-textuais/siglas.tex` em ordem A–Z, sem siglas ausentes ou órfãs e com 1ª ocorrência expandida;
+   - **Declaração de Uso de IA (`src/pre-textuais/declaracao-ia.tex`)** revisada: ferramentas/versões reais preenchidas (ou bloco de declaração negativa / comentado se não houve uso relevante de IA), caixa editorial de aviso removida, e conformidade conferida com a **Resolução CNE/CP nº 1/2026** ([síntese](../../../docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md)) e normas vigentes do IFS/PPC;
    - `src/referencias.bib` em conformidade com a **ABNT NBR 10520:2023** (`Brasil` em vez de `BRASIL`, poupando siglas reais);
    - Sincronia validada entre `banca.json`, `src/metadados.tex` e `slides/apresentacao.tex`.
 4. **Vitrine e Apresentação:**
