@@ -2,7 +2,7 @@
 
 > **Fundamentação:** Diretrizes metodológicas extraídas diretamente dos originais de **Lakatos e Marconi (2003)** e **Severino (2007)**.  
 > **Finalidade:** Servir como manual de referência técnica e epistemológica para a redação, estruturação, seleção amostral e avaliação crítica da seção de Trabalhos Relacionados em Trabalhos de Conclusão de Curso (TCC) e monografias acadêmicas.  
-> **Aplicação Específica:** TCC em Sistemas de Informação (IFS *Campus* Lagarto) — Pesquisa aplicada sobre Assistentes Conversacionais Acadêmicos em Instituições Federais de Ensino (IFEs).
+> **Escopo:** TCCs teóricos, empíricos, experimentais ou tecnológicos em qualquer área ou curso.
 
 ---
 
@@ -13,7 +13,7 @@
 3. [O Método de Análise: Da Heurística ao Fichamento Comparativo](#3-o-método-de-análise-da-heurística-ao-fichamento-comparativo)
 4. [A Estrutura da Redação: Construindo o Raciocínio Demonstrativo](#4-a-estrutura-da-redação-construindo-o-raciocínio-demonstrativo)
 5. [O que Evitar: As Armadilhas Críticas da Literatura Científica](#5-o-que-evitar-as-armadilhas-críticas-da-literatura-científica)
-6. [Estudo de Caso Prático: Aplicação ao TCC de Assistentes em IFEs](#6-estudo-de-caso-prático-aplicação-ao-tcc-de-assistentes-em-ifes)
+6. [Modelo Prático de Estruturação: Linha do Tempo, Quadro Comparativo e Síntese da Lacuna](#6-modelo-prático-de-estruturação-linha-do-tempo-quadro-comparativo-e-síntese-da-lacuna)
 7. [Checklist de Autoavaliação da Seção](#7-checklist-de-autoavaliação-da-seção)
 
 ---
@@ -172,12 +172,12 @@ Severino (2007, p. 151–152 da 23. ed. / p. 184 da 24. ed., seção 3.b) detalh
 Ao elaborar a seção de Trabalhos Relacionados, atente-se às seguintes advertências severas dos manuais metodológicos:
 
 ### ❌ Erro 1: O "Catálogo de Resumos" Justapostos
-* **O que é:** Parágrafo 1 fala de Silva (2022); Parágrafo 2 fala de Cabral (2025); Parágrafo 3 fala de Oliveira (2025), sem nenhuma palavra de transição (*"em contrapartida"*, *"de modo convergente"*, *"diferentemente de"*).
+* **O que é:** Parágrafo 1 fala de Autor A (2022); Parágrafo 2 fala de Autor B (2024); Parágrafo 3 fala de Autor C (2025), sem nenhuma palavra de transição (*"em contrapartida"*, *"de modo convergente"*, *"diferentemente de"*).
 * **Crítica de Severino (p. 59):** A síntese acadêmica deve ser *"a síntese das ideias do raciocínio e não a mera redução dos parágrafos"*.
 
 ### ❌ Erro 2: A Afirmação Absolutista Ingênua ("Ninguém nunca fez nada")
-* **O que é:** Dizer no texto frases como *"nenhum trabalho anterior pensou em integrar IA a sistemas acadêmicos"* ou *"todos os autores anteriores ignoraram a conformidade documental"*.
-* **Crítica de Lakatos e Marconi (p. 225):** Quase sempre outros pesquisadores já cogitaram a ideia (em trabalhos futuros ou em artigos conceituais). O correto é reconhecer os passos dados: *"embora Neves (2024) tenha conceituado a integração de microsserviços, a implementação funcional não chegou a ser executada"*.
+* **O que é:** Dizer no texto frases como *"nenhum trabalho anterior pensou em resolver esse problema"* ou *"todos os autores anteriores ignoraram esse critério"*.
+* **Crítica de Lakatos e Marconi (p. 225):** Quase sempre outros pesquisadores já cogitaram a ideia (em trabalhos futuros ou em artigos conceituais). O correto é reconhecer os passos dados: *"embora Autor B (2024) tenha proposto conceitualmente a integração, sua validação experimental não chegou a ser executada"*.
 
 ### ❌ Erro 3: Omitir as Limitações Declaradas das Fontes
 * **O que é:** Apenas elogiar os trabalhos anteriores sem inspecionar suas considerações finais.
@@ -185,56 +185,52 @@ Ao elaborar a seção de Trabalhos Relacionados, atente-se às seguintes advert�
 
 ---
 
-## 6. Estudo de Caso Prático: Aplicação ao TCC de Assistentes em IFEs
+## 6. Modelo Prático de Estruturação: Linha do Tempo, Quadro Comparativo e Síntese da Lacuna
 
-Para materializar como essa teoria se aplica no mundo real, examinemos como a Seção 2.5 do seu TCC foi estruturada em estrita conformidade com Lakatos e Marconi (2003) e Severino (2007).
+Abaixo apresentamos um **modelo genérico e ilustrativo** demonstrando como estruturar a seção de Trabalhos Relacionados em [`src/capitulos/02-referencial.tex`](../../src/capitulos/02-referencial.tex) em estrita conformidade com Lakatos e Marconi (2003) e Severino (2007).
 
-### 6.1 A Amostra Selecionada (Os 6 Trabalhos Centrais)
+### 6.1 Evolução Temporal por Paradigmas Tecnológicos
 
-Em observância ao princípio da **"bibliografia especial criteriosa"** de Severino (partindo do mais geral para o particular e do mais antigo para o mais recente dentro do ecossistema federal brasileiro):
+Em observância ao princípio da **"bibliografia especial criteriosa"** de Severino (do mais geral para o mais particular e do mais antigo para o mais recente):
 
 ```
-       LINHA DO TEMPO E PARADIGMAS TECNOLÓGICOS DOS TRABALHOS RELACIONADOS
-   
-   2021           2022              2024           2025           2025              2026
-  Feitoza         Silva            Neves         Oliveira        Cabral        Honorato & Alves
-  (UFPB)         (IFES)           (UFRN)          (UFAL)         (UFRN)             (IFPB)
- ┌─────────┐   ┌─────────┐      ┌─────────┐    ┌─────────┐    ┌─────────┐      ┌──────────────┐
- │ Árvores │──>│   PLN   │─────>│ Micros- │───>│ Naive   │───>│Advanced │─────>│ RAG Híbrido  │
- │ Decisão │   │ Clássico│      │ serviços│    │   RAG   │    │   RAG   │      │(Sheets API)  │
- └─────────┘   └─────────┘      └─────────┘    └─────────┘    └─────────┘      └──────────────┘
-      │             │                │              │              │                  │
-      ▼             ▼                ▼              ▼              ▼                  ▼
- Limitação:    Limitação:       Limitação:     Limitação:     Limitação:         Limitação:
- Sem testes;   Vocabulário      Proposta no    Só manuais     Só normas          Planilhas; pede
- pede SIGAA    fechado; pede    papel; sem     estáticos;     em tese; não       conexão direta
- futuro.       CRA e ROD.       código API.    dados discente.conhece aluno.     ao HIFPB.
- (p. 88-89)    (p. 53)          (p. 48-50)     (p. 70)        (p. 55)            (p. 49)
+         LINHA DO TEMPO E PARADIGMAS DOS TRABALHOS RELACIONADOS (MODELO)
+
+    Ano 1          Ano 2            Ano 3            Ano 4            Ano 5
+   Estudo A       Estudo B         Estudo C         Estudo D         Estudo E
+ ┌──────────┐   ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
+ │Paradigma │──>│Paradigma │────>│Paradigma │────>│Paradigma │────>│Paradigma │
+ │Clássico  │   │Baseado em│     │Conceitual│     │Empírico  │     │Híbrido   │
+ │(regras)  │   │modelos   │     │(arquitet)│     │(dados)   │     │(recente) │
+ └──────────┘   └──────────┘     └──────────┘     └──────────┘     └──────────┘
+      │              │                │                │                │
+      ▼              ▼                ▼                ▼                ▼
+ Limitação      Limitação        Limitação        Limitação        Limitação
+ declarada      declarada        declarada        declarada        declarada
+ (p. X)         (p. Y)           (p. Z)           (p. W)           (p. K)
 ```
 
 ### 6.2 O Confronto Dialético em Quadro Estruturado
 
-A aplicação da diretriz de Severino (*"comparar as várias posições que se entrechocam dialeticamente"*) materializa-se na Tabela Comparativa do capítulo ([`tab:trabalhos_relacionados`](file:///c:/Projetos/latex/project-tcc/src/capitulos/02-referencial.tex#L113-L133)):
+A aplicação da diretriz de Severino (*"comparar as várias posições que se entrechocam dialeticamente"*) materializa-se em um `\begin{quadro}` comparativo (bordas fechadas, padrão ABNT/IBGE):
 
-| Trabalho | Paradigma Técnico | Base de Conhecimento | Acesso a Dados Acadêmicos | Método de Avaliação |
-| :--- | :--- | :--- | :--- | :--- |
-| **Feitoza (2021)** | Árvores de decisão | Rotinas de secretaria | Inexistente (sem API) | Modelagem teórica ($TR, TA, TS$) |
-| **Silva (2022)** | PLN clássico + Rede densa | Editais e FAQs em JSON | Inexistente (base isolada) | 10 diálogos manuais simulados |
-| **Oliveira (2025)** | *Naive RAG* (`pgvector`) | Manuais em PDF do SIGAA | Inexistente (leitura passiva) | 15 perguntas de FAQ (93,3% nota 10) |
-| **Cabral (2025)** | *Advanced RAG* (Reranker) | Regulamento de Graduação | Inexistente (norma em tese) | RAGAS com juiz sintético GPT-4o |
-| **Honorato & Alves (2026)** | RAG híbrido com planilhas | Normas didáticas + Planilhas | Indireto (Google Sheets API) | 100 perguntas internas + 10 alunos |
-| **Neves (2024)** | Microsserviços e GenAI | Regulamento de Graduação | Teórico (proposta de requisitos) | 1 teste pontual qualitativo |
-| **SEU TCC (2026)** | **Modular RAG + Servidor MCP**| **ROD + Calendário + SUAP** | **Ativo e Padronizado (MCP)** | **Desenho Fatorial $2 \times 2$ (TCD)** |
+| Trabalho | Abordagem / Paradigma | Fonte de Dados | Integração / Escopo | Método de Avaliação | Limitação Principal |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Estudo A (Ano)** | Abordagem baseada em regras | Base estática local | Sem integração externa | Análise teórica | Baixa adaptabilidade |
+| **Estudo B (Ano)** | Modelo estatístico / ML | Conjunto textual | Parcial / isolado | Avaliação manual | Sem dados dinâmicos |
+| **Estudo C (Ano)** | Arquitetura conceitual | Documentação | Proposta de requisitos | Estudo de caso único | Sem validação controlada |
+| **Estudo D (Ano)** | Recuperação textual | Documentos PDF | Somente leitura | Questionário / FAQ | Sem verificação estruturada |
+| **Estudo E (Ano)** | Solução híbrida | Bases combinadas | Integração indireta | Amostra reduzida | Custo / escala |
+| **Proposta deste TCC** | **Arquitetura integrada** | **Base + critérios** | **Padronizada** | **Protocolo controlado** | **Escopo delimitado** |
 
 ### 6.3 A Síntese da Lacuna Baseada nas Próprias Limitações dos Autores
 
-Em vez de uma crítica arrogante aos trabalhos anteriores, a demonstração da lacuna do seu TCC fundamenta-se nas recomendações expressas de trabalhos futuros deixadas por eles:
-1. **Silva (2022, p. 53):** Apontou que os assistentes precisavam cobrir os temas da Coordenadoria de Registros Acadêmicos (CRA) e do Regulamento da Organização Didática (ROD) — **exatamente o escopo regulatório do seu TCC**;
-2. **Oliveira (2025, p. 70) e Cabral (2025, p. 55):** Demonstraram que RAG sobre PDFs responde o regulamento em tese, mas é incapaz de checar se o aluno cumpre as condições de matrícula ou trancamento;
-3. **Honorato e Alves (2026, p. 49):** Registraram como trabalho futuro indispensável conectar o assistente diretamente ao sistema acadêmico do campus (HIFPB);
-4. **Neves (2024, p. 48–50):** Especificou a necessidade arquitetural, mas não implementou os adaptadores funcionais.
+Em vez de criticar genericamente trabalhos anteriores, demonstre a lacuna a partir das recomendações explícitas de trabalhos futuros deixadas por eles:
+1. Agrupe o que os estudos analisados já **resolveram bem** (convergências);
+2. Liste as **restrições recorrentes** apontadas pelos próprios autores em suas conclusões (citando autor, ano e página);
+3. Mostre de forma delimitada (*"entre os trabalhos analisados..."*) qual lacuna específica o seu TCC se propõe a investigar.
 
-> Dessa forma, seu trabalho não "destrói" os trabalhos relacionados: ele **cumpre o destino acadêmico e tecnológico que eles próprios apontaram como o próximo passo necessário**. Isso é a definição perfeita de *raciocínio demonstrativo* segundo Severino (2007).
+> Dessa forma, o trabalho não ignora nem desqualifica a literatura: ele **dá continuidade rigorosa ao próximo passo apontado pela comunidade científica**. Isso materializa o *raciocínio demonstrativo* segundo Severino (2007).
 
 ---
 
@@ -242,7 +238,7 @@ Em vez de uma crítica arrogante aos trabalhos anteriores, a demonstração da l
 
 Antes de submeter a seção de Trabalhos Relacionados à banca ou ao orientador, verifique os 10 itens a seguir:
 
-- [ ] **1. Delimitação Clara:** A seção declara de imediato qual é o escopo espacial, temporal e temático analisado (ex.: assistentes em IFEs de 2021 a 2026)?
+- [ ] **1. Delimitação Clara:** A seção declara de imediato qual é o escopo espacial, temporal e temático analisado (ex.: últimos 5 anos na área investigada)?
 - [ ] **2. Eixos Tecnológicos:** Os trabalhos estão organizados por famílias tecnológicas (árvores $\rightarrow$ RAG $\rightarrow$ híbridos) e não como mera listagem em ordem alfabética?
 - [ ] **3. Fidedignidade das Fontes:** Toda afirmação sobre o trabalho correlato tem indicação da página exata do documento original?
 - [ ] **4. Análise Crítica Equilibrada:** A seção reconhece os méritos e resultados positivos de cada autor antes de apontar seus limites?

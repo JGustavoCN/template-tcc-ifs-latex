@@ -15,7 +15,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
 
 1. **Ativar modo final em `src/metadados.tex`:**
    - Confirme `\modotcc{final}` (ativa Folha de Aprovação, Dedicatória/Agradecimentos/Epígrafe, `04-resultados.tex`, `05-conclusao.tex`, Apêndices e Anexos; oculta `cronograma.tex`).
-   - Revise os verbos da Metodologia (**passado**), Resumo/Abstract ([`docs/guias/guia-resumo-lakatos-severino.md`](../../../docs/guias/guia-resumo-lakatos-severino.md)), Resultados ([`docs/guias/guia-resultados-discussao-lakatos-severino.md`](../../../docs/guias/guia-resultados-discussao-lakatos-severino.md)) e Conclusão ([`docs/guias/guia-conclusao-lakatos-severino.md`](../../../docs/guias/guia-conclusao-lakatos-severino.md)).
+   - Revise os verbos da Metodologia (**passado**), Resumo/Abstract ([`docs/guias/guia-resumo-lakatos-severino.md`](../../../docs/guias/guia-resumo-lakatos-severino.md)), Resultados ([`docs/guias/guia-resultados-discussao-lakatos-severino.md`](../../../docs/guias/guia-resultados-discussao-lakatos-severino.md)), Conclusão ([`docs/guias/guia-conclusao-lakatos-severino.md`](../../../docs/guias/guia-conclusao-lakatos-severino.md)) e a proporção/extensão textual ([`docs/guias/guia-controle-extensao-sintese-lakatos-severino.md`](../../../docs/guias/guia-controle-extensao-sintese-lakatos-severino.md)).
 2. **Sincronizar Banca Examinadora:**
    - Se `docs/banca/banca.json` estiver em uso, execute `make banca ARGS="sync"` para atualizar `src/metadados.tex`.
 3. **Auditoria Estrita Completa:**
@@ -30,7 +30,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    - `src/referencias.bib` em conformidade com a **ABNT NBR 10520:2023** (`Brasil` em vez de `BRASIL`, poupando siglas reais);
    - Sincronia validada entre `banca.json`, `src/metadados.tex` e `slides/apresentacao.tex`.
 4. **Vitrine e Apresentação:**
-   - Compile os slides (`.\make.bat slides`) verificando o tempo de **15–20 min** (IN 06/2024, Art. 18, IV) e 1 página de Referências antes do `Obrigado!`.
+   - Compile os slides (`.\make.bat slides`) seguindo [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) (arquitetura proporcional de 10–14 slides, roteiro de fala, ensaio cronometrado para **15–20 min** — IN 06/2024, Art. 18, IV — e 1 página de Referências antes do `Obrigado!`).
    - Gere o Portal Web (`.\make.bat portal`) e valide toggle `Monografia | Slides`, Resumo, Banca e links de artefatos (`\linkartefato`).
    - Crie uma tag semântica de entrega para publicar a **GitHub Release** oficial:
      ```bash

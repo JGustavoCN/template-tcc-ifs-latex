@@ -1,8 +1,8 @@
 # Guia Metodológico: Como Construir o Capítulo de Metodologia em Trabalhos Acadêmicos e Tecnológicos
 
 > **Fundamentação Epistemológica:** Diretrizes clássicas e metodológicas extraídas diretamente dos originais de **Lakatos e Marconi (2003)** e **Severino (2017)**.  
-> **Finalidade:** Servir como manual de referência técnica, conceitual e de redação para estruturar, escrever, justificar e defender o Capítulo de Metodologia em Trabalhos de Conclusão de Curso (TCC), dissertações e artigos científicos na área de Computação e Sistemas de Informação.  
-> **Aplicação Específica:** TCC em Sistemas de Informação (IFS *Campus* Lagarto) — Pesquisa aplicada com experimentação computacional controlada (Assistentes Conversacionais, RAG, MCP e Governança Normativa).
+> **Finalidade:** Servir como manual de referência técnica, conceitual e de redação para estruturar, escrever, justificar e defender o Capítulo de Metodologia em Trabalhos de Conclusão de Curso (TCC), dissertações e artigos científicos.  
+> **Escopo:** Pesquisas teóricas, documentais, empíricas, experimentais ou tecnológicas (especialmente em Computação e Sistemas de Informação).
 
 ---
 
@@ -26,7 +26,7 @@
    - [3.1 A Fórmula do Parágrafo Metodológico](#31-a-fórmula-do-parágrafo-metodológico)
    - [3.2 Tempos Verbais e Postura Científica (Pretérito vs. Presente/Futuro)](#32-tempos-verbais-e-postura-científica-pretérito-vs-presentefuturo)
 4. [Armadilhas Críticas e Vícios Metodológicos a Evitar](#4-armadilhas-críticas-e-vícios-metodológicos-a-evitar)
-5. [Estudo de Caso Prático: Aplicação ao TCC II (IFS Lagarto)](#5-estudo-de-caso-prático-aplicação-ao-tcc-ii-ifs-lagarto)
+5. [Modelo de Matriz de Rastreabilidade Metodológica](#5-modelo-de-matriz-de-rastreabilidade-metodológica)
 6. [Checklist de Auditoria e Autoavaliação do Capítulo](#6-checklist-de-auditoria-e-autoavaliação-do-capítulo)
 7. [Referências Clássicas Consultadas](#7-referências-clássicas-consultadas)
 
@@ -80,7 +80,7 @@ Lakatos e Marconi (2003, p. 83–115) e Severino (2017, p. 147–151) ensinam qu
 * **Método Geral:** A postura lógica. No caso de testes de hipóteses com controle de variáveis, utiliza-se classicamente o **método hipotético-dedutivo** (Karl Popper): formula-se uma hipótese a partir de um problema e submete-se essa hipótese a testes empíricos de falseamento.
 * **Metodologia:** O plano global que organiza objetivos, variáveis, tratamentos e instrumentos.
 * **Procedimento Técnico:** O arranjo prático (ex.: experimento de bancada em laboratório computacional combinado com pesquisa documental).
-* **Técnica:** O instrumento concreto (ex.: a rubrica com notas binárias 0 ou 1, a Taxa de Conformidade do Documento — TCD, ou o script de execução em lote).
+* **Técnica:** O instrumento concreto (ex.: rubrica de avaliação com critérios objetivos, questionário validado, métrica de desempenho ou script de coleta automatizada).
 
 ---
 
@@ -115,11 +115,11 @@ Severino (2017, p. 181–183) e Lakatos & Marconi (2003, p. 171 e 220–226) dei
 | :--- | :--- | :--- |
 | **Foco Central** | O método científico de investigação e validação empírica. | A engenharia de software e a construção do artefato tecnológico. |
 | **Pergunta-Guia** | *Como a pesquisa garante que suas conclusões são válidas e livres de viés?* | *Como o software foi arquitetado, implementado e estruturado tecnicamente?* |
-| **Nível de Abstração** | **Estrutural / Conceitual:** Fatores independentes ($N$ e $D$), condições ($C_1$ a $C_4$), variáveis e hipóteses ($H_0/H_1$). | **Concreto / Técnico:** Linguagens (TypeScript), frameworks (`mcp-use v2`), classes, rotas HTTP e pacotes. |
-| **Dados do Sistema** | Definição da amostragem (17 casos sintéticos, 6 personas e padrão de referência *ground truth* perante a LGPD). | Esquemas JSON de retorno, payloads de API, interfaces de domínio e mapeamento de campos. |
-| **Ferramentas MCP** | **Papel de Instrumento Experimental:** Ferramentas vistas como fontes de informação controladas na bancada (normas vs. dados). | **Implementação de Software:** Código-fonte das tools, esquemas Zod, encoders, transporte STDIO/SSE e decorators. |
-| **Interface e PDF** | A Folha A4 como instrumento observável da decisão discente para aferição da rubrica. | Componentes React (`view.tsx`), CSS, iframe sandboxed, renderização 300 DPI (`pdf-lib`) e botões de zoom. |
-| **Avaliação** | Operacionalização da métrica (fórmula da TCD, 4 critérios de 0,25, regras de omissão/falhas críticas e teste piloto). | Testes de integração, logs de execução técnica, tempo de resposta em milissegundos e estabilidade de conexão. |
+| **Nível de Abstração** | **Estrutural / Conceitual:** Fatores independentes ($A$ e $B$), condições comparadas, variáveis e hipóteses ($H_0/H_1$). | **Concreto / Técnico:** Linguagens, frameworks, classes, rotas HTTP, bibliotecas e pacotes. |
+| **Dados do Sistema** | Definição da amostragem (critérios de inclusão/exclusão, dados sintéticos ou reais anonimizados e padrão de referência/*ground truth*). | Esquemas de retorno, *payloads* de API, interfaces de domínio e mapeamento de campos. |
+| **Ferramentas / Módulos** | **Papel de Instrumento Experimental:** componentes vistos como fontes ou tratamentos controlados na bancada. | **Implementação de Software:** código-fonte, contratos tipados, validação, transporte e integrações. |
+| **Interface e Saídas** | Formato observável da saída usado para aferir a métrica ou aplicar a rubrica. | Componentes visuais, CSS, renderização, exportação de arquivos e controles de tela. |
+| **Avaliação** | Operacionalização da métrica (fórmula de $M$, critérios, regras de omissão/falhas críticas e estudo piloto). | Testes de integração, logs de execução técnica, tempo de resposta em milissegundos e estabilidade de conexão. |
 
 ---
 
@@ -154,7 +154,7 @@ Com base em Lakatos e Marconi (2003, Capítulos 8 a 11) e Severino (2017, Seçã
 * **Quanto à Forma de Abordagem do Problema:**
   * *Quantitativa:* Privilegia a quantificação na coleta e no tratamento dos dados por meio de técnicas estatísticas (frequências, médias, desvios, testes de hipótese).
   * *Qualitativa:* Privilegia a interpretação dos fenômenos e a atribuição de significados.
-  * *Mista (Quali-Quanti):* Constrói uma mensuração quantitativa objetiva (ex.: escores da TCD) apoiada na análise qualitativa detalhada dos erros críticos e das causas das falhas.
+  * *Mista (Quali-Quanti):* Constrói uma mensuração quantitativa objetiva (ex.: escores de uma rubrica ou métrica $M$) apoiada na análise qualitativa detalhada dos erros críticos e das causas das falhas.
 * **Quanto aos Objetivos:**
   * *Exploratória:* Proporcionar maior familiaridade com o problema (levantamento bibliográfico, entrevistas iniciais).
   * *Descritiva:* Descrever características de determinada população ou fenômeno e estabelecer relações entre variáveis.
@@ -173,9 +173,9 @@ Com base em Lakatos e Marconi (2003, Capítulos 8 a 11) e Severino (2017, Seçã
 Lakatos e Marconi (2003, p. 222–223) destacam que o pesquisador deve delimitar o **Universo** (população total que compartilha das características) e a **Amostra** (recorte representativo ou intencional submetido ao teste).
 
 **O que deve constar no texto:**
-1. *Delimitação Espacial e Institucional:* Identificar a instituição, o campus, o curso e os setores envolvidos (ex.: IFS *Campus* Lagarto, CRE, BSI).
-2. *Universo do Domínio:* A totalidade de requerimentos e processos didáticos existentes na instituição.
-3. *Recorte Amostral Focal:* Os tipos específicos de procedimentos selecionados para a investigação (ex.: Trancamento de Matrícula e Exame de Proficiência), justificando a escolha por sua representatividade, impacto administrativo e complexidade de regras no regulamento.
+1. *Delimitação Espacial e Institucional:* Identificar a instituição, setor, domínio ou recorte geográfico/temporal onde o estudo se aplica.
+2. *Universo do Domínio:* A totalidade de casos, documentos, usuários ou processos existentes no escopo.
+3. *Recorte Amostral Focal:* O subconjunto representativo ou intencional submetido à investigação, justificando objetivamente os critérios de escolha.
 
 ---
 
@@ -205,58 +205,58 @@ Lakatos e Marconi (2003, p. 222–223) destacam que o pesquisador deve delimitar
 * **Variáveis de Controle (Invariantes):** Todos os fatores que poderiam interferir no resultado e que, por isso, devem ser mantidos rigidamente constantes em todas as execuções (ex.: mesma versão do modelo de linguagem, mesma temperatura de decodificação fixada em 0.0, mesmos prompts-base, mesmo conjunto de casos).
 
 #### B. A Estrutura Fatorial $2 \times 2$:
-Se o estudo investiga dois fatores independentes (por exemplo, Fator N: Normas/Prazos e Fator D: Dados do Aluno), o desenho ideal segundo a estatística experimental é o **arranjo fatorial $2 \times 2$**, gerando quatro condições:
+Se o estudo investiga dois fatores independentes (por exemplo, Fator A e Fator B, cada um em dois níveis: ausente/presente ou padrão/alternativo), o desenho clássico é o **arranjo fatorial $2 \times 2$**, gerando quatro condições:
 
 ```
                           MATRIZ FATORIAL 2 × 2
-                         Fator D (Dados Discentes)
-                         Ausente (D=0)    Presente (D=1)
+                                 Fator B
+                         Nível 0          Nível 1
       ┌────────────────┬────────────────┬────────────────┐
-      │ Ausente (N=0)  │ Condição C1    │ Condição C3    │
-      │                │ Linha de Base  │ Cadastral      │
+      │ Nível 0        │ Condição C1    │ Condição C3    │
+      │                │ Linha de Base  │ Fator B isolado│
 Fator ├────────────────┼────────────────┼────────────────┤
-  N   │ Presente (N=1) │ Condição C2    │ Condição C4    │
-      │                │ Normativo-Temp │ Integrado      │
+  A   │ Nível 1        │ Condição C2    │ Condição C4    │
+      │                │ Fator A isolado│ Combinado      │
       └────────────────┴────────────────┴────────────────┘
 ```
 
 #### C. Unidade Experimental:
-A definição exata do que constitui **uma observação independente**. Exemplo: *uma execução de um caso sintético sob uma condição experimental específica*.
+A definição exata do que constitui **uma observação independente**. Exemplo: *uma execução de um caso de teste sob uma condição experimental específica*.
 
 #### D. Hipóteses Formais de Trabalho:
-* *Hipótese Nula ($H_0$):* Não há diferença significativa na conformidade documental entre as condições de disponibilidade informacional.
-* *Hipótese Alternativa ($H_1$):* A condição integrada (C4) apresentará conformidade documental significativamente superior à linha de base sem ferramentas (C1) e às condições isoladas (C2 e C3).
+* *Hipótese Nula ($H_0$):* Não há diferença significativa na métrica principal entre as condições avaliadas.
+* *Hipótese Alternativa ($H_1$):* A condição combinada/proposta (C4) apresentará desempenho significativamente superior à linha de base (C1) e às condições isoladas (C2 e C3).
 
 ---
 
 ### Seção 5: Operacionalização das Variáveis e Instrumentos de Medição
 
-**O que é:** A tradução de um conceito abstrato ("conformidade normativa") em uma fórmula matemática e em uma rubrica observável de pontuação.
+**O que é:** A tradução de um conceito abstrato (ex.: "qualidade", "precisão" ou "conformidade") em uma fórmula matemática e em uma rubrica observável de pontuação.
 
 **Fundamentação Teórica:**
 Lakatos e Marconi (2003, p. 169) explicam:
 > *"A operacionalização de variáveis consiste na passagem do plano teórico para o plano operacional. Significa indicar os procedimentos empíricos e observáveis necessários para medir ou identificar o conceito abstrato."*
 
 **O que deve constar no texto:**
-1. *A Métrica Principal (ex.: TCD):* Apresentar a fórmula matemática, demonstrando que ela agrega subcritérios objetivos:
-   $$\text{TCD} = \frac{K_{\text{id}} + K_{\text{class}} + K_{\text{restr}} + K_{\text{just}}}{4}$$
-2. *A Escala Binária de Cada Critério:* Definir o que vale nota 1 e o que vale nota 0 para cada dimensão ($K_{\text{id}}, K_{\text{class}}, K_{\text{restr}}, K_{\text{just}}$).
-3. *Justificativa dos Pesos:* Justificar metodologicamente a adoção de pesos iguais (0,25) como escolha de simetria e simplicidade, **reconhecendo expressamente a limitação de que a média simples permite compensação** (uma minuta com erro grave de restrição ainda pode obter escore 0,75). Por isso, declare que os critérios serão relatados separadamente.
-4. *Métricas Complementares de Prudência (ex.: TDP):* Explicar como o sistema pontua comportamentos prudentes diante de dados ausentes (Taxa de Detecção de Pendência), separando a *completude do documento* da *segurança do agente*.
+1. *A Métrica Principal ($M$):* Apresentar a fórmula matemática e os subcritérios objetivos que a compõem, por exemplo:
+   $$M = \frac{K_1 + K_2 + K_3 + K_4}{4}$$
+2. *A Escala de Cada Critério:* Definir claramente o que corresponde a cada pontuação (ex.: binária 0/1 ou Likert 1–5) em cada dimensão ($K_1, K_2, K_3, K_4$).
+3. *Justificativa dos Pesos:* Justificar metodologicamente a atribuição de pesos (ex.: iguais por simetria e simplicidade), **reconhecendo eventuais limitações de compensação** (uma média simples pode mascarar falhas críticas em um subcritério específico) e prevendo o relato desagregado.
+4. *Métricas Complementares:* Definir indicadores de segurança, latência, custo ou abstenção cautelosa quando aplicáveis.
 
 ---
 
 ### Seção 6: Casos de Teste e Padrão de Referência (*Ground Truth* / Oráculo)
 
-**O que é:** A especificação da "resposta ideal" contra a qual cada saída gerada pelo computador será comparada.
+**O que é:** A especificação da "resposta ideal" contra a qual cada saída gerada será comparada.
 
 **Fundamentação Teórica:**
-Apoiando-se no clássico problema do oráculo de teste em Engenharia de Software (Barr et al., 2015; Russell e Norvig, 2013), **a saída do próprio modelo de linguagem nunca pode ser usada como gabarito de si mesma**. O padrão de referência deve ser um artefato externo, construído a partir de documentos oficiais e revisado antes do experimento.
+Apoiando-se no clássico problema do oráculo de teste em Engenharia de Software (Barr et al., 2015; Russell e Norvig, 2013), **a saída do próprio sistema avaliado nunca pode ser usada como gabarito de si mesma**. O padrão de referência deve ser um artefato externo, construído a partir de fontes confiáveis e revisado antes do experimento.
 
 **O que deve constar no texto:**
-1. *As Personas e Fixtures Sintéticas:* Perfis acadêmicos controlados que simulam diferentes situações da vida acadêmica (discente regular, com reprovações, com suspensão disciplinar, em primeiro período, etc.).
-2. *Os Casos de Teste:* A lista finita e estruturada de casos cobrindo cenários favoráveis (deferíveis), desfavoráveis (com impedimento regimental) e casos de fronteira (fora do prazo ou nos limites de vagas).
-3. *Blindagem contra Vazamento (*Data Leakage*):* Demonstrar que a entrada do modelo (`model_input`) contém apenas a solicitação discente e os metadados de execução, ficando o gabarito normativo (`reference`) isolado para uso exclusivo do avaliador.
+1. *Conjunto de Dados ou Fixtures Sintéticas:* Perfis, documentos ou registros controlados que representam situações típicas e de borda do domínio (quando envolver pessoas, utilizar dados sintéticos ou devidamente anonimizados conforme a LGPD).
+2. *Os Casos de Teste:* Lista finita e estruturada cobrindo cenários favoráveis, desfavoráveis e casos limítrofes.
+3. *Blindagem contra Vazamento (*Data Leakage*):* Demonstrar que a entrada fornecida ao sistema avaliado contém apenas os dados legítimos da tarefa, mantendo o gabarito isolado para uso exclusivo do avaliador.
 
 ---
 
@@ -300,9 +300,9 @@ Tanto Lakatos e Marconi quanto Severino consideram o pré-teste **uma etapa meto
 
 **O que deve constar no texto:**
 1. *Ameaças à Validade Interna:* Riscos de não determinismo do modelo generativo (mitigados com temperatura 0.0 e repetições controladas) e ruídos de rede (tratados com política de 1 retry apenas para falha de transporte).
-2. *Ameaças à Validade Externa:* Reconhecer que os resultados obtidos limitam-se ao contexto do Regulamento de Organização Didática do IFS e aos modelos avaliados, não permitindo generalização cega para outras IFEs com sistemas distintos.
-3. *Ameaças à Validade de Construto:* Reconhecer que a TCD é uma métrica operacional própria do estudo e que a média simples permite compensação de falhas graves, exigindo o reporte explícito dos subcritérios.
-4. *Aspectos Éticos e LGPD:* Declarar explicitamente que a pesquisa utiliza **exclusivamente dados e personas sintéticas**, inexistindo o processamento ou exposição de dados pessoais reais de discentes ou servidores no experimento.
+2. *Ameaças à Validade Externa:* Reconhecer que os resultados obtidos limitam-se ao contexto institucional, domínio ou modelos avaliados, não permitindo generalização cega para outros cenários sem replicação.
+3. *Ameaças à Validade de Construto:* Reconhecer eventuais limitações de métricas operacionais próprias (como compensação em médias simples), exigindo o reporte explícito dos subcritérios.
+4. *Aspectos Éticos e LGPD:* Quando utilizar dados de pessoas, assegurar anonimização, consentimento ético aplicável ou uso exclusivo de dados sintéticos, protegendo informações pessoais e sigilosas.
 
 ---
 
@@ -329,8 +329,8 @@ Para que o texto soe rigoroso, acadêmico e fluido, cada parágrafo de decisão 
 #### Exemplo Prático de Redação Aplicada:
 
 > *(Tempo 1 - Ancoragem):* De acordo com \textcite{lakatos2003}, a pesquisa aplicada orienta-se pela necessidade de produzir conhecimentos dirigidos à solução de problemas concretos e imediatos em dada realidade institucional.  
-> *(Tempo 2 - Justificativa):* No presente trabalho, a escolha da abordagem aplicada justifica-se pelos gargalos operacionais e pela sobrecarga de atendimento observada nas secretarias acadêmicas e na Coordenadoria de Registros Escolares diante da conferência manual de requerimentos discentes.  
-> *(Tempo 3 - Materialização):* Dessa forma, a investigação expressa-se no desenvolvimento e na avaliação experimental de um protótipo de assistente conversacional desenhado para automatizar a verificação normativa e a emissão de minutas para o Instituto Federal de Sergipe.
+> *(Tempo 2 - Justificativa):* No presente trabalho, a escolha da abordagem aplicada justifica-se pela necessidade de reduzir falhas e tempo despendido na conferência manual de solicitações recorrentes em um processo organizacional real.  
+> *(Tempo 3 - Materialização):* Dessa forma, a investigação expressa-se no desenvolvimento e na avaliação experimental de um protótipo desenhado para apoiar a validação de critérios e a tomada de decisão em ambiente controlado.
 
 ---
 
@@ -341,7 +341,7 @@ A concordância temporal é um dos pontos mais cobrados por bancas examinadoras:
 | Situação no Trabalho | Tempo Verbal Recomendado | Exemplo Correto | Exemplo Incorreto |
 | :--- | :--- | :--- | :--- |
 | **Procedimentos já realizados** (Levantamento, especificação, arquitetura, criação de fixtures) | **Pretérito Perfeito** (Ação concluída) | *"Realizou-se o levantamento documental das resoluções..."* | *"Iremos realizar o levantamento das resoluções..."* |
-| **Definições e conceitos estáveis** (Normas, equações, características de sistemas) | **Presente do Indicativo** (Verdade atemporal) | *"A métrica TCD representa a média simples dos critérios..."* | *"A métrica TCD representava a média..."* |
+| **Definições e conceitos estáveis** (Normas, equações, características de sistemas) | **Presente do Indicativo** (Verdade atemporal) | *"A métrica $M$ representa a média simples dos critérios..."* | *"A métrica $M$ representava a média..."* |
 | **Etapas planejadas para execução futura** (No TCC I para o TCC II, ou testes da bancada principal) | **Futuro do Presente** ou **Voz Passiva com Previsão** | *"Na etapa experimental, os casos serão executados nas quatro condições..."* | *"Na etapa experimental, nós vamos rodar os casos..."* |
 
 * **Regra de Ouro da Impessoalidade:** Nunca utilize a primeira pessoa do singular (*"eu fiz"*, *"meu trabalho"*). Utilize a terceira pessoa com pronome apassivador (*"adotou-se"*, *"investiga-se"*, *"define-se"*) ou a primeira pessoa do plural com modéstia científica (*"adotamos"*), sendo a forma apassivada a preferida segundo a ABNT.
@@ -356,36 +356,36 @@ Ao redigir o capítulo de metodologia, fuja dos **cinco erros capitais** que des
    * *Erro:* Gastar cinco páginas explicando o que é o Node.js, o que é o Git ou o que é o Docker.  
    * *Correção:* A metodologia deve focar no **método científico da investigação**. A tecnologia adotada é apenas o instrumento da bancada; mencione a versão exata e justifique seu papel no controle experimental sem transformar o texto em tutorial de instalação.
 2. **Afirmações Deterministas Precoces:**  
-   * *Erro:* Escrever no capítulo de metodologia que *"a condição C4 reduz a zero os erros"* ou que *"o assistente garante que nenhum aluno seja prejudicado"*.  
-   * *Correção:* Na metodologia, você está formulando **hipóteses e condições de teste**. Quem prova se o erro é zero ou não são os resultados do experimento. Use sempre tom condicional: *"a hipótese formulada prevê que C4 apresentará maior conformidade..."*.
+   * *Erro:* Escrever no capítulo de metodologia que *"a condição proposta reduz a zero os erros"* ou que *"a solução garante eficácia absoluta"*.  
+   * *Correção:* Na metodologia, você está formulando **hipóteses e condições de teste**. Quem prova o resultado é a coleta empírica. Use sempre tom condicional: *"a hipótese formulada prevê que a abordagem proposta apresentará maior desempenho..."*.
 3. **Métrica Própria tratada como "Padrão Universal":**  
-   * *Erro:* Tratar a sua métrica (ex.: TCD) como se fosse uma lei física validada internacionalmente.  
-   * *Correção:* Declare a métrica como **uma operacionalização específica de pesquisa**, justifique a escolha pragmática de seus pesos e exponha suas limitações (reconhecendo que médias mascaram erros críticos pontuais).
+   * *Erro:* Tratar uma métrica criada no TCC como se fosse padrão internacional consolidado.  
+   * *Correção:* Declare a métrica como **uma operacionalização específica de pesquisa**, justifique a escolha de seus pesos e exponha suas limitações (reconhecendo que médias podem mascarar erros críticos pontuais).
 4. **Vazamento do Gabarito (*Data Leakage*):**  
-   * *Erro:* O modelo de linguagem receber na pergunta o artigo da lei que deveria ser descoberto por ele.  
-   * *Correção:* Documente detalhadamente que o prompt factual (`model_input`) foi totalmente blindado contra qualquer pista normativa do gabarito (`reference`).
+   * *Erro:* O sistema avaliado receber na entrada informações que pertencem exclusivamente à resposta esperada.  
+   * *Correção:* Documente detalhadamente como os dados de entrada foram isolados do gabarito (*ground truth*).
 5. **Omissão do Pré-Teste:**  
-   * *Erro:* Iniciar a coleta final sem demonstrar como a rubrica foi calibrada.  
-   * *Correção:* Apresente a seção de estudo piloto demonstrando que a rubrica passou por verificação prévia e teste de concordância entre avaliadores.
+   * *Erro:* Iniciar a coleta final sem demonstrar como o instrumento foi calibrado.  
+   * *Correção:* Apresente a seção de estudo piloto demonstrando que a rubrica ou protocolo passou por verificação prévia antes da coleta principal.
 
 ---
 
-## 5. Estudo de Caso Prático: Aplicação ao TCC II (IFS Lagarto)
+## 5. Modelo de Matriz de Rastreabilidade Metodológica
 
-Para consolidar as diretrizes deste guia, vejamos a matriz de rastreabilidade exata que conecta a teoria metodológica clássica à estrutura real do seu TCC:
+Utilize esta matriz preenchível para conectar cada etapa teórica ao capítulo de Metodologia do seu TCC:
 
-| Seção Metodológica Canônica | Enquadramento Epistemológico | Materialização no seu TCC (Capítulo 3 / Protocolo) |
+| Seção Metodológica Canônica | Enquadramento Epistemológico | Como Materializar no seu TCC |
 | :--- | :--- | :--- |
-| **1. Caracterização da Pesquisa** | Pesquisa Aplicada e Exploratório-Experimental (Lakatos & Marconi; Severino). | Seção 3.1: Pesquisa aplicada voltada à automação de rotinas da CRE no IFS *Campus* Lagarto. |
-| **2. Contexto Institucional** | Delimitação do Universo e População do estudo empírico. | Seção 3.2: Requerimentos discentes regidos pela Resolução nº 35/2016/CS/IFS no curso de BSI. |
-| **3. Procedimentos de Engenharia** | Elicitação e priorização de requisitos de software (ISO 29148 / MoSCoW). | Seção 3.3: 49 requisitos consolidados (24 RF, 8 RNF, 17 RN), com 42 *Must have*. |
-| **4. Delineamento Experimental** | Experimento de bancada computacional em arranjo fatorial $2 \times 2$. | Seção 3.4: Fator N (Normas/Calendário) $\times$ Fator D (Dados Discentes) $\rightarrow$ Condições C1, C2, C3 e C4. |
-| **5. Instrumentação de Bancada** | Isolamento do artefato e fontes de dados da bancada experimental. | Seção 3.5: Catálogo de ferramentas MCP desacopladas sob arquitetura *stateless*. |
-| **6. Padrão de Referência (Oráculo)** | Ground Truth independente e resolução do problema do oráculo (Barr et al.). | Seção 3.6: 17 casos finitos (10 trancamentos e 7 proficiências) sobre 6 personas sintéticas. |
-| **7. Operacionalização de Variáveis** | Passagem do construto abstrato para a métrica observável. | Seção 3.7: Taxa de Conformidade do Documento (TCD) com $K_{\text{id}}, K_{\text{class}}, K_{\text{restr}}, K_{\text{just}}$, TFC e TDP. |
-| **8. Procedimentos e Estudo Piloto** | Calibração obrigatória antes do congelamento (Lakatos & Marconi; Severino). | Seção 3.8: Estudo piloto com 2 casos focais (`TRANC-01` e `PROF-03`) nas 4 condições (8 saídas) e $\kappa \ge 0{,}75$. |
-| **9. Tratamento de Dados** | Plano de tabulação e análise pareada por bloco de caso. | Seção 3.9: Estatística descritiva, ANOVA fatorial de medidas repetidas / ART (Wobbrock) e Holm-Bonferroni. |
-| **10. Ameaças e Aspectos Éticos** | Validade interna/externa e conformidade com a LGPD. | Seção 3.10: Uso exclusivo de dados 100% sintéticos e protocolo de supervisão humana (*Human-in-the-Loop*). |
+| **1. Caracterização da Pesquisa** | Natureza, abordagem, objetivos e procedimentos (Lakatos & Marconi; Severino). | Classifique a pesquisa e justifique cada eixo com citação. |
+| **2. Contexto e Universo** | Delimitação espacial, institucional, temporal e populacional. | Defina onde, quando e sobre qual conjunto de objetos o estudo incide. |
+| **3. Procedimentos de Engenharia** *(se aplicável)* | Elicitação, classificação e priorização de requisitos. | Descreva técnicas usadas e separe sistema completo do recorte avaliado. |
+| **4. Delineamento Experimental** *(se aplicável)* | Arranjo comparativo ou fatorial (ex.: $A \times B$). | Defina fatores, níveis, condições comparadas e hipóteses ($H_0/H_1$). |
+| **5. Instrumentação** | Definição de recursos, ambiente e versões de software/hardware. | Especifique o que foi mantido constante (variáveis de controle). |
+| **6. Padrão de Referência (Oráculo)** | *Ground truth* independente e critério de correção (Barr et al.). | Detalhe como o gabarito foi elaborado e isolado da entrada. |
+| **7. Operacionalização de Variáveis** | Passagem do construto abstrato para a métrica observável. | Apresente fórmulas, escalas, subcritérios e limitações de agregação. |
+| **8. Estudo Piloto** | Pré-teste de calibração obrigatório (Lakatos & Marconi; Severino). | Descreva subamostra piloto, concordância e ajustes antes do congelamento. |
+| **9. Tratamento de Dados** | Plano de tabulação e análise definido *a priori*. | Indique estatística descritiva, testes cabíveis e critérios de decisão. |
+| **10. Ameaças e Aspectos Éticos** | Validade interna, externa, construto e conformidade LGPD. | Liste limitações e salvaguardas adotadas para dados e participantes. |
 
 ---
 
@@ -393,16 +393,16 @@ Para consolidar as diretrizes deste guia, vejamos a matriz de rastreabilidade ex
 
 Antes de entregar ou defender o Capítulo de Metodologia, submeta seu texto a este checklist de dez itens:
 
-- [ ] **1. Natureza e Objetivos Claros:** A pesquisa está formalmente classificada quanto à sua natureza (aplicada) e aos seus objetivos (exploratório-descritiva) com base em autores conceituados?
-- [ ] **2. Delimitação Explícita do Objeto:** O leitor sabe exatamente em qual instituição, campus, curso e sobre quais processos a pesquisa incide?
-- [ ] **3. Distinção entre Sistema Amplo e Recorte:** Há uma tabela diferenciando o protótipo de software completo do recorte experimental da pesquisa?
-- [ ] **4. Variáveis Claramente Definidas:** A variável independente (fatores de informação), a variável dependente (conformidade) e as variáveis de controle (temperatura 0.0, modelo, prompts) estão isoladas?
-- [ ] **5. Desenho Fatorial Justificado:** O desenho comparativo (ex.: fatorial $2 \times 2$, C1 a C4) está formalmente desenhado e amparado na literatura?
-- [ ] **6. Métrica e Pesos Fundamentados:** A fórmula da métrica (TCD) foi apresentada e a atribuição de seus pesos foi explicitamente justificada, reconhecendo suas limitações de compensação?
-- [ ] **7. Padrão de Referência Independente:** O oráculo normativo (*ground truth*) foi gerado a partir de resoluções vigentes e está blindado contra vazamento no prompt do modelo?
-- [ ] **8. Pré-Teste Previsto:** O estudo piloto está formalizado para calibrar a rubrica e testar a estabilidade dos logs antes da coleta final?
-- [ ] **9. Procedimento de Análise Antecipado:** As técnicas estatísticas para analisar os dados pareados foram definidas antes da observação dos resultados empíricos?
-- [ ] **10. Postura Ética e LGPD:** O texto declara categoricamente o uso exclusivo de dados sintéticos e a ausência de riscos à privacidade de discentes reais?
+- [ ] **1. Natureza e Objetivos Claros:** A pesquisa está formalmente classificada quanto à sua natureza e objetivos com base em autores conceituados?
+- [ ] **2. Delimitação Explícita do Objeto:** O leitor sabe exatamente em qual contexto, período e sobre quais processos/dados a pesquisa incide?
+- [ ] **3. Distinção entre Sistema Amplo e Recorte:** Há separação clara entre o protótipo/solução completa e o recorte efetivamente avaliado?
+- [ ] **4. Variáveis Claramente Definidas:** Variáveis independentes, dependentes e de controle estão claramente isoladas?
+- [ ] **5. Desenho Comparativo Justificado:** O arranjo experimental ou estratégia de avaliação está formalmente desenhado e justificado?
+- [ ] **6. Métricas e Pesos Fundamentados:** As fórmulas e critérios foram apresentados e justificados, reconhecendo eventuais limitações de compensação?
+- [ ] **7. Padrão de Referência Independente:** O oráculo (*ground truth*) foi elaborado externamente e está blindado contra vazamento?
+- [ ] **8. Pré-Teste Previsto:** O estudo piloto está formalizado para calibrar o instrumento antes da coleta final?
+- [ ] **9. Procedimento de Análise Antecipado:** As técnicas estatísticas ou qualitativas de análise foram definidas antes da observação dos resultados?
+- [ ] **10. Postura Ética e LGPD:** O texto declara os cuidados éticos, anonimização ou uso de dados sintéticos e proteção da privacidade?
 
 ---
 

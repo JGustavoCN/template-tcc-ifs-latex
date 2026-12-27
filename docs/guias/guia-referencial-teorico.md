@@ -1,14 +1,14 @@
 # Guia Prático: Construção do Referencial Teórico do TCC
 
-> **Base metodológica:** Lakatos e Marconi (2003) e Severino (2007), conferidos diretamente nos PDFs desta pasta.
-> **Objetivo:** transformar as orientações dos dois livros em um procedimento passo a passo, desde a leitura metodológica até a redação de cada seção do Capítulo 2 ([`02-referencial.tex`](../src/capitulos/02-referencial.tex)).
+> **Base metodológica:** Lakatos e Marconi (2003) e Severino (2007), conferidos nos originais (mantidos opcionalmente em `docs/pdfs/`, conforme [`docs/pdfs/README.md`](../pdfs/README.md)).
+> **Objetivo:** transformar as orientações dos dois livros em um procedimento passo a passo, desde a leitura metodológica até a redação de cada seção do Capítulo 2 ([`02-referencial.tex`](../../src/capitulos/02-referencial.tex)).
 
 > [!IMPORTANT]
 > Este guia distingue duas coisas:
 > - **📖 O que os autores dizem:** orientações localizadas nos livros, com página do livro e página do PDF.
-> - **🛠️ Decisão do projeto:** adaptações práticas para este TCC (ferramentas, bases de busca, modelos de matriz). Elas **não** devem ser atribuídas a Lakatos, Marconi ou Severino.
+> - **🛠️ Decisão prática do template:** adaptações operacionais para TCCs (ferramentas, bases de busca, modelos de matriz). Elas **não** devem ser atribuídas a Lakatos, Marconi ou Severino.
 >
-> Os livros de metodologia fundamentam **como pesquisar e escrever**. Eles **não** substituem as fontes técnicas sobre LLMs, RAG, MCP e assistentes acadêmicos, que precisam vir da literatura especializada.
+> Os livros de metodologia fundamentam **como pesquisar e escrever**. Eles **não** substituem as fontes técnicas primárias da sua área de estudo (artigos revisados por pares, livros-texto e documentações oficiais).
 
 ---
 
@@ -36,10 +36,10 @@
 
 ### Arquivos
 
-| Obra | Arquivo | Chave no `.bib` | Tipo de PDF |
+| Obra | Arquivo local opcional (`docs/pdfs/`) | Chave sugerida no `.bib` | Tipo de PDF |
 | :--- | :--- | :--- | :--- |
-| LAKATOS, E. M.; MARCONI, M. A. *Fundamentos de metodologia científica*. 5. ed. São Paulo: Atlas, 2003. | [lakatos2003-fundamentos-metodologia-cientifica.pdf](./LAKATOS%20-%20MARCONI%20-%20FUNDAMENTOS%20DE%20METODOLOGIA%20CIENTIFICA.pdf) | `lakatos2003` | Texto pesquisável (Ctrl+F funciona, com falhas de acentuação do OCR). |
-| SEVERINO, A. J. *Metodologia do trabalho científico*. 23. ed. São Paulo: Cortez, 2007. | [SEVERINO_Metodologia_do_Trabalho_Cientifico_2007.pdf](./SEVERINO_Metodologia_do_Trabalho_Cientifico_2007.pdf) | `severino2007` | **Imagem escaneada** (Ctrl+F **não** funciona). Cada página do PDF contém **duas** páginas do livro. |
+| LAKATOS, E. M.; MARCONI, M. A. *Fundamentos de metodologia científica*. 5. ed. São Paulo: Atlas, 2003. | `docs/pdfs/lakatos2003-fundamentos-metodologia-cientifica.pdf` | `lakatos2003` | Texto pesquisável (Ctrl+F funciona, podendo haver pequenas falhas de OCR). |
+| SEVERINO, A. J. *Metodologia do trabalho científico*. 23. ed. São Paulo: Cortez, 2007. | `docs/pdfs/severino2007-metodologia-trabalho-cientifico-24ed.pdf` | `severino2007` | Consulte a paginação da edição adotada (ver [`docs/pdfs/README.md`](../pdfs/README.md)). |
 
 ### Conversão entre página do livro e página do PDF
 
@@ -178,7 +178,7 @@ Severino afirma que, para elaborar o projeto, o pesquisador "precisa ter bem cla
 
 ### O que fazer
 
-1. Releia a Introdução ([`01-introducao.tex`](../src/capitulos/01-introducao.tex)) e copie para um rascunho:
+1. Releia a Introdução ([`01-introducao.tex`](../../src/capitulos/01-introducao.tex)) e copie para um rascunho:
    - o **problema de pesquisa**;
    - o **objetivo geral** e os **objetivos específicos**;
    - a **hipótese** ou pressuposto, se houver.
@@ -189,7 +189,7 @@ Severino afirma que, para elaborar o projeto, o pesquisador "precisa ter bem cla
 
 | Objetivo / parte do TCC | Conceito necessário | Pergunta-guia do referencial |
 | :--- | :--- | :--- |
-| *ex.: integrar o assistente a dados do SUAP* | MCP | *O que é o MCP e o que ele oferece em relação a integrações tradicionais?* |
+| *ex.: integrar o sistema a fontes de dados externas* | Protocolo / API padronizada | *O que é esse protocolo e quais vantagens oferece em relação a integrações ad hoc?* |
 | | | |
 
 ---
@@ -203,22 +203,22 @@ Severino afirma que, para elaborar o projeto, o pesquisador "precisa ter bem cla
 
 ### O que fazer
 
-1. Parta da estrutura atual de [`02-referencial.tex`](../src/capitulos/02-referencial.tex).
+1. Parta da estrutura atual de [`02-referencial.tex`](../../src/capitulos/02-referencial.tex).
 2. Para **cada seção**, preencha um **mapa argumentativo**:
    - a **pergunta** que a seção responde;
    - as **afirmações** que ela precisa sustentar (ainda sem fontes);
    - a **ligação** com a seção seguinte (por que o leitor precisa dela para entender a próxima).
 3. Use os títulos das seções como **títulos das fichas** (Severino, p. 147).
 
-🛠️ **Mapa argumentativo provisório (a validar com o autor e o orientador):**
+🛠️ **Mapa argumentativo provisório (preencher e validar com o orientador):**
 
 | Seção | Pergunta que responde | Afirmações a sustentar (rascunho) | Ponte para a seção seguinte |
 | :--- | :--- | :--- | :--- |
-| 2.1 Assistentes Virtuais Acadêmicos | Que problema institucional os assistentes buscam resolver e como evoluíram? | Evolução de *chatbots* por regras para assistentes com IA generativa; gargalos de atendimento em IFEs. | Assistentes atuais dependem de LLMs → 2.2 |
-| 2.2 LLMs | O que são LLMs, o que oferecem e quais seus limites em domínios fechados? | Capacidades de geração; alucinações; conhecimento desatualizado ou ausente sobre normas locais. | Limitações motivam a ancoragem em documentos → 2.3 |
-| 2.3 RAG | Como reduzir alucinações e ancorar respostas em documentos normativos? | Recuperação + geração; *embeddings*; busca semântica; injeção de contexto. | RAG atende documentos, mas não dados dinâmicos e estruturados → 2.4 |
-| 2.4 MCP | Como conectar o modelo a sistemas e dados estruturados de forma padronizada? | Protocolo aberto; diferença para integrações REST ad hoc; acesso a dados em tempo real. | Com os conceitos definidos, comparar soluções existentes → 2.5 |
-| 2.5 Trabalhos Relacionados | O que já foi feito e o que falta? | Comparação dos seis trabalhos; lacuna que o TCC ocupa. | Conduz à Metodologia (Cap. 3) |
+| 2.1 Contexto / Domínio | Que problema geral a área enfrenta e como evoluiu? | Histórico essencial e limitações das abordagens clássicas. | Motiva os conceitos fundamentais → 2.2 |
+| 2.2 Conceito Base A | O que é, o que oferece e quais seus limites? | Definição rigorosa, propriedades e restrições em domínios específicos. | Limitações motivam a técnica complementar → 2.3 |
+| 2.3 Conceito / Técnica B | Como a técnica B mitiga os limites de A? | Mecanismos principais, benefícios e condições de aplicação. | Necessidade de integração ou avaliação → 2.4 |
+| 2.4 Arquitetura / Protocolo C | Como operacionalizar A e B de forma estruturada? | Componentes, padrões abertos e comparação com alternativas. | Com os conceitos definidos, comparar estudos → 2.5 |
+| 2.5 Trabalhos Relacionados | O que já foi feito e o que falta? | Comparação dos estudos selecionados e lacuna que o TCC ocupa. | Conduz à Metodologia |
 
 > [!CAUTION]
 > As afirmações acima são **hipóteses de trabalho**. Nenhuma deve ir para o texto final sem uma fonte que a sustente (Etapa 10).
@@ -231,7 +231,7 @@ Severino afirma que, para elaborar o projeto, o pesquisador "precisa ter bem cla
 
 ### O que fazer
 
-1. Liste **todas** as entradas de [`src/referencias.bib`](../src/referencias.bib).
+1. Liste **todas** as entradas de [`src/referencias.bib`](../../src/referencias.bib).
 2. Para cada uma, verifique:
    - [ ] o texto original foi localizado (PDF/URL) e está salvo?
    - [ ] os dados bibliográficos estão corretos (autor, título, ano, instituição, tipo)?
@@ -239,22 +239,19 @@ Severino afirma que, para elaborar o projeto, o pesquisador "precisa ter bem cla
    - [ ] **autoridade:** a fonte passou por avaliação (banca, revisão por pares) ou é documentação oficial?
 3. Classifique cada fonte por **papel** no Capítulo 2.
 
-🛠️ **Inventário atual (preencher as colunas vazias):**
+🛠️ **Inventário (preencher com as chaves reais do seu `.bib`):**
 
 | Chave | Tipo | Papel no Cap. 2 | Original localizado? | Dados conferidos? | Observações de confiabilidade |
 | :--- | :--- | :--- | :-: | :-: | :--- |
-| `feitoza2021` | Dissertação (UFPB) | Trabalho relacionado | ☐ | ☐ | |
-| `silva2022` | TCC (IFES) | Trabalho relacionado | ☐ | ☐ | |
-| `oliveira2025` | TCC (UFAL) | Trabalho relacionado | ☐ | ☐ | |
-| `cabral2025` | TCC (UFRN) | Trabalho relacionado | ☐ | ☐ | |
-| `honorato2026` | TCC (IFPB) | Trabalho relacionado | ☐ | ☐ | |
-| `neves2024` | TCC (UFRN) | Trabalho relacionado | ☐ | ☐ | |
-| `lakatos2003` | Livro | Metodologia | ☑ | ☐ | |
-| `severino2007` | Livro | Metodologia | ☑ | ☐ | |
-| `sommerville2011`, `pressman2021`, `wiegers2013`, `iso29148`, `clegg1994` | Livros/norma | Engenharia de software (provável Cap. 3/4) | ☐ | ☐ | `clegg1994` está como `@inproceedings`, mas parece livro: conferir. |
+| `autorA2022` | Dissertação / Artigo | Trabalho relacionado | ☐ | ☐ | |
+| `autorB2024` | TCC / Artigo | Trabalho relacionado | ☐ | ☐ | |
+| `autorC2025` | Artigo (IEEE/ACM/SBC) | Trabalho relacionado | ☐ | ☐ | |
+| `lakatos2003` | Livro | Metodologia | ☐ | ☐ | |
+| `severino2007` | Livro | Metodologia | ☐ | ☐ | |
+| *(outras chaves)* | Livro / norma / doc. | Conceito base | ☐ | ☐ | |
 
 > [!IMPORTANT]
-> **Diagnóstico inicial:** as seções 2.2 (LLMs), 2.3 (RAG) e 2.4 (MCP) **ainda não têm nenhuma fonte técnica primária** no `.bib`. Essa é a principal lacuna bibliográfica a resolver na Etapa 5.
+> Após inventariar, verifique quais seções planejadas ainda **não possuem fonte técnica primária** no `.bib` e direcione a busca complementar da Etapa 5 exatamente para essas lacunas.
 
 ---
 
@@ -363,7 +360,7 @@ Para cada fonte candidata, leia título, resumo, introdução e conclusão e dec
 ```
 
 > [!TIP]
-> 🛠️ Sugestão de organização: crie uma pasta `resources/fichamentos/` com um arquivo `.md` por fonte (`feitoza2021.md`, `cabral2025.md`...). Isso facilita reagrupar as fichas por seção depois, como recomenda Severino (p. 147).
+> 🛠️ Sugestão de organização: crie uma pasta local de fichamentos (fora de `src/`, por exemplo `docs/fichamentos/`) com um arquivo `.md` por fonte (`autorA2022.md`, `autorB2024.md`...). Isso facilita reagrupar as fichas por seção depois, como recomenda Severino (p. 147).
 
 ---
 
@@ -380,21 +377,20 @@ A matriz reúne as fichas da Etapa 7 em uma visão lado a lado. Ela é a ponte e
 
 🛠️ **Modelo (preencher a partir das fichas, nunca de memória):**
 
-| Critério | Feitoza (2021) | Silva (2022) | Neves (2024) | Oliveira (2025) | Cabral (2025) | Honorato e Alves (2026) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Nome da solução | Cecílio | | CampusHubAI | PLUTO | | MINERVA |
-| Instituição | UFPB | IFES | UFRN | UFAL | UFRN | IFPB |
-| Tipo de trabalho | Dissertação | TCC | TCC | TCC | TCC | TCC |
-| Problema abordado | | | | | | |
-| Público-alvo | | | | | | |
-| Técnica (regras / NLU / LLM / RAG) | | | | | | |
-| Fonte de conhecimento (documentos, FAQ, API) | | | | | | |
-| Acesso a dados dinâmicos/estruturados? | | | | | | |
-| Método de avaliação | | | | | | |
-| Principais resultados | | | | | | |
-| Limitações declaradas | | | | | | |
-| Página(s) de referência | | | | | | |
-| Relação com este TCC | | | | | | |
+| Critério | Autor A (Ano) | Autor B (Ano) | Autor C (Ano) | Autor D (Ano) |
+| :--- | :--- | :--- | :--- | :--- |
+| Nome da solução | | | | |
+| Instituição / Veículo | | | | |
+| Tipo de trabalho | Dissertação / Artigo | TCC / Artigo | Artigo | TCC / Dissertação |
+| Problema abordado | | | | |
+| Público-alvo | | | | |
+| Técnica / Abordagem | | | | |
+| Fonte de dados | | | | |
+| Método de avaliação | | | | |
+| Principais resultados | | | | |
+| Limitações declaradas | | | | |
+| Página(s) de referência | | | | |
+| Relação com este TCC | | | | |
 
 ### 8.2 Matriz Conceito × Fonte (Seções 2.1 a 2.4)
 
@@ -402,12 +398,10 @@ A matriz reúne as fichas da Etapa 7 em uma visão lado a lado. Ela é a ponte e
 
 | Conceito | Definição (fonte, p.) | Características (fonte, p.) | Limitações (fonte, p.) | Divergências entre autores |
 | :--- | :--- | :--- | :--- | :--- |
-| Assistente virtual / *chatbot* | | | | |
-| LLM | | | | |
-| Alucinação | | | | |
-| RAG | | | | |
-| *Embeddings* / busca semântica | | | | |
-| MCP | | | | |
+| Conceito 1 | | | | |
+| Conceito 2 | | | | |
+| Conceito 3 | | | | |
+| Conceito 4 | | | | |
 
 ---
 
@@ -461,12 +455,11 @@ Este mapa responde à pergunta: **cada referência sustenta de fato a afirmaçã
 
 | Ordem | Seção | Por quê |
 | :-: | :--- | :--- |
-| 1º | 2.2 LLMs | Base conceitual das demais; fontes técnicas mais estáveis. |
-| 2º | 2.3 RAG | Depende das limitações dos LLMs. |
-| 3º | 2.4 MCP | Depende da compreensão de RAG e de suas limitações. |
-| 4º | 2.1 Assistentes Virtuais | Fica mais preciso quando os conceitos técnicos já estão claros. |
-| 5º | 2.5 Trabalhos Relacionados | Usa todos os conceitos anteriores para comparar. |
-| 6º | Introdução do Capítulo 2 | Severino: a introdução se escreve por último. |
+| 1º | Seções conceituais-base (2.2, 2.3) | Sustentam o vocabulário das seções seguintes. |
+| 2º | Arquiteturas, protocolos ou métodos (2.4) | Dependem dos conceitos-base já definidos. |
+| 3º | Panorama / contexto do domínio (2.1) | Fica mais preciso após estabilizar os conceitos técnicos. |
+| 4º | Trabalhos Relacionados (2.5) | Usa todos os conceitos anteriores para comparar criticamente. |
+| 5º | Introdução do Capítulo 2 | Severino: a introdução se escreve por último. |
 
 ### Ciclo de redação de cada seção
 
@@ -501,15 +494,15 @@ Este mapa responde à pergunta: **cada referência sustenta de fato a afirmaçã
 
 ## Etapa 12: Revisão, citações e validação técnica
 
-### 12.1 Sintaxe de citações neste projeto (`biblatex-abnt`, NBR 10520)
+### 12.1 Sintaxe de citações neste template (`biblatex-abnt`, ABNT NBR 10520:2023)
 
-| Situação | Sintaxe LaTeX | Resultado aproximado |
+| Situação | Sintaxe LaTeX | Resultado esperado (NBR 10520:2023) |
 | :--- | :--- | :--- |
-| Indireta, autor no texto | `Segundo \citeonline{severino2007}, ...` | Segundo Severino (2007), ... |
-| Indireta, entre parênteses | `... da literatura \cite{lakatos2003}.` | ... da literatura (LAKATOS; MARCONI, 2003). |
-| Direta curta (até 3 linhas) | ```Conforme \citeonline[p.~225]{lakatos2003}, ``pesquisa alguma parte hoje da estaca zero''.``` | Conforme Lakatos e Marconi (2003, p. 225), "pesquisa ..." |
+| Indireta, autor no texto | `Segundo \textcite{severino2007}, ...` (ou `\citeonline{...}`) | Segundo Severino (2007), ... |
+| Indireta, entre parênteses | `... da literatura \cite{lakatos2003}.` | ... da literatura (Lakatos; Marconi, 2003). |
+| Direta curta (até 3 linhas) | ```Conforme \textcite[p.~225]{lakatos2003}, ``pesquisa alguma parte hoje da estaca zero''.``` | Conforme Lakatos e Marconi (2003, p. 225), "pesquisa ..." |
 | Direta longa (4+ linhas) | `\begin{citacao} ... \cite[p.~149]{severino2007}\end{citacao}` | Bloco recuado 4 cm, fonte menor |
-| Várias fontes | `\cite{oliveira2025,cabral2025}` | (OLIVEIRA, 2025; CABRAL, 2025) |
+| Várias fontes | `\cite{autorA2024,autorB2025}` | (Autor A, 2024; Autor B, 2025) |
 
 > [!NOTE]
 > Página de citação = **página do livro impresso** (veja a tabela de conversão na [Seção 0](#0-como-usar-este-guia-e-localizar-as-páginas-nos-pdfs)).

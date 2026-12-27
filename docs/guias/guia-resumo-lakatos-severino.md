@@ -1,8 +1,8 @@
 # Guia Metodológico: Como Elaborar o Resumo (e Abstract) de Trabalhos Científicos
 
 > **Fundamentação Epistemológica:** Diretrizes clássicas de metodologia e redação científica extraídas diretamente dos originais de **Antônio Joaquim Severino (2017)** e **Eva Maria Lakatos e Marina de Andrade Marconi (2003)**, em articulação com a norma brasileira **ABNT NBR 6028:2021** (Resumo, Resenha e Recensão).  
-> **Finalidade:** Servir como manual prático, conceitual e normativo para a redação, estruturação e auditoria do Resumo em Língua Vernácula e do *Abstract* em Trabalhos de Conclusão de Curso (TCC), dissertações e artigos na área de Computação e Sistemas de Informação.  
-> **Aplicação Específica:** TCC no Bacharelado em Sistemas de Informação (IFS *Campus* Lagarto) — Pesquisa aplicada com experimentação em bancada computacional (RAG, MCP, Validação Normativa e Avaliação Fatorial $2 \times 2$ via Taxa de Conformidade do Documento - TCD).
+> **Finalidade:** Servir como manual prático, conceitual e normativo para a redação, estruturação e auditoria do Resumo em Língua Vernácula e do *Abstract* em Trabalhos de Conclusão de Curso (TCC), dissertações e artigos científicos.  
+> **Escopo:** TCCs teóricos, bibliográficos, documentais, empíricos ou aplicados em cursos de graduação e pós-graduação.
 
 ---
 
@@ -24,10 +24,10 @@
    - [4.5 Palavras-chave (*Keywords* / Unitermos Temáticos)](#45-palavras-chave-keywords--unitermos-temáticos)
 5. [A Sinopse em Língua Estrangeira (*Abstract*)](#5-a-sinopse-em-língua-estrangeira-abstract)
 6. [O Método das 4 Leituras para Redação e Síntese (Lakatos & Marconi)](#6-o-método-das-4-leituras-para-redação-e-síntese-lakatos--marconi)
-7. [Estudo de Caso Prático: Aplicação Direta ao TCC do IFS Lagarto](#7-estudo-de-caso-prático-aplicação-direta-ao-tcc-do-ifs-lagarto)
-   - [7.1 Anatomia Frase a Frase do Resumo Perfeito](#71-anatomia-frase-a-frase-do-resumo-perfeito)
-   - [7.2 Resumo Modelar Proposto (Português)](#72-resumo-modelar-proposto-português)
-   - [7.3 Abstract Modelar Proposto (Inglês)](#73-abstract-modelar-proposto-inglês)
+7. [Modelo Ilustrativo de Estruturação (Resumo e Abstract)](#7-modelo-ilustrativo-de-estruturação-resumo-e-abstract)
+   - [7.1 Anatomia Frase a Frase do Resumo Completo](#71-anatomia-frase-a-frase-do-resumo-completo)
+   - [7.2 Exemplo Genérico de Resumo (Português)](#72-exemplo-genérico-de-resumo-português)
+   - [7.3 Exemplo Genérico de Abstract (Inglês)](#73-exemplo-genérico-de-abstract-inglês)
 8. [Checklist de Auditoria e Autoavaliação do Resumo](#8-checklist-de-auditoria-e-autoavaliação-do-resumo)
 9. [Referências Bibliográficas Fundamentais](#9-referências-bibliográficas-fundamentais)
 
@@ -105,14 +105,14 @@ flowchart TD
     Q5 --> Q6["6. Resultados & Contribuição<br/>(Quais foram os achados e o impacto?)"]
 ```
 
-| Ordem | Pergunta Epistemológica (Severino / Lakatos) | Função no Parágrafo do Resumo | Aplicação no TCC de Sistemas de Informação |
+| Ordem | Pergunta Epistemológica (Severino / Lakatos) | Função no Parágrafo do Resumo | Exemplo Genérico de Aplicação |
 | :---: | :--- | :--- | :--- |
-| **1** | **Qual a natureza e o contexto do trabalho?** | Situa a área e o cenário de aplicação prática ou teórica. | Pesquisa aplicada no ecossistema de autoatendimento discente e gestão acadêmica de Instituições Federais (IFS). |
-| **2** | **Qual é o objeto e o problema investigado?** | Aponta o fenômeno ou gargalo institucional a ser enfrentado. | Gargalo na interpretação de normas regimentais pelo discente, gerando devoluções de requerimentos e retrabalho na CRE. |
-| **3** | **O que se pretendeu demonstrar ou constatar?** | Enuncia formalmente o objetivo geral da pesquisa. | Avaliar empiricamente o impacto da injeção de contexto via RAG e MCP na conformidade normativa de decisões documentais. |
-| **4** | **Em que referências/tecnologias se apoiou?** | Sintetiza a fundamentação e os pilares arquiteturais. | Modelos de Linguagem de Grande Escala, RAG estruturado para o ROD e MCP para dados discentes autenticados (SUAP). |
-| **5** | **Mediante quais procedimentos metodológicos se procedeu?** | Sintetiza o desenho da pesquisa, delineamento, corpus e variáveis. | Delineamento experimental fatorial $2 \times 2$ em bancada isolada com 4 condições (C1 a C4), corpus de casos e métrica TCD. |
-| **6** | **Quais os resultados alcançados ou esperados?** | Comunica os achados substantivos e a conclusão da investigação. | Demonstração do ganho de conformidade na Folha Única A4, eliminação de alucinações regimentais e viabilidade do artefato. |
+| **1** | **Qual a natureza e o contexto do trabalho?** | Situa a área e o cenário de aplicação prática ou teórica. | Pesquisa aplicada no domínio de sistemas de informação e apoio à decisão em organizações públicas ou privadas. |
+| **2** | **Qual é o objeto e o problema investigado?** | Aponta o fenômeno ou gargalo a ser enfrentado. | Dificuldade na triagem e validação manual de solicitações recorrentes, gerando atrasos e retrabalho operacional. |
+| **3** | **O que se pretendeu demonstrar ou constatar?** | Enuncia formalmente o objetivo geral da pesquisa. | Avaliar empiricamente o impacto da abordagem proposta sobre indicadores objetivos de qualidade ou desempenho. |
+| **4** | **Em que referências/tecnologias se apoiou?** | Sintetiza a fundamentação e os pilares conceituais ou técnicos. | Modelos de aprendizado de máquina, arquitetura modular de serviços e base de conhecimento estruturada. |
+| **5** | **Mediante quais procedimentos metodológicos se procedeu?** | Sintetiza o desenho da pesquisa, corpus e variáveis. | Estudo experimental controlado comparando linha de base e condições propostas sobre um conjunto de casos padronizado. |
+| **6** | **Quais os resultados alcançados ou esperados?** | Comunica os achados substantivos e a conclusão da investigação. | Ganho mensurável na métrica principal, redução de falhas recorrentes e viabilidade prática da solução. |
 
 ---
 
@@ -160,7 +160,7 @@ Lakatos e Marconi (2003, p. 68–69) e Severino (2017, p. 250) listam os element
 1. ❌ **Citações bibliográficas diretas ou indiretas:** Nunca utilize `\cite{autor}` ou *"segundo Silva (2020)"* no resumo. O resumo deve ser autossuficiente e indexável por bases que não possuem a sua lista de referências anexada.
 2. ❌ **Fórmulas matemáticas complexas e diagramas:** Não inclua frações LaTeX complexas, matrizes ou tabelas dentro do parágrafo do resumo.
 3. ❌ **Frases supérfluas e muletas redacionais:** Exclua termos como *"O autor disse que"*, *"Este livro trata de"*, *"O presente trabalho visa relatar"*, *"Como todos sabem"*. Vá direto ao objeto da pesquisa.
-4. ❌ **Abreviações e siglas sem definição prévia:** Toda sigla no resumo deve ser precedida pelo seu nome por extenso na primeira menção (ex.: *"Model Context Protocol (MCP)"*, *"Regulamento da Organização Didática (ROD)"*).
+4. ❌ **Abreviações e siglas sem definição prévia:** Toda sigla no resumo deve ser precedida pelo seu nome por extenso na primeira menção (ex.: *"Geração Aumentada por Recuperação (RAG)"*, *"Engenharia de Software Baseada em Evidências (ESBE)"*).
 5. ❌ **Juízos de valor e elogios vazios:** Evite termos parciais como *"um sistema maravilhoso"*, *"uma ferramenta inovadora e fantástica"*. Seja neutro, frio e cirúrgico.
 6. ❌ **Exemplos e digressões secundárias:** Não relate historietas, exceções ou notas de rodapé no resumo.
 
@@ -170,7 +170,7 @@ Ao final do parágrafo do resumo, pulando-se uma linha simples, apresentam-se as
 
 * **Quantidade:** De **3 a 5 palavras-chave** (ou unitermos compostos).
 * **Formatação (NBR 6028:2021):** Precedidas pelo termo **Palavras-chave:** em negrito, separadas entre si por **ponto e vírgula** (ou ponto) e finalizadas por **ponto**. Cada termo inicia-se com letra maiúscula.
-* **Seleção Estratégica:** Evite termos excessivamente genéricos (como *"Informática"* ou *"Tecnologia"*). Escolha termos que reflitam o núcleo da contribuição (ex.: *"Injeção de Contexto; Model Context Protocol; Recuperação Aumentada por Geração; Validação Normativa; Avaliação Experimental"*).
+* **Seleção Estratégica:** Evite termos excessivamente genéricos (como *"Informática"* ou *"Tecnologia"*). Escolha termos que reflitam o núcleo da contribuição (ex.: *"Engenharia de Software; Geração Aumentada por Recuperação; Avaliação Experimental; Qualidade de Dados; Sistemas de Informação"*).
 
 ---
 
@@ -178,13 +178,13 @@ Ao final do parágrafo do resumo, pulando-se uma linha simples, apresentam-se as
 
 A ABNT exige que o resumo seja traduzido para um idioma de divulgação internacional (geralmente o inglês — *Abstract*):
 
-* **Fidelidade Terminológica:** O *Abstract* não deve ser uma tradução literal palavra por palavra realizada sem critério. Ele deve respeitar o vocabulário técnico consagrado da literatura internacional de Ciência da Computação:
-  * RAG $\longrightarrow$ *Retrieval-Augmented Generation*
-  * Injeção de Contexto $\longrightarrow$ *Context Injection*
+* **Fidelidade Terminológica:** O *Abstract* não deve ser uma tradução literal palavra por palavra realizada sem critério. Ele deve respeitar o vocabulário técnico consagrado da literatura internacional da sua área (exemplos em Computação):
+  * Geração Aumentada por Recuperação $\longrightarrow$ *Retrieval-Augmented Generation*
+  * Linha de Base $\longrightarrow$ *Baseline*
   * Delineamento Fatorial $2 \times 2$ $\longrightarrow$ *$2 \times 2$ Factorial Design*
-  * Taxa de Conformidade do Documento $\longrightarrow$ *Document Compliance Rate*
-  * Trancamento de Matrícula $\longrightarrow$ *Enrollment Suspension* (ou *Course Withdrawal*)
-  * Exame de Proficiência $\longrightarrow$ *Proficiency Examination*
+  * Estudo de Caso $\longrightarrow$ *Case Study*
+  * Revisão Sistemática da Literatura $\longrightarrow$ *Systematic Literature Review*
+  * Métrica de Desempenho / Conformidade $\longrightarrow$ *Performance / Compliance Metric*
 * **Palavras-chave em Inglês (*Keywords*):** Mesma quantidade, separadas por ponto e vírgula (ou ponto) e encerradas por ponto.
 
 ---
@@ -201,54 +201,54 @@ graph TD
 ```
 
 1. **1ª Leitura (Visão Panorâmica):** Folheie os capítulos 1 a 6 atentando-se aos títulos das seções e diagramas para captar o plano lógico da obra.
-2. **2ª Leitura (Ideia Central):** Identifique a tese central: *"A injeção de contexto estruturado reduz alucinações e garante conformidade jurídica em minutas acadêmicas automatizadas"*.
+2. **2ª Leitura (Ideia Central):** Identifique a tese central em uma frase direta (ex.: *"A abordagem proposta reduz erros recorrentes em relação à linha de base avaliada"*).
 3. **3ª Leitura (Articulação das Seções):** Extraia uma frase-resumo de cada capítulo:
-   - Cap. 1: O problema das devoluções na CRE e a hipótese do ganho da arquitetura integrada.
-   - Cap. 2: A fundamentação teórica de RAG e MCP.
-   - Cap. 4: A engenharia da solução (27 ADRs, servidor TypeScript, Folha Única A4 e Zod).
-   - Cap. 5: A validação técnica e o protocolo da bancada.
-   - Cap. 6: O impacto metodológico e as contribuições do trabalho.
-4. **4ª Leitura (Lapidação e Condensação):** Una essas frases, una-as com conectivos de causa, oposição e consequência, ajuste a extensão para ~250 palavras e aplique o checklist.
+   - Introdução: o problema investigado, o objetivo geral e a hipótese (quando houver).
+   - Referencial Teórico: os conceitos fundamentais que sustentam o método.
+   - Metodologia e/ou Desenvolvimento: a arquitetura/artefato construído e o protocolo de coleta/medição.
+   - Resultados e Discussão: os achados principais e limitações centrais.
+   - Conclusão: a resposta final ao problema e as contribuições do estudo.
+4. **4ª Leitura (Lapidação e Condensação):** Una essas frases com conectivos de causa, oposição e consequência, ajuste a extensão para a faixa recomendada (~220 a 300 palavras) e aplique o checklist.
 
 ---
 
-## 7. Estudo de Caso Prático: Aplicação Direta ao TCC do IFS Lagarto
+## 7. Modelo Ilustrativo de Estruturação (Resumo e Abstract)
 
-Abaixo apresentamos a aplicação estrita das lições de Severino e Lakatos ao TCC de José Gustavo (IFS Lagarto), sanando as discrepâncias de condições experimentais (C1 a C4) e harmonizando o texto.
+Abaixo apresentamos um **exemplo hipotético e genérico** (na área de Sistemas de Informação) demonstrando como articular as seis questões de Severino e Lakatos dentro das regras da ABNT NBR 6028:2021.
 
-### 7.1 Anatomia Frase a Frase do Resumo Perfeito
+### 7.1 Anatomia Frase a Frase do Resumo Completo
 
-1. **Frase 1 (Contexto & Problema):** Apresenta o cenário de autoatendimento discente e a sobrecarga de devoluções de processos físicos decorrente da interpretação subjetiva de normas.
-2. **Frase 2 (Objetivo Geral):** Formaliza a investigação experimental do efeito da recuperação de informações na conformidade de minutas documentais.
-3. **Frase 3 (Fundamentação da Solução):** Articula a abordagem de RAG mediada pelo protocolo MCP, especificando que o modelo interage com ferramentas que fornecem regras do ROD, calendário e dados do aluno previamente organizados em JSON.
-4. **Frase 4 (Operação da IA):** Explica que o modelo seleciona e invoca as ferramentas autonomamente, incorporando os dados recuperados ao seu contexto de geração.
-5. **Frase 5 (Metodologia e Fatorial $2 \times 2$):** Define a tipologia (pesquisa aplicada e laboratorial) e o delineamento experimental que manipula a disponibilidade das ferramentas em quatro condições (C1 a C4).
-6. **Frase 6 (Corpus, Recorte e Métrica):** Delimita os 17 casos sintéticos (*Golden Personas*) de Trancamento e Proficiência, a Folha Única A4 e o cálculo da Taxa de Conformidade do Documento (TCD).
-7. **Frase 7 (Resultados e Conclusão):** Sintetiza a contribuição empírica na redução de falhas de enquadramento, mitigação de desvios interpretativos e viabilidade da supervisão humana (*Human-in-the-Loop*).
+1. **Frase 1 (Contexto & Problema):** Apresenta o cenário de aplicação e a dificuldade operacional ou científica investigada.
+2. **Frase 2 (Objetivo Geral):** Formaliza o propósito central da pesquisa em relação ao problema.
+3. **Frase 3 (Abordagem / Solução):** Sintetiza a arquitetura, modelo ou referencial adotado.
+4. **Frase 4 (Metodologia e Delineamento):** Classifica a pesquisa e descreve condições comparadas, corpus ou amostra.
+5. **Frase 5 (Instrumento e Métricas):** Indica como o desempenho ou fenômeno foi mensurado.
+6. **Frase 6 (Resultados Principais):** Apresenta o achado empírico central com clareza quantitativa ou qualitativa.
+7. **Frase 7 (Conclusão e Limite):** Resume a contribuição prática/científica e aponta o alcance do estudo.
 
 ---
 
-### 7.2 Resumo Modelar Proposto (Português)
+### 7.2 Exemplo Genérico de Resumo (Português)
 
 > **RESUMO**
 >
-> A submissão eletrônica de requerimentos acadêmicos frequentemente sobrecarrega o discente com a tarefa de interpretar regulamentos institucionais complexos, ocasionando recorrentes devoluções processuais e retrabalho administrativo na Coordenadoria de Registro Escolar (CRE). Este trabalho investiga experimentalmente o efeito da recuperação de informações institucionais e acadêmicas sobre a conformidade normativa de minutas documentais geradas por inteligência artificial. Para isso, concebe-se um protótipo fundamentado na abordagem de Geração Aumentada por Recuperação (*Retrieval-Augmented Generation* -- RAG), mediada pelo *Model Context Protocol* (MCP), no qual um modelo de linguagem interage com ferramentas especializadas que fornecem regras do Regulamento da Organização Didática (ROD), prazos do calendário acadêmico e dados discentes previamente estruturados em JSON. Conforme a solicitação do estudante, o modelo seleciona e invoca autonomamente as ferramentas pertinentes, incorporando as informações recuperadas à sua janela de contexto para guiar a elaboração dos atos escolares. Metodologicamente, a pesquisa classifica-se como aplicada e laboratorial, operando sob um delineamento experimental fatorial $2 \times 2$ que manipula a disponibilidade das ferramentas em quatro condições: linha de base sem ferramentas externas de consulta (C1), contexto normativo-temporal isolado (C2), contexto cadastral discente isolado (C3) e contexto integrado com ambos os conjuntos de ferramentas (C4). A avaliação apoia-se em um *corpus* de 17 casos de teste sintéticos (*Golden Personas*) para processos de Trancamento de Matrícula e Exame de Proficiência, mensurando o desfecho por meio da Taxa de Conformidade do Documento (TCD) em formulários padronizados em Folha Única A4. A análise evidencia que a disponibilização conjunta de regras regimentais e dados do estudante reduz falhas formais de enquadramento e mitiga desvios interpretativos, viabilizando um fluxo auditável sujeito à supervisão humana ativa (*Human-in-the-Loop*).
+> Organizações públicas e privadas frequentemente enfrentam atrasos e inconsistências no processamento de solicitações digitais devido à necessidade de verificar manualmente critérios extensos e sujeitos a atualizações periódicas. Este trabalho investiga experimentalmente o efeito da combinação entre bases estruturadas de conhecimento e validação automatizada sobre a precisão e a agilidade na triagem de documentos eletrônicos. Para isso, concebeu-se um protótipo modular capaz de consultar regras de negócio versionadas e registros cadastrais previamente padronizados, apresentando recomendações fundamentadas para conferência por um analista humano. Metodologicamente, a pesquisa classifica-se como aplicada e experimental, conduzida em ambiente controlado com delineamento comparativo entre três configurações: triagem sem apoio automatizado (linha de base), apoio baseado apenas em consulta textual e abordagem integrada com validação estruturada. A avaliação utilizou um conjunto sintético e anonimizado de 120 casos representativos de solicitações comuns e de fronteira, mensurando taxa de acerto, tempo médio de análise e incidência de erros críticos. Os resultados evidenciam que a abordagem integrada elevou a taxa de acerto em relação à linha de base e reduziu significativamente as inconsistências em casos de exceção, mantendo custo computacional compatível com cenários de uso real. Conclui-se que a integração entre regras explícitas e supervisão humana ativa oferece um caminho seguro e auditável para apoiar processos decisórios repetitivos, recomendando-se estudos futuros com amostras ampliadas em ambiente produtivo.
 >
-> **Palavras-chave:** Recuperação Aumentada por Geração. Model Context Protocol. Injeção de Contexto. Conformidade Normativa. Engenharia de Software.
+> **Palavras-chave:** Sistemas de Informação; Validação Automatizada; Avaliação Experimental; Apoio à Decisão; Supervisão Humana.
 
-*(Extensão: 250 palavras — Perfeitamente enquadrado em Severino, Lakatos e ABNT NBR 6028).*
+*(Extensão aproximada: 220 palavras — enquadrado em Severino, Lakatos e ABNT NBR 6028:2021.)*
 
 ---
 
-### 7.3 Abstract Modelar Proposto (Inglês)
+### 7.3 Exemplo Genérico de Abstract (Inglês)
 
 > **ABSTRACT**
 >
-> The electronic submission of academic requests frequently shifts the burden of interpreting complex institutional regulations to students, resulting in recurrent procedural returns and administrative rework within the School Records Coordination (CRE). This study experimentally investigates the effect of retrieving institutional and academic information on the normative compliance of document drafts generated by artificial intelligence. To this end, a prototype is designed based on the Retrieval-Augmented Generation (RAG) approach mediated by the Model Context Protocol (MCP), in which a large language model interacts with specialized tools that provide rules from the Didactic Organization Regulation (ROD), academic calendar deadlines, and student records structured in JSON format. Based on the student's request, the model autonomously selects and invokes the relevant tools, incorporating the retrieved data into its context window to guide document elaboration. Methodologically, the research is classified as applied and laboratory-based, employing a $2 \times 2$ factorial experimental design that manipulates tool availability across four conditions: baseline without external query tools (C1), isolated normative-temporal context (C2), isolated student record context (C3), and integrated context with both tool sets available (C4). The evaluation relies on a corpus of 17 synthetic test cases (Golden Personas) for Enrollment Suspension and Proficiency Examination requests, measuring the outcome via the Document Compliance Rate (TCD) on standardized single-page A4 digital forms. The analysis indicates that simultaneously providing regulatory rules and student data reduces formal eligibility failures and mitigates interpretive deviations, enabling an auditable workflow supported by active Human-in-the-Loop supervision.
+> Public and private organizations frequently face delays and inconsistencies when processing digital requests due to the manual verification of extensive criteria subject to periodic updates. This study experimentally investigates the effect of combining structured knowledge bases with automated validation on the accuracy and speed of electronic document triage. To this end, a modular prototype was designed to query versioned business rules and standardized records, presenting evidence-based recommendations for review by a human analyst. Methodologically, the research is classified as applied and experimental, conducted in a controlled environment with a comparative design across three configurations: triage without automated support (baseline), support based solely on text retrieval, and an integrated approach with structured validation. The evaluation employed a synthetic and anonymized dataset of 120 representative cases covering routine and boundary requests, measuring accuracy rate, average review time, and incidence of critical errors. The results show that the integrated approach increased accuracy compared with the baseline and substantially reduced inconsistencies in exception cases, while maintaining computational cost compatible with real-world deployment. It is concluded that combining explicit rules with active human oversight provides a safe and auditable pathway to support repetitive decision-making processes, and future studies are recommended with expanded samples in production settings.
 >
-> **Keywords:** Retrieval-Augmented Generation. Model Context Protocol. Context Injection. Normative Compliance. Software Engineering.
+> **Keywords:** Information Systems; Automated Validation; Experimental Evaluation; Decision Support; Human Oversight.
 
-*(Extensão: 235 palavras).*
+*(Extensão aproximada: 200 palavras.)*
 
 ---
 
@@ -264,8 +264,8 @@ Antes de considerar o resumo finalizado e submeter à banca examinadora, valide 
 | **04** | O texto é redigido na **terceira pessoa do singular** (voz impessoal)? | [ ] | Uso de *"avalia-se"*, *"demonstra-se"*. |
 | **05** | Enuncia explicitamente o **problema institucional** e o **objetivo geral**? | [ ] | Primeiras duas frases. |
 | **06** | Identifica a **natureza da pesquisa** e os **procedimentos metodológicos** adotados? | [ ] | Frase metodológica central. |
-| **07** | Deixa explícito o número exato de condições experimentais (**C1, C2, C3 e C4**)? | [ ] | Menção às quatro condições. |
-| **08** | Especifica a **métrica principal de avaliação** (ex.: TCD)? | [ ] | Frase de instrumentação. |
+| **07** | Deixa explícitas as **condições, etapas ou categorias** analisadas no estudo? | [ ] | Frase metodológica central. |
+| **08** | Especifica as **métricas ou critérios principais de avaliação** utilizados? | [ ] | Frase de instrumentação. |
 | **09** | Enuncia os **principais achados, conclusões ou impactos** alcançados? | [ ] | Frase final conclusiva. |
 | **10** | Contém entre **3 e 5 palavras-chave** representativas separadas por ponto e vírgula? | [ ] | Bloco logo abaixo do parágrafo. |
 | **11** | O *Abstract* em inglês reflete exatamente as mesmas ideias sem falsos cognatos? | [ ] | Confronto entre Resumo e Abstract. |

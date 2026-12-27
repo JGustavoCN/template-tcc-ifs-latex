@@ -53,7 +53,7 @@ Criar um fluxo único e ético que transforma os perfis públicos da banca exami
 
 ## 3 Modos de Preparação para Defesa (IN nº 06/2024: 15–20 min)
 
-Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*` (se houver), `slides/apresentacao.tex` e os capítulos em `src/capitulos/`:
+Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*` (se houver), `slides/apresentacao.tex` e os capítulos em `src/capitulos/`. Consulte também [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) para a estrutura de resposta em 4 movimentos, matriz de auditoria da apresentação e plano B de demonstração:
 
 ### 1. `auditar-slides`
 - Revisa `slides/apresentacao.tex` slide por slide sob a lente real de cada avaliador (ex.: rigor estatístico, engenharia de requisitos, IR/ML/qualidade de software, IHC, metodologia).

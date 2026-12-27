@@ -33,7 +33,7 @@ Além do suporte à compilação local ou conteinerizada, o grande diferencial d
 
 ## 🤖 Skills do Agente e Diretrizes de Autonomia
 
-Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **17 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`, `academic_writing_style` (roteado para os 8 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
+Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **17 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`, `academic_writing_style` (roteado para os 10 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
 
 As diretrizes completas de autonomia, comandos de compilação e normas de pesquisa estão detalhadas em [`AGENTS.md`](./AGENTS.md).
 

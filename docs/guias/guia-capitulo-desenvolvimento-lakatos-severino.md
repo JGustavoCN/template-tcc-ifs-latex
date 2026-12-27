@@ -2,7 +2,7 @@
 
 > **Fundamentação Epistemológica:** Diretrizes clássicas de estruturação lógica, argumentação demonstrativa e redação científica extraídas diretamente dos manuais de **Lakatos e Marconi (2003)** e **Severino (2017)**.  
 > **Finalidade:** Servir como manual de referência técnica, lógica e discursiva para planejar, estruturar, redigir e defender o **Capítulo de Desenvolvimento da Solução** (Engenharia de Software e Construção de Artefatos) em Trabalhos de Conclusão de Curso (TCC), dissertações e relatórios técnicos em Computação e Sistemas de Informação.  
-> **Aplicação Específica:** TCC em Sistemas de Informação (IFS *Campus* Lagarto) — Solução tecnológica para validação normativa com Model Context Protocol (MCP), Recuperação Aumentada por Geração (RAG) e supervisão *Human-in-the-Loop* (HITL).
+> **Escopo:** Projetos tecnológicos, protótipos de software, arquiteturas computacionais e sistemas de informação em geral.
 
 ---
 
@@ -24,12 +24,12 @@
 4. [A Estrutura Canônica do Capítulo de Desenvolvimento em TCCs de Tecnologia](#4-a-estrutura-canônica-do-capítulo-de-desenvolvimento-em-tccs-de-tecnologia)
    - [Seção 1: Visão Geral e Trajetória de Engenharia da Solução](#seção-1-visão-geral-e-trajetória-de-engenharia-da-solução)
    - [Seção 2: Requisitos de Software Implementados](#seção-2-requisitos-de-software-implementados)
-   - [Seção 3: Arquitetura do Sistema e Integração de Contextos](#seção-3-arquitetura-do-sistema-e-integração-de-contextos)
-   - [Seção 4: Decisões Arquiteturais Estruturantes](#seção-4-decisões-arquiteturais-estruturantes)
-   - [Seção 5: Implementação do Servidor MCP e Contratos das Ferramentas](#seção-5-implementação-do-servidor-mcp-e-contratos-das-ferramentas)
-   - [Seção 6: Modelagem das Regras Normativas do ROD](#seção-6-modelagem-das-regras-normativas-do-rod)
-   - [Seção 7: Interface Visual MCP Apps e Supervisão Humana (HITL)](#seção-7-interface-visual-mcp-apps-e-supervisão-humana-hitl)
-   - [Seção 8: Validação Técnica, Rastreabilidade e Disponibilização dos Artefatos](#seção-8-validação-técnica-rastreabilidade-e-disponibilização-dos-artefatos)
+   - [Seção 3: Arquitetura do Sistema e Integrações](#seção-3-arquitetura-do-sistema-e-integrações)
+   - [Seção 4: Decisões Arquiteturais Estruturantes (ADRs)](#seção-4-decisões-arquiteturais-estruturantes-adrs)
+   - [Seção 5: Implementação dos Componentes Centrais e Contratos](#seção-5-implementação-dos-componentes-centrais-e-contratos)
+   - [Seção 6: Modelagem de Dados e Regras de Negócio](#seção-6-modelagem-de-dados-e-regras-de-negócio)
+   - [Seção 7: Interface, Usabilidade e Supervisão Humana](#seção-7-interface-usabilidade-e-supervisão-humana)
+   - [Seção 8: Validação Técnica, Rastreabilidade e Reprodutibilidade](#seção-8-validação-técnica-rastreabilidade-e-reprodutibilidade)
 5. [Como Escrever o Texto Técnico: Parágrafos, Figuras, Códigos e Tabelas](#5-como-escrever-o-texto-técnico-parágrafos-figuras-códigos-e-tabelas)
    - [5.1 A Microestrutura do Parágrafo Científico (Severino)](#51-a-microestrutura-do-parágrafo-científico-severino)
    - [5.2 Diretrizes para Inclusão de Figuras, Tabelas e Códigos (Lakatos & Marconi)](#52-diretrizes-para-inclusão-de-figuras-tabelas-e-códigos-lakatos--marconi)
@@ -42,12 +42,12 @@
 
 ## 0. Localização das Fontes nos PDFs de Referência
 
-Para garantir rastreabilidade metodológica absoluta perante a banca examinadora, todas as diretrizes deste guia apoiam-se nas seguintes obras disponíveis na pasta `resources/references/`:
+Para garantir rastreabilidade metodológica perante a banca examinadora, todas as diretrizes deste guia apoiam-se nas duas obras clássicas de metodologia científica (mantidas opcionalmente em `docs/pdfs/`, conforme [`docs/pdfs/README.md`](../pdfs/README.md)):
 
-| Obra | Arquivo no Repositório | Edição | Localização no PDF |
+| Obra | Arquivo Local Opcional (`docs/pdfs/`) | Edição | Localização no PDF |
 | :--- | :--- | :--- | :--- |
-| **LAKATOS, Eva Maria; MARCONI, Marina de Andrade.** *Fundamentos de Metodologia Científica*. | `lakatos2003-fundamentos-metodologia-cientifica.pdf` | 5. ed., Atlas, 2003. | Pág. do Livro = Pág. do PDF + 1.<br>Desenvolvimento: Livro p. 228–232 e 242–250 (PDF p. 227–231 e 241–249). |
-| **SEVERINO, Antônio Joaquim.** *Metodologia do Trabalho Científico*. | `severino2017-metodologia-trabalho-cientifico-24ed.pdf` | 24. ed., Cortez, 2017. | Pág. do Livro = Pág. do PDF direta (1:1).<br>Estrutura Lógica: p. 91–98.<br>Corpo do Trabalho: p. 181–186.<br>TCC e Monografia: p. 235–241. |
+| **LAKATOS, Eva Maria; MARCONI, Marina de Andrade.** *Fundamentos de Metodologia Científica*. | `docs/pdfs/lakatos2003-fundamentos-metodologia-cientifica.pdf` | 5. ed., Atlas, 2003. | Pág. do Livro = Pág. do PDF + 1.<br>Desenvolvimento: Livro p. 228–232 e 242–250 (PDF p. 227–231 e 241–249). |
+| **SEVERINO, Antônio Joaquim.** *Metodologia do Trabalho Científico*. | `docs/pdfs/severino2017-metodologia-trabalho-cientifico-24ed.pdf` | 24. ed., Cortez, 2017. | Pág. do Livro = Pág. do PDF direta (1:1).<br>Estrutura Lógica: p. 91–98.<br>Corpo do Trabalho: p. 181–186.<br>TCC e Monografia: p. 235–241. |
 
 ---
 
@@ -81,7 +81,7 @@ Severino (2017, p. 91–92, seção 2.3) destaca a essência lógica que diferen
 > *Esses argumentos fundam-se nas conclusões dos raciocínios e nas conclusões dos processos de levantamento e caracterização dos fatos."*  
 > — **SEVERINO (2017, p. 91, seção 2.3)**
 
-Em outras palavras: **a solução de engenharia (o software, o servidor MCP, a arquitetura) é o argumento concreto do pesquisador para provar que a sua tese tecnológica funciona e resolve o problema delimitado**.
+Em outras palavras: **a solução de engenharia (o software, o protocolo, a arquitetura) é o argumento concreto do pesquisador para provar que a sua tese tecnológica funciona e resolve o problema delimitado**.
 
 ### 1.3 Fronteiras Lógicas: O que vai na Metodologia, no Desenvolvimento e nos Resultados?
 
@@ -117,9 +117,9 @@ Para que o texto tenha clareza cristalina perante a banca, cada capítulo desemp
 
 > [!IMPORTANT]
 > **A regra de ouro:**  
-> - Se descreve **como você planejou o experimento, quais hipóteses formulou e quais métricas usará**, pertence à **Metodologia** (Capítulo 3).  
-> - Se descreve **como o sistema foi concebido, por que foi arquitetado dessa forma, como as regras foram modeladas e como os componentes se integram**, pertence ao **Desenvolvimento** (Capítulo 4).  
-> - Se apresenta **os números da medição experimental, as tabelas de conformidade (TCD) e a confirmação/refutação da hipótese**, pertence aos **Resultados** (Capítulo 5).
+> - Se descreve **como você planejou o experimento, quais hipóteses formulou e quais métricas usará**, pertence à **Metodologia**.  
+> - Se descreve **como o sistema foi concebido, por que foi arquitetado dessa forma, como as regras foram modeladas e como os componentes se integram**, pertence ao **Desenvolvimento**.  
+> - Se apresenta **os números da medição experimental, as tabelas de desempenho/conformidade e a confirmação/refutação da hipótese**, pertence aos **Resultados**.
 
 ---
 
@@ -145,17 +145,16 @@ Tanto Severino (2017, p. 182) quanto Lakatos e Marconi (2003, p. 243), amparados
 * **Definição de Severino (2017, p. 182):** *"Explicar é tornar evidente o que estava implícito, obscuro ou complexo; é descrever, classificar e definir."*
 * **Definição de Lakatos e Marconi (2003, p. 248–249):** A conceituação consiste em ajustar os termos mais adequados para refletir a realidade com precisão. O conceito atua como instrumento de inteligibilidade dos fenômenos.
 * **Aplicação no Capítulo de Desenvolvimento:**
-  - Definir formalmente a arquitetura híbrida de injeção de contexto.
-  - Classificar os requisitos em funcionais, não funcionais e restrições normativas institucionais.
-  - Explicar os limites de responsabilidade de cada subsistema (cliente conversacional, orquestrador, servidor MCP, base normativa estruturada em JSON).
+  - Definir formalmente a arquitetura proposta e suas camadas.
+  - Classificar os requisitos em funcionais, não funcionais e restrições de domínio.
+  - Explicar os limites de responsabilidade de cada subsistema ou módulo (entrada, processamento, persistência, integração externa e saída).
 
 ### 2.2 O Estágio da Discussão (O Confronto Dialético de Posições e Alternativas)
 
 * **Definição de Severino (2017, p. 182):** *"Discutir é comparar as várias posições que se entrechocam dialeticamente."*
 * **Aplicação no Capítulo de Desenvolvimento:**
-  - Nenhuma decisão técnica pode parecer "arbitrária" ou "gosto pessoal" do aluno.
-  - O autor deve apresentar o debate técnico: por que usar o *Model Context Protocol* (MCP) em vez de simples chamadas HTTP diretas (*custom tools*)?
-  - Por que separar a verificação de conformidade em contratos tipados determinísticos (Zod) em vez de delegar tudo à inferência probabilística da LLM?
+  - Nenhuma decisão técnica pode parecer "arbitrária" ou "gosto pessoal" do autor.
+  - O autor deve apresentar o debate técnico entre alternativas viáveis (ex.: arquitetura monolítica vs. modular; protocolo padronizado vs. integração direta *ad hoc*; validação determinística tipada vs. processamento puramente probabilístico).
   - Esse estágio ganha materialidade técnica por meio dos **Registros de Decisões Arquiteturais (ADRs — *Architectural Decision Records*)**, onde prós, contras e opções descartadas são confrontados abertamente.
 
 ### 2.3 O Estágio da Demonstração (Da Premissa Garantida à Nova Evidência)
@@ -164,7 +163,7 @@ Tanto Severino (2017, p. 182) quanto Lakatos e Marconi (2003, p. 243), amparados
 * **Definição de Lakatos e Marconi (2003, p. 248):** *"Demonstração das relações existentes entre fato ou fenômeno estudados e outros fatores; interpretação crítica dos dados, verificando se os mesmos comprovam ou refutam as hipóteses."*
 * **Aplicação no Capítulo de Desenvolvimento:**
   - Demonstrar que a arquitetura concebida atende aos requisitos através da **rastreabilidade estrita** (cada requisito amarrado a um componente e a um teste).
-  - Apresentar diagramas de sequência que comprovem como o fluxo de supervisão humana (*Human-in-the-Loop*) impede a emissão de documentos inválidos.
+  - Apresentar diagramas de sequência ou de fluxo que comprovem como os controles de qualidade e segurança operam na prática.
   - Relatar testes preliminares de integração e provas de conceito (PoCs) que asseguram a viabilidade do artefato antes da bateria experimental formal.
 
 ---
@@ -178,17 +177,17 @@ Lakatos e Marconi (2003, p. 248, citando Galliano, 1977, p. 130–131) ensinam q
 * **Conceito:** Relacionamento dos elementos em sequência lógica rigorosa, na qual cada seção decorre necessariamente da anterior e prepara a posterior.
 * **Aplicação Prática no TCC:** O desenvolvimento não pode dar "saltos lógicos". A progressão canônica em engenharia de software é:
   $$\text{Problema do Domínio} \longrightarrow \text{Requisitos} \longrightarrow \text{Escopo/MVP} \longrightarrow \text{Decisões de Design (ADRs)} \longrightarrow \text{Implementação} \longrightarrow \text{Validação}$$
-  Se o autor discutir a implementação de uma ferramenta sem ter apresentado o requisito e a decisão arquitetural prévia, a progressão lógica foi quebrada.
+  Se o autor discutir a implementação de um módulo sem ter apresentado o requisito e a decisão arquitetural prévia, a progressão lógica foi quebrada.
 
 ### 3.2 Técnica de Oposição (O Contraste Dialético para Justificar Decisões)
 
 * **Conceito:** Apresentação de duas ou mais abordagens contrastantes no enfrentamento do problema. Trata-se de um recurso valioso para justificar a relevância da proposta.
-* **Aplicação Prática no TCC:** O capítulo deve contrastar a abordagem puramente paramétrica ou RAG textual não estruturado (suscetível a alucinações e incapaz de cruzar dados tabulares e prazos dinâmicos com segurança) com a abordagem proposta (arquitetura híbrida com MCP determinístico em dupla camada semântica e supervisão HITL). Esse contraste evidencia a superioridade técnica da solução projetada.
+* **Aplicação Prática no TCC:** O capítulo deve contrastar a abordagem tradicional ou linha de base (ex.: processo manual ou solução acoplada) com a abordagem proposta, explicitando *trade-offs*, ganhos e limitações de cada opção. Esse contraste evidencia por que a arquitetura projetada responde adequadamente às restrições do problema.
 
 ### 3.3 Técnica de Cronologia (A Trajetória Iterativa das Fases de Engenharia)
 
 * **Conceito:** Organização baseada na sequência temporal dos acontecimentos.
-* **Aplicação Prática no TCC:** Deve ser usada com moderação. Em vez de registrar um diário de tarefas pessoais, a cronologia deve estruturar a **trajetória de maturidade do artefato**: da exploração técnica preliminar e Provas de Conceito (PoCs) até a refatoração orientada aos achados da validação normativa.
+* **Aplicação Prática no TCC:** Deve ser usada com moderação. Em vez de registrar um diário de tarefas pessoais, a cronologia deve estruturar a **trajetória de maturidade do artefato**: da exploração técnica preliminar e Provas de Conceito (PoCs) até a refatoração orientada aos achados da validação técnica.
 
 > *"As técnicas mais empregadas [e recomendadas na ciência] são: a oposição e a progressão."*  
 > — **LAKATOS; MARCONI (2003, p. 248)**
@@ -197,7 +196,7 @@ Lakatos e Marconi (2003, p. 248, citando Galliano, 1977, p. 130–131) ensinam q
 
 ## 4. A Estrutura Canônica do Capítulo de Desenvolvimento em TCCs de Tecnologia
 
-Com base nas exigências de logicidade de Severino (2017, p. 182) e no encadeamento progressivo de Lakatos e Marconi (2003, p. 248), adota-se a seguinte estrutura enxuta de 8 seções temáticas para o **Capítulo 4 (Desenvolvimento da Solução)**:
+Com base nas exigências de logicidade de Severino (2017, p. 182) e no encadeamento progressivo de Lakatos e Marconi (2003, p. 248), recomenda-se a seguinte estrutura modular de até 8 seções temáticas (adaptável conforme a complexidade do sistema):
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -205,67 +204,63 @@ Com base nas exigências de logicidade de Severino (2017, p. 182) e no encadeame
 ├───────┬───────────────────────────────────┬─────────────────────────────────┤
 │ SEÇÃO │ TÍTULO EXPRESSIVO                 │ OBJETIVO E PAPEL LÓGICO         │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.1   │ Visão Geral e Trajetória de       │ Papel do assistente auditável,  │
-│       │ Engenharia da Solução             │ fluxo em 6 etapas e maturidade. │
+│ 1     │ Visão Geral e Escopo da Solução   │ Papel do artefato, fluxo macro  │
+│       │                                   │ e evolução iterativa do MVP.    │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.2   │ Requisitos de Software            │ Tabela coesa RF-01..12 (EARS) e │
-│       │ Implementados                     │ RNF-01..08 (Wiegers/Planguage). │
+│ 2     │ Requisitos Funcionais e Não       │ Requisitos priorizados (ex.:    │
+│       │ Funcionais                        │ EARS, Wiegers ou IEEE 29148).   │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.3   │ Arquitetura do Sistema e          │ Camadas, servidor stateless,    │
-│       │ Integração de Contextos           │ modo dual Mock/SUAP e ponte.    │
+│ 3     │ Arquitetura do Sistema e          │ Camadas, componentes, APIs e    │
+│       │ Integrações                       │ protocolo de comunicação.       │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.4   │ Decisões Arquiteturais            │ 39 ADRs em 5 eixos e técnica de │
-│       │ Estruturantes                     │ oposição para decisões centrais.│
+│ 4     │ Decisões Arquiteturais            │ Catálogo de ADRs e oposição     │
+│       │ Estruturantes (ADRs)              │ dialética das escolhas-chave.   │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.5   │ Implementação do Servidor MCP     │ 4 tools, View, prompt, rota PDF,│
-│       │ e Contratos das Ferramentas       │ envelopes, canais e Zod D1-D5.  │
+│ 5     │ Implementação dos Componentes     │ Módulos centrais, contratos     │
+│       │ Centrais e Contratos              │ tipados e trechos essenciais.   │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.6   │ Modelagem das Regras Normativas   │ Dupla Camada Semântica, 19 ROD  │
-│       │ do ROD                            │ (18 ativas + 1 revogada) e RN-T.│
+│ 6     │ Modelagem de Dados e Regras de    │ Esquemas, persistência e lógica │
+│       │ Negócio                           │ de validação determinística.    │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.7   │ Interface Visual MCP Apps e       │ Folha A4 vs. CRE, WCAG 2.2 AA,  │
-│       │ Supervisão Humana (HITL)          │ ModelContext, HITL e sequência. │
+│ 7     │ Interface, Usabilidade e          │ Telas, fluxos de interação,     │
+│       │ Supervisão Humana                 │ acessibilidade e controles.     │
 ├───────┼───────────────────────────────────┼─────────────────────────────────┤
-│ 4.8   │ Validação Técnica, Rastreabilidade│ Teste 1 (SUAP real/Claude), RTM,│
-│       │ e Disponibilização dos Artefatos  │ runner-tcd.ts e tags Git.       │
+│ 8     │ Validação Técnica, Rastreabilidade│ Testes de integração, matriz    │
+│       │ e Reprodutibilidade               │ RTM e repositório versionado.   │
 └───────┴───────────────────────────────────┴─────────────────────────────────┘
 ```
 
 Abaixo detalha-se o conteúdo e a forma de redação para cada seção:
 
-### Seção 1: Visão Geral e Trajetória de Engenharia da Solução
-* **O que escrever:** Um resumo de alto nível da solução proposta, situando como ela atua como intermediária auditável entre a manifestação discente em linguagem natural e as bases acadêmicas do IFS (ROD, calendário e SUAP).
-* **Progressão lógica:** Apresentar o fluxo macro em seis etapas (Entrada Discente, Recuperação Cadastral, Recuperação Normativa, Validação Prévia, Minuta com HITL e Emissão de Artefatos) e a trajetória iterativa de maturidade (`T-001`/`T-002` → `T-006` → `T-007`), sem assumir tom de "diário de bordo".
+### Seção 1: Visão Geral e Escopo da Solução
+* **O que escrever:** Um resumo de alto nível da solução proposta, situando o fluxo macro (entrada, processamento, validação e saída) e as fronteiras do MVP.
+* **Progressão lógica:** Descreva as fases de maturidade do artefato (ex.: prova de conceito → protótipo funcional → versão avaliada) sem assumir tom de "diário de bordo".
 
-### Seção 2: Requisitos de Software Implementados
-* **O que escrever:** Remeter ao Capítulo 3 para o método de elicitação e priorização (*In or Out* em três faixas) e apresentar os catálogos completos no corpo do texto em forma coesa.
-* **Organização em tabelas:**
-  - Uma tabela única de Requisitos Funcionais (`RF-01` a `RF-12`) em padrão *EARS*, indicando a situação real do artefato (9 implementados na versão avaliada e 3 planejados para trabalhos futuros).
-  - Uma tabela única de Requisitos Não Funcionais (`RNF-01` a `RNF-08`) segundo a Tabela 14-1 de Wiegers e Beatty (2013) e *Planguage*, sem utilizar MoSCoW nem ISO/IEC 25010.
+### Seção 2: Requisitos Funcionais e Não Funcionais
+* **O que escrever:** Remeter à Metodologia para o método de elicitação/priorização e apresentar os requisitos de forma coesa (usando `\begin{quadro}` para descrições textuais conforme ABNT/IBGE).
+* **Dica de extensão:** se o catálogo for muito extenso (ex.: dezenas de requisitos detalhados), mantenha no corpo apenas os requisitos essenciais ou síntese e mova o catálogo completo para um Apêndice.
 
-### Seção 3: Arquitetura do Sistema e Integração de Contextos
-* **O que escrever:** A visão arquitetural em camadas, detalhando o servidor *stateless*, a arquitetura dual entre dados sintéticos e SUAP real (`JWTAuth`) e a ponte `STDIO ↔ Streamable HTTP` (`claude-stdio-bridge.mjs`).
-* **Demonstração visual:** Inserir e analisar a figura da arquitetura (`figuras/arquitetura.pdf`), introduzida antes e interpretada textualmente depois.
+### Seção 3: Arquitetura do Sistema e Integrações
+* **O que escrever:** A visão arquitetural em camadas, explicando as responsabilidades de cada componente, integrações com APIs/serviços externos, segurança e estratégia de isolamento entre ambiente de desenvolvimento/testes e produção.
+* **Demonstração visual:** Inserir e analisar o diagrama de arquitetura vetorial (`src/figuras/diagramas/`), introduzido antes e interpretado textualmente depois.
 
-### Seção 4: Decisões Arquiteturais Estruturantes
-* **O que escrever:** A materialização da técnica de oposição dialética sobre o catálogo de **39 ADRs** (`D-001` a `D-039`) organizados em **5 eixos lógicos**.
-* **Conteúdo:** Apresentar uma tabela-síntese agrupada por eixos e discutir em profundidade de 4 a 5 decisões centrais (MCP vs. chamadas HTTP diretas; TypeScript vs. Python; ROD em JSON em dupla camada vs. RAG vetorial; ferramenta única agregadora; calendário do *scraping* à API), explicitando contexto, alternativas descartadas, decisão e *trade-offs*.
+### Seção 4: Decisões Arquiteturais Estruturantes (ADRs)
+* **O que escrever:** A materialização da técnica de oposição dialética sobre as decisões técnicas mais relevantes do projeto (**ADRs**).
+* **Conteúdo:** Apresentar uma tabela-síntese agrupada por eixos (linguagem/stack, dados, integração, segurança, avaliação) e discutir em profundidade as 3 a 5 decisões centrais (contexto, alternativas descartadas, decisão adotada e *trade-offs*).
 
-### Seção 5: Implementação do Servidor MCP e Contratos das Ferramentas
-* **O que escrever:** A anatomia interna do servidor MCP (`tcc-server/index.ts`): 4 ferramentas (`obter-dados-discente`, `consultar-calendario-academico`, `consultar-regras-rod`, `gerar-requerimento`), 1 View embutida (`ui://views/painel-auditoria.html`), 1 prompt demonstrativo (`demonstracao-trancamento`) e a rota `POST /output/sync-pdf`.
-* **Conteúdo:** Explicar os envelopes `mcpSuccess`/`mcpError` (`D-015`), a dupla canalização semântica `content` vs. `structuredContent` (`D-037`) e o contrato Zod dos blocos `D1` a `D5`, exibindo apenas um trecho curto de contrato tipado (15 a 25 linhas).
+### Seção 5: Implementação dos Componentes Centrais e Contratos
+* **O que escrever:** A anatomia interna dos módulos nucleares, interfaces/contratos de entrada e saída, tratamento de erros e fluxos críticos.
+* **Dica de concisão:** apresente apenas assinaturas, esquemas ou trechos essenciais (15 a 30 linhas); nunca cole arquivos inteiros no capítulo.
 
-### Seção 6: Modelagem das Regras Normativas do ROD
-* **O que escrever:** A conversão de texto legal discursivo (artigos do ROD e marcos do calendário acadêmico) em lógica estruturada e auditável.
-* **Demonstração:** Detalhar a Dupla Camada Semântica (`D-016`), catalogar no corpo do texto as 19 regras do ROD (18 vigentes e 1 revogada `ROD-PROF-07`, conforme `D-029`) e a regra temporal dinâmica `RN-TEMP-01` para os processos de Trancamento de Matrícula (total e parcial) e Exame de Proficiência, além dos *trade-offs* da modelagem em JSON sem MoSCoW.
+### Seção 6: Modelagem de Dados e Regras de Negócio
+* **O que escrever:** Diagrama entidade-relacionamento (DER), estruturas de dados, invariantes e tradução de regras do domínio em lógica computacional auditável e testável.
 
-### Seção 7: Interface Visual MCP Apps e Supervisão Humana (HITL)
-* **O que escrever:** O mecanismo de governança operacional e a emissão da Folha Única A4 comparada ao formulário histórico da CRE (`D-021`).
-* **Conteúdo e recursos visuais:** Descrever os requisitos de acessibilidade WCAG 2.2 AA e isolamento CSP (`D-023`, `D-026`), o ciclo HITL com `ModelContext` e `useSendFollowUp` em três intenções (`D-024`, `D-025`), analisar o diagrama de sequência (`figuras/sequencia.pdf`) e o diagrama de casos de uso revisado (`figuras/casos_uso.pdf`), além da minuta em Folha Única A4 gerada com persona sintética.
+### Seção 7: Interface, Usabilidade e Supervisão Humana
+* **O que escrever:** Fluxos de interação, protótipos/capturas legíveis (em `src/figuras/capturas/`), cuidados de acessibilidade, segurança de interface e eventuais mecanismos de confirmação ou revisão humana (*Human-in-the-Loop*), quando aplicáveis.
 
-### Seção 8: Validação Técnica, Rastreabilidade e Disponibilização dos Artefatos
-* **O que escrever:** O relato objetivo do `Teste 1` (integração real ao SUAP via `JWTAuth` e homologação no Claude Desktop), a Matriz de Rastreabilidade Bidirecional atualizada (`RF-01..12`, `RNF-01..08`, componentes e os 17 casos), e uma subseção curta sobre o executor da bancada (`runner-tcd.ts`) como artefato construído, remetendo ao Capítulo 3 para o protocolo experimental.
-* **Garantia de Ciência Aberta:** Indicar o repositório, as tags Git imutáveis de versionamento experimental (`D-039`) e as instruções de reprodutibilidade, sem antecipar os resultados quantitativos do Capítulo 5.
+### Seção 8: Validação Técnica, Rastreabilidade e Reprodutibilidade
+* **O que escrever:** Relato objetivo dos testes técnicos (unitários, integração, contrato ou fumaça), **Matriz de Rastreabilidade** ligando requisitos a componentes/testes e instruções sucintas de reprodução (link para o repositório, licença e versão/tag avaliada).
+* **Fronteira clara:** não antecipe aqui os resultados experimentais nem o teste de hipóteses, que pertencem ao capítulo de Resultados e Discussão.
 
 ---
 
@@ -285,17 +280,16 @@ Severino (2017, p. 184–185) adverte enfaticamente contra dois vícios redacion
 2. **Desenvolvimento Fático (Corpo):** Detalha os aspectos estruturais, o fluxo de dados, o diagrama ou os parâmetros envolvidos;
 3. **Fecho Demonstrativo (Conclusão):** Destaca o benefício de engenharia alcançado, a conformidade normativa assegurada ou conecta com o parágrafo seguinte.
 
-#### Exemplo Prático de Parágrafo Aplicado ao TCC:
+#### Exemplo Genérico de Parágrafo no Padrão Severino (2017):
 ```latex
-% Exemplo de parágrafo no padrão Severino (2017)
-A validação de tempestividade temporal fundamenta-se na verificação
-determinística dos marcos do calendário acadêmico oficial do IFS. Em vez de
-delegar o cômputo de datas e prazos regimentais à capacidade probabilística do
-modelo de linguagem, o componente \texttt{consultar-calendario-academico} recupera
-a janela temporal oficial parametrizada para o período letivo vigente antes da
-emissão da minuta. Essa abordagem elimina o risco de alucinação cronológica em
-processos de trancamento de matrícula ou exame de proficiência, assegurando que
-solicitações fora do prazo regimental sejam sinalizadas com precisão.
+% Exemplo genérico no padrão Severino (2017)
+A validação de entradas críticas fundamenta-se em esquemas tipados verificados
+em tempo de execução antes do processamento principal. Em vez de assumir que os
+dados provenientes de integrações externas chegam sempre completos e íntegros,
+o módulo de ingestão aplica regras explícitas de obrigatoriedade, tipo e faixa
+de valores, rejeitando registros inconsistentes com mensagens rastreáveis. Essa
+camada defensiva reduz a propagação silenciosa de erros para os módulos
+subsequentes e aumenta a confiabilidade operacional da arquitetura proposta.
 ```
 
 ### 5.2 Diretrizes para Inclusão de Figuras, Tabelas e Códigos (Lakatos & Marconi)

@@ -38,7 +38,7 @@ Garantir que a redação do TCC seja clara, objetiva, moderna e direta, alinhada
 
 ### 4. Rigor Metodológico e Clareza sobre Dados e Experimentos
 - **Distinção de Dados de Usuários:** Sempre explicitar a diferença entre:
-  - *Autoexperimentação (Validação Técnica):* uso das credenciais do autor em ambiente de desenvolvimento apenas para verificar a conectividade de rotas da API do SUAP.
+  - *Autoexperimentação (Validação Técnica):* uso das credenciais do autor em ambiente de desenvolvimento apenas para verificar a conectividade de rotas da API institucional ou externa.
   - *Experimento Científico (Avaliação Quantitativa):* uso exclusivo de um *dataset* de arquétipos/personas fictícias (*mockados*) para garantir a LGPD, a reprodutibilidade e a isenção do teste.
 - **Status das Simulações:** Deixar cristalino no texto o momento de execução dos testes (distinguindo o que foi testado preliminarmente no TCC I do que será executado sistematicamente no TCC II).
 
@@ -54,4 +54,6 @@ Antes de orientar ou revisar qualquer seção estrutural do TCC, consulte o guia
 | Capítulo de Desenvolvimento | [`docs/guias/guia-capitulo-desenvolvimento-lakatos-severino.md`](../../../docs/guias/guia-capitulo-desenvolvimento-lakatos-severino.md) |
 | Resultados e Discussão | [`docs/guias/guia-resultados-discussao-lakatos-severino.md`](../../../docs/guias/guia-resultados-discussao-lakatos-severino.md) |
 | Conclusão | [`docs/guias/guia-conclusao-lakatos-severino.md`](../../../docs/guias/guia-conclusao-lakatos-severino.md) |
+| Controle de Extensão, Proporção e Síntese | [`docs/guias/guia-controle-extensao-sintese-lakatos-severino.md`](../../../docs/guias/guia-controle-extensao-sintese-lakatos-severino.md) |
+| Preparação de Defesa, Slides e Arguição | [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) |
 | Diagramação, Flutuadores e Diagnóstico PDF | [`docs/guias/guia-melhorias-template-e-diagnostico-pdf.md`](../../../docs/guias/guia-melhorias-template-e-diagnostico-pdf.md) |

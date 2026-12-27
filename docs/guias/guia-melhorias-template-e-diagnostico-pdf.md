@@ -4,19 +4,19 @@ Este documento estabelece as diretrizes arquiteturais, o histórico de lições 
 
 ---
 
-## 🎯 1. O Problema Histórico e a Lição Aprendida (Chat `6f06c0ed`)
+## 🎯 1. Problemas Silenciosos Comuns na Diagramação LaTeX
 
-Em 19 de outubro de 2026, durante a elaboração do TCC, foi identificado um comportamento anômalo silencioso na diagramação do documento:
+Em trabalhos extensos com muitas tabelas, quadros e figuras, alguns comportamentos silenciosos do motor LaTeX costumam passar despercebidos porque **não geram erro fatal de compilação**:
 1. **Represamento em Cascata (*Float Congestion*):**
-   * A partir do **Quadro 15** (na Seção 4.5), uma tabela densa com decisões arquiteturais ocupava cerca de 80% da altura útil da página. O LaTeX rejeitou alocá-la na mesma folha em que a seção começava.
-   * O LaTeX utiliza uma fila estritamente sequencial (*First-In, First-Out* — FIFO) para elementos flutuantes do mesmo tipo (`table`). Se uma tabela é rejeitada para a próxima página e a página seguinte não possui espaço suficiente, ela fica na fila de espera (*float queue*).
-   * **Consequência Silenciosa:** Todas as tabelas posteriores (**Tabelas 16, 17, 18, 19, 20 e 21**) foram impedidas de aparecer, sendo acumuladas e descarregadas em bloco no final do capítulo, gerando **5 páginas consecutivas apenas de tabelas desconectadas do texto** (páginas 64 a 68 do documento).
-   * **O Problema da IA:** O compilador `pdflatex` **não gera erro fatal** quando isso ocorre. O log acusava apenas compilação bem-sucedida, deixando a IA "cega" se ela apenas verificasse mensagens de erro textuais.
+   * Quando uma tabela ou quadro denso ocupa grande parte da altura útil da página, o LaTeX pode rejeitar alocá-lo na mesma folha em que a seção começa.
+   * O LaTeX utiliza uma fila estritamente sequencial (*First-In, First-Out* — FIFO) para elementos flutuantes do mesmo tipo (`table`). Se uma tabela é adiada e a página seguinte não possui espaço suficiente, ela permanece na fila (*float queue*).
+   * **Consequência Silenciosa:** Todas as tabelas posteriores ficam retidas e acabam descarregadas em bloco no final do capítulo, gerando páginas consecutivas apenas de flutuadores desconectados do texto que os discute.
+   * **O Problema para a Revisão Automatizada:** O compilador `pdflatex` **não gera erro fatal** quando isso ocorre; o log acusa compilação bem-sucedida, exigindo inspeção geométrica e de flutuadores.
 2. **Diagramas Mermaid Ilegíveis (Efeito "Selo Postal"):**
-   * O fluxograma do procedimento experimental ([src/figuras/procedimento_experimental.mmd](file:///c:/Projetos/latex/project-tcc/src/figuras/procedimento_experimental.mmd)) foi estruturado inicialmente como uma longa cadeia vertical única (`flowchart TD` com 14 nós sequenciais), resultando em uma proporção geométrica desfavorável de **1:7** (largura estreita e altura enorme).
-   * Ao ser incluído no LaTeX com uma trava rígida de altura (`height=10.5cm`), o compilador reduziu a largura para apenas ~2,2 cm no centro da página A4, tornando as fontes microscópicas e ilegíveis.
+   * Fluxogramas estruturados como longas cadeias verticais únicas (`flowchart TD` com muitos nós em sequência) geram proporção geométrica extrema (ex.: `1:5` ou `1:7`, muito altos e estreitos).
+   * Ao serem incluídos com limite rígido de altura (ex.: `height=10.5cm`), o compilador reduz proporcionalmente a largura, tornando rótulos e fontes microscópicos.
 3. **Empilhamento Conflitante de Figuras:**
-   * O Diagrama de Casos de Uso (Figura 3) e o Diagrama de Sequência (Figura 4) disputavam a mesma página, forçando uma redução drástica de escala e quebrando a explicação dos fluxos no rodapé da folha.
+   * Duas figuras amplas declaradas em sequência na mesma subseção disputam a mesma página, forçando redução excessiva de escala ou empurrando o texto explicativo para a folha seguinte.
 
 ---
 
@@ -24,7 +24,7 @@ Em 19 de outubro de 2026, durante a elaboração do TCC, foi identificado um com
 
 Para sanar essas vulnerabilidades de forma definitiva, o template foi atualizado com três camadas de proteção:
 
-### Camada 1: Preâmbulo do LaTeX ([src/config.tex](file:///c:/Projetos/latex/project-tcc/src/config.tex))
+### Camada 1: Preâmbulo do LaTeX ([`src/config.tex`](../../src/config.tex))
 * **Pacote `placeins` com barreira automática de seção:**
   ```latex
   \usepackage[section]{placeins}
@@ -52,7 +52,7 @@ Para sanar essas vulnerabilidades de forma definitiva, o template foi atualizado
 * **Evite tiras verticais estreitas (`flowchart TD` longo sem subgrafos).**
 * **Adote Layouts em 2 Colunas ou Grid 2x2:**
   Divida fluxos longos em subgrafos temáticos dispostos lado a lado.
-  *Exemplo de arquitetura aplicada no `procedimento_experimental.mmd`:*
+  *Exemplo de arquitetura panorâmica em Mermaid:*
   ```mermaid
   flowchart LR
     subgraph E1["Etapa Inicial: Planejamento e Calibração"]
@@ -71,10 +71,10 @@ Para sanar essas vulnerabilidades de forma definitiva, o template foi atualizado
 
 ## 🧰 3. Novo Subsistema de Diagnóstico Automatizado
 
-Para que nem o autor nem a IA precisem "adivinhar" o que aconteceu no PDF, foram criados e integrados novos utilitários em [scripts/](file:///c:/Projetos/latex/project-tcc/scripts):
+Para que nem o autor nem a IA precisem "adivinhar" o que aconteceu no PDF, foram criados e integrados utilitários em [`scripts/`](../../scripts/):
 
-### 1. Auditoria Integrada via `scripts/check.js` (ou `make.bat check`)
-O verificador agora possui o módulo [scripts/lib/layout_inspector.js](file:///c:/Projetos/latex/project-tcc/scripts/lib/layout_inspector.js), que inspeciona automaticamente:
+### 1. Auditoria Integrada via `scripts/check.js` (ou `.\make.bat check`)
+O verificador utiliza o módulo [`scripts/lib/layout_inspector.js`](../../scripts/lib/layout_inspector.js), que inspeciona automaticamente:
 
 1. **Mapeamento de Flutuadores vs. Código:**
    * Lê `src/build/main.aux` e extrai a página exata de impressão de cada `tab:`, `quadro:` e `fig:`.
@@ -90,15 +90,10 @@ O verificador agora possui o módulo [scripts/lib/layout_inspector.js](file:///c
 
 #### Comandos Disponíveis:
 ```bash
-# Diagnóstico completo interativo (Build + Layout/PDF + ABNT/Redação)
-.\make.bat check
+# Diagnóstico completo e rigoroso (inclui siglas, NBR 10520:2023 e flutuadores)
+.\make.bat check --strict --floats
 # ou
-node scripts/check.js
-
-# Exibe o catálogo completo de todas as tabelas e figuras e suas páginas no PDF
-.\make.bat check --floats
-# ou
-node scripts/check.js --floats
+node scripts/check.js --strict --floats
 
 # Saída estruturada em JSON (ideal para agentes de IA)
 node scripts/check.js --json
@@ -110,19 +105,18 @@ node scripts/check.js --json
 Permite que o Agente ou o desenvolvedor converta páginas específicas do PDF compilado em imagens PNG de alta resolução instantaneamente, sem precisar rodar comandos complexos de terminal:
 
 ```bash
-# Renderiza páginas específicas (ex: página 40, 47 e 68)
-.\make.bat preview 40 47 68
+# Renderiza automaticamente as páginas com alertas do último check
+.\make.bat preview --issues
 # ou
-node scripts/preview_page.js 40 47 68
+node scripts/preview_page.js --issues
 
-# Renderiza automaticamente todas as páginas que contêm tabelas e figuras
-node scripts/preview_page.js --floats
-
-# Renderiza um intervalo de páginas (ex: da página 45 à 52)
-node scripts/preview_page.js --range 45-52
+# Renderiza páginas específicas (ex: páginas 14, 15 e 20)
+.\make.bat preview 14,15,20
+# ou
+node scripts/preview_page.js 14-16
 ```
 
-As imagens são salvas em `cache/previews/page_XXX.png` e o script imprime o link no formato `file:///...`, pronto para ser aberto pelo IDE ou inspecionado visualmente pelo Agente via `view_file`.
+As imagens são salvas em `src/build/previews/` e o script imprime o caminho pronto para abertura na IDE ou inspeção visual.
 
 ---
 
