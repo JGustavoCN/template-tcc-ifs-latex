@@ -33,7 +33,7 @@ Além do suporte à compilação local ou conteinerizada, o grande diferencial d
 
 ## 🤖 Skills do Agente e Diretrizes de Autonomia
 
-Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **17 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `projeto_tcc`, `entrega_tcc`, `banca_intelligence`, `academic_writing_style` (roteado para os 10 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
+Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **18 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `projeto_tcc`, `entrega_tcc`, `slide_deck_workflow`, `banca_intelligence`, `academic_writing_style` (roteado para os 10 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
 
 As diretrizes completas de autonomia, comandos de compilação e normas de pesquisa estão detalhadas em [`AGENTS.md`](./AGENTS.md).
 
@@ -167,14 +167,18 @@ Incluímos suporte completo multiplataforma via `Makefile` (Linux/macOS/Git Bash
 | `.\make.bat check` | `make check` | **Diagnóstico inteligente & ABNT:** Analisa compilação, `Underfull \vbox`, `Overfull \hbox`, **geometria real do PDF** (margens e parágrafos partidos via Poppler/MiKTeX ou PyMuPDF), citações órfãs e redação ABNT. *(Requer Node.js)* |
 | `.\make.bat doctor` | `make doctor` | **Diagnóstico de Ambiente:** Verifica todas as dependências (LaTeX, Biber, Perl, Node, Git, Poppler, Ghostscript, Beamer) e indica exatamente quais recursos estão prontos (`--json`). *(Requer Node.js)* |
 | `.\make.bat preview 14` | `make preview PAGES=14` | **Prévia Visual em PNG:** Renderiza páginas específicas (ex: `14-16`) ou todas as páginas com alertas (`--issues`) em `src/build/previews/` via `pdftoppm`/Ghostscript/PyMuPDF. *(Requer Node.js)* |
-| `.\make.bat slides` | `make slides` | **Slides da Banca (Beamer 16:9):** Compila `slides/apresentacao.tex` no tema institucional do IFS reutilizando o mesmo `src/referencias.bib` e `src/figuras/`. |
+| `.\make.bat slides` | `make slides` | **Slides da Banca (Beamer 16:9):** Compila `slides/apresentacao.tex` no tema institucional do IFS reutilizando `src/metadados.tex`, `src/referencias.bib` e `src/figuras/`. |
+| `.\make.bat slides-check --strict` | `make slides-check ARGS="--strict"` | **Auditoria de Slides:** Valida log (`Overfull`/`Underfull`), ativos, hyperlinks, `\slidefonte`, cobertura/tempo de `\note` (15–20 min) e metadados. *(Requer Node.js)* |
+| `.\make.bat slides-roteiro` | `make slides-roteiro` | **Roteiro de Fala:** Extrai as macros `\note{...}` e `\slidefonte{...}` gerando `slides/build/roteiro-fala.md` pronto para ensaio (sem build prévio). *(Requer Node.js)* |
+| `.\make.bat slides-all` | `make slides-all` | **Pipeline dos Slides:** Executa `slides` → `slides-check` → `slides-roteiro` → `slides-clean`. |
+| `.\make.bat slides-clean` / `slides-cleanall` | `make slides-clean` / `slides-cleanall` | **Limpeza dos Slides:** Remove auxiliares e `previews/` (ou tudo, incluindo PDF e roteiro, no `slides-cleanall`). |
 | `.\make.bat portal` | `make portal` | **Portal Web Acadêmico:** Extrai dados 100% reais do LaTeX/PDF e gera a vitrine web com sumário dinâmico em `public/index.html` para o GitHub Pages. *(Requer Node.js)* |
 | `.\make.bat diff` | `make diff` | **Revisão Visual de Mudanças:** Mostra word-diff por `\section`, alertas de citações/números e gera comparador HTML Antes/Depois (`--html`). *(Requer Node.js + Git)* |
 | `.\make.bat add-ref <DOI>` | `make add-ref DOI=<DOI>` | **Importador via DOI:** Consulta CrossRef/DataCite e cadastra a referência formatada (ABNT) em `src/referencias.bib`. *(Requer Node.js)* |
 | `.\make.bat update` | `make update` | **Atualização Segura em 3 Zonas:** Verifica versão, simula (`--dry-run`), cria backup automático e atualiza só a infra (`--sync-infra` / `--skip-config` / `--rollback`), preservando seus capítulos e pastas autorais. *(Requer Node.js + Git)* |
 | `.\make.bat all` | `make all` | **Pipeline completo:** Executa `figures` → `build` → `clean` em sequência. |
-| `.\make.bat clean` | `make clean` | **Limpeza leve:** Remove arquivos intermediários (`.aux`, `.log`, `.bbl`, etc.), mantendo o PDF final. |
-| `.\make.bat cleanall` | `make cleanall` | **Limpeza total:** Remove todos os artefatos gerados, incluindo o PDF final. |
+| `.\make.bat clean` | `make clean` | **Limpeza leve:** Remove arquivos intermediários (`.aux`, `.log`, `.bbl`, etc.) e `src/build/previews/`, mantendo o PDF final. |
+| `.\make.bat cleanall` | `make cleanall` | **Limpeza total:** Remove todos os artefatos gerados, incluindo o PDF final e `src/build/previews/`. |
 | `.\make.bat help` | `make help` | Exibe a lista de opções e resumo de uso. |
 
 > **💡 Dica para IAs e automação:** O comando de verificação suporta a flag `--json` (`.\make.bat check --json` ou `node scripts/check.js --json`), permitindo que agentes de IA inspecionem a saúde do documento em milissegundos sem ler arquivos de log gigantes.

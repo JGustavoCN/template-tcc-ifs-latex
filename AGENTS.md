@@ -35,9 +35,10 @@ O arquivo [`src/referencias.bib`](file:///c:/Projetos/latex/template-tcc-ifs-lat
 ## 🔒 Limites de Autonomia e Consentimento
 
 1. **Ações Autônomas (NÃO precisam de permissão prévia):**
-   - Compilar LaTeX (`make build`, `make all`, `make slides`, `make portal`).
+   - Compilar LaTeX (`make build`, `make all`, `make slides`, `make slides-all`, `make portal`).
    - Compilar diagramas Mermaid em PDF vetorial (`make figures`).
-   - Rodar diagnósticos (`make check`, `make check --strict`, `make doctor`, `node scripts/check.js --json`).
+   - Rodar diagnósticos e roteiro (`make check`, `make check --strict`, `make slides-check`, `make slides-check --strict`, `make slides-roteiro`, `make doctor`, `node scripts/check.js --json`, `node scripts/check_slides.js --json`).
+   - Limpar artefatos temporários (`make clean`, `make slides-clean`).
    - Corrigir erros de sintaxe LaTeX que quebrem a compilação e inspecionar arquivos.
 2. **Ações Restritas (EXIGEM aprovação explícita antes de executar):**
    - Alterar a semântica, reescrever frases autorais ou deletar parágrafos inteiros do TCC.
@@ -62,6 +63,10 @@ Sempre utilize o Makefile (ou `make.bat` no Windows). **Nunca execute `pdflatex 
 | `.\make.bat doctor` | `make doctor` | Verifica dependências (LaTeX, Biber, Perl, Node, Git, Poppler, Ghostscript, Beamer, PyMuPDF). |
 | `.\make.bat preview <pag>` | `make preview PAGES=<pag>` | Renderiza páginas do PDF em PNG (`src/build/previews/`) — suporta intervalos e `--issues`. |
 | `.\make.bat slides` | `make slides` | Compila slides Beamer 16:9 (`slides/apresentacao.tex`) consumindo `src/metadados.tex`, `.bib` e figuras. |
+| `.\make.bat slides-check` / `--strict` | `make slides-check` / `ARGS="--strict"` | Audita slides Beamer: log, ativos, hyperlinks, `\slidefonte`, `\note` (15–20 min) e metadados. |
+| `.\make.bat slides-roteiro` | `make slides-roteiro` | Gera roteiro de fala em `slides/build/roteiro-fala.md` direto das macros `\note{...}` (sem build prévio). |
+| `.\make.bat slides-all` | `make slides-all` | Pipeline dos slides: `slides` -> `slides-check` -> `slides-roteiro` -> `slides-clean`. |
+| `.\make.bat slides-clean` / `slides-cleanall` | `make slides-clean` / `slides-cleanall` | Limpa auxiliares e previews dos slides (ou tudo, incluindo PDF e roteiro, no `slides-cleanall`). |
 | `.\make.bat portal` | `make portal` | Gera Portal Web 2.0 (`public/`): Monografia + Slides + Resumo + Banca + Artefatos + SEO Google Scholar. |
 | `.\make.bat diff` | `make diff` | Exibe word-diff por seção (`diff=tex`) e gera relatório visual Antes/Depois (`--html` / `--md`). |
 | `.\make.bat add-ref <DOI>` | `make add-ref DOI=<DOI>` | Consulta CrossRef/DataCite e adiciona referência normalizada (NBR 10520:2023) em `src/referencias.bib`. |
@@ -75,7 +80,7 @@ Sempre utilize o Makefile (ou `make.bat` no Windows). **Nunca execute `pdflatex 
 Consulte sempre os guias locais antes de estruturar ou revisar capítulos:
 - **Normas IFS (IN nº 06/2024 & Projeto ABNT):** [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)
 - **Diretrizes de IA na Educação (Resolução CNE/CP nº 1/2026):** [`docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md`](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md) *(PDF oficial: [`docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf`](./docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf))*
-- **Guias Lakatos/Severino e Engenharia (`docs/guias/`):** Resumo (`guia-resumo-lakatos-severino.md`), Referencial (`guia-referencial-teorico.md`), Trabalhos Relacionados (`guia-secao-trabalhos-relacionados.md`), Metodologia (`guia-metodologia-lakatos-severino.md`), Desenvolvimento (`guia-capitulo-desenvolvimento-lakatos-severino.md`), Resultados e Discussão (`guia-resultados-discussao-lakatos-severino.md`), Conclusão (`guia-conclusao-lakatos-severino.md`), Controle de Extensão e Síntese (`guia-controle-extensao-sintese-lakatos-severino.md`), Preparação de Defesa e Slides (`guia-preparacao-defesa-e-slides.md`) e Diagramação/PDF (`guia-melhorias-template-e-diagnostico-pdf.md`).
+- **Guias Lakatos/Severino e Engenharia (`docs/guias/`):** [Resumo](./docs/guias/guia-resumo-lakatos-severino.md), [Referencial](./docs/guias/guia-referencial-teorico.md), [Trabalhos Relacionados](./docs/guias/guia-secao-trabalhos-relacionados.md), [Metodologia](./docs/guias/guia-metodologia-lakatos-severino.md), [Desenvolvimento](./docs/guias/guia-capitulo-desenvolvimento-lakatos-severino.md), [Resultados e Discussão](./docs/guias/guia-resultados-discussao-lakatos-severino.md), [Conclusão](./docs/guias/guia-conclusao-lakatos-severino.md), [Controle de Extensão e Síntese](./docs/guias/guia-controle-extensao-sintese-lakatos-severino.md), [Preparação de Defesa e Slides](./docs/guias/guia-preparacao-defesa-e-slides.md) e [Diagramação/PDF](./docs/guias/guia-melhorias-template-e-diagnostico-pdf.md).
 
 ---
 
@@ -85,14 +90,14 @@ Este repositório funciona **100% localmente**, mas integra-se nativamente ao **
 
 ---
 
-## 📂 Estrutura e Catálogo de 17 Skills (`.agents/skills/`)
+## 📂 Estrutura e Catálogo de 18 Skills (`.agents/skills/`)
 
 - **Área Livre de Conteúdo:** `src/pre-textuais/`, `src/capitulos/`, `src/projeto/`, `src/figuras/`, `src/referencias.bib`, `src/apendices/`, `src/anexos/`.
 - **Fonte Única (Zona 2):** `src/metadados.tex` (TCC + Slides + Portal Web).
 - **Área Restrita (Template):** `src/config.tex`, `slides/tema-ifs.sty`.
 
 **Skills agrupadas por etapa:**
-1. **Ciclo do TCC:** `projeto_tcc` (TCC 1 + Cronograma), `entrega_tcc` (TCC 2 + RIFS), `banca_intelligence` (OpenAlex/Lattes/Sync/Simulador de Arguição).
+1. **Ciclo do TCC e Defesa:** `projeto_tcc` (TCC 1 + Cronograma), `entrega_tcc` (TCC 2 + RIFS), `slide_deck_workflow` (Slides 16:9 + `\slidefonte` + `\note`/roteiro), `banca_intelligence` (OpenAlex/Lattes/Sync/Simulador de Arguição).
 2. **Escrita, Pesquisa e Revisão:** `academic_writing_style` (roteado para `docs/guias/`), `bibliographic_research` (NBR 10520:2023), `change_review` (Antes vs. Depois), `iteration_report`.
 3. **Engenharia, Build e Segurança:** `makefile_usage`, `error_triage`, `architecture_guardian`, `autonomy_rules`, `template_updater`.
 4. **Ponte Google Docs ↔ LaTeX (MCP opcional):** `mcp_gdocs_guide`, `health_check`, `sync_latex_to_gdocs`, `sync_gdocs_to_latex`, `tcc_bridge_workflow`.

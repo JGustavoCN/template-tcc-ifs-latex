@@ -30,7 +30,11 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    - `src/referencias.bib` em conformidade com a **ABNT NBR 10520:2023** (`Brasil` em vez de `BRASIL`, poupando siglas reais);
    - Sincronia validada entre `banca.json`, `src/metadados.tex` e `slides/apresentacao.tex`.
 4. **Vitrine e Apresentação:**
-   - Compile os slides (`.\make.bat slides`) seguindo [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) (arquitetura proporcional de 10–14 slides, roteiro de fala, ensaio cronometrado para **15–20 min** — IN 06/2024, Art. 18, IV — e 1 página de Referências antes do `Obrigado!`).
+   - Compile, audite estritamente e gere o roteiro de fala dos slides seguindo a skill [`slide_deck_workflow`](../slide_deck_workflow/SKILL.md) e [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) (10–14 slides, `\slidefonte{...}`, `\note{[Tempo: ... | Origem: ...]}`, ensaio cronometrado para **15–20 min** — IN 06/2024, Art. 18, IV — e 1 página de Referências antes do `Obrigado!`):
+     ```bash
+     .\make.bat slides-check --strict
+     .\make.bat slides-roteiro
+     ```
    - Gere o Portal Web (`.\make.bat portal`) e valide toggle `Monografia | Slides`, Resumo, Banca e links de artefatos (`\linkartefato`).
    - Crie uma tag semântica de entrega para publicar a **GitHub Release** oficial:
      ```bash
@@ -55,7 +59,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    - Solicite a Ficha Catalográfica à Biblioteca do campus;
    - Salve o PDF em `src/figuras/ficha-catalografica.pdf` e descomente `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em `src/main.tex`.
 5. **Reauditar e publicar versão definitiva:**
-   - Rode `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat slides` e `.\make.bat portal`;
+   - Rode `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`;
    - Preencha o **Termo de Consentimento para Disponibilização de Livre Acesso** (Apêndice 8 — RIFS: `https://repositorio.ifs.edu.br/biblioteca`);
    - Crie a tag final:
      ```bash

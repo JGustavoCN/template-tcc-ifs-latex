@@ -14,10 +14,11 @@
   .\make.bat banca sync        # Windows
   make banca ARGS="sync"       # Linux / macOS
   ```
-- [ ] **Compilar diagramas, monografia e slides:**
+- [ ] **Compilar diagramas, monografia e slides (com auditoria e roteiro de fala):**
   ```bash
   .\make.bat all
-  .\make.bat slides
+  .\make.bat slides-all
+  .\make.bat slides-check --strict
   .\make.bat portal
   ```
 - [ ] **Executar auditoria estrita completa sem erros nem avisos:**
@@ -44,6 +45,7 @@
   git push origin main --tags
   ```
 - [ ] **Preparar a apresentação oral (15 a 20 minutos — Art. 18, IV):**
+  - [ ] Validar layout, `\slidefonte{...}`, `\note{...}` e orçamento de tempo com a skill `slide_deck_workflow` (`.\make.bat slides-check --strict` e `.\make.bat slides-roteiro`, gerando `slides/build/roteiro-fala.md`).
   - [ ] Treinar perguntas com a skill `banca_intelligence` (`auditar-slides`, `simular-banca`, `testar-narrativa`).
   - [ ] Ter **Plano B** (vídeo curto gravado sem áudio embutido) fora do PDF caso haja falha de rede ou demonstração.
   - [ ] Lembrar que **apresentação oral é condição obrigatória para avaliação escrita** (Art. 20, § 4º) e média mínima é **6,0** (Art. 19, III).
@@ -61,7 +63,7 @@
 - [ ] **Atualizar `\dataaprovacao{...}` e `\defesastatus{Aprovado}`** em [`src/metadados.tex`](./src/metadados.tex).
 - [ ] **Obter o Termo de Aprovação assinado** (Apêndice 6 com coorientador ou Apêndice 7 sem coorientador — Art. 13, III).
 - [ ] **Solicitar a Ficha Catalográfica à Biblioteca do campus** (Art. 13, IV e Art. 22, § 1º), salvar em `src/figuras/ficha-catalografica.pdf` e descomentar `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em [`src/main.tex`](./src/main.tex).
-- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat slides` e `.\make.bat portal`.**
+- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`.**
 
 ---
 

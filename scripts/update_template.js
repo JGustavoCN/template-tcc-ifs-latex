@@ -555,7 +555,7 @@ function inspectAssistedAndSacred(repoDir, manifest) {
     assistedFindings.push({
       file: filesLabel,
       severity: 'OPTIONAL',
-      message: 'As novas skills (projeto_tcc, entrega_tcc, banca_intelligence) foram instaladas na Zona 1. Você pode atualizar este(s) arquivo(s) sob revisão para refletir a v3.0.0.'
+      message: 'As novas skills (projeto_tcc, entrega_tcc, banca_intelligence, slide_deck_workflow) foram instaladas na Zona 1. Você pode atualizar este(s) arquivo(s) sob revisão para refletir a v3.0.0.'
     });
   }
 

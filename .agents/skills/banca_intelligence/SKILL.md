@@ -53,14 +53,15 @@ Criar um fluxo único e ético que transforma os perfis públicos da banca exami
 
 ## 3 Modos de Preparação para Defesa (IN nº 06/2024: 15–20 min)
 
-Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*` (se houver), `slides/apresentacao.tex` e os capítulos em `src/capitulos/`. Consulte também [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) para a estrutura de resposta em 4 movimentos, matriz de auditoria da apresentação e plano B de demonstração:
+Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*` (se houver), `slides/apresentacao.tex`, `slides/build/roteiro-fala.md` (gere antes com `.\make.bat slides-roteiro` / `make slides-roteiro`) e os capítulos em `src/capitulos/`. Consulte também [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) e a skill [`slide_deck_workflow`](../slide_deck_workflow/SKILL.md):
 
 ### 1. `auditar-slides`
-- Revisa `slides/apresentacao.tex` slide por slide sob a lente real de cada avaliador (ex.: rigor estatístico, engenharia de requisitos, IR/ML/qualidade de software, IHC, metodologia).
+- Execute `.\make.bat slides-check --strict` (ou `make slides-check ARGS="--strict"`) para validar layout, hyperlinks, `\slidefonte{...}` e cobertura/duração das `\note{...}` antes da revisão qualitativa.
+- Revisa `slides/apresentacao.tex` e as `\note{...}` (ou `slides/build/roteiro-fala.md`) slide por slide sob a lente real de cada avaliador (ex.: rigor estatístico, engenharia de requisitos, IR/ML/qualidade de software, IHC, metodologia).
 - Aponta afirmações vulneráveis, métricas sem intervalo/teste, termos ambíguos e sugere qual slide de backup (`B1..Bn`) deve responder a cada ponto.
 
 ### 2. `simular-banca`
-- Simula uma arguição realista fazendo **1 pergunta por vez**, incorporando a persona técnica baseada **exclusivamente em evidências reais** do Lattes/OpenAlex do avaliador.
+- Simula uma arguição realista fazendo **1 pergunta por vez**, incorporando a persona técnica baseada **exclusivamente em evidências reais** do Lattes/OpenAlex do avaliador e cruzando com os pontos sensíveis registrados em `slides/build/roteiro-fala.md`.
 - Após cada resposta do autor, avalia:
   - **Precisão conceitual e estatística/arquitetural**;
   - **Clareza e objetividade** (meta: resposta entre 45s e 60s);
@@ -68,4 +69,4 @@ Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*`
 - Salva o resumo das lições aprendidas apenas em `docs/banca/privado/` se o usuário desejar.
 
 ### 3. `testar-narrativa`
-- Avalia se a fala de abertura, resultados, limitações, eventuais subprodutos auxiliares e recomendações institucionais soam coerentes, diplomáticas e cabem confortavelmente dentro de **15 a 20 minutos** (teto regulamentar da IN nº 06/2024, Art. 18, IV).
+- Usa o orçamento de tempo extraído de `\note{...}` em `slides/build/roteiro-fala.md` (`slides-roteiro`) para avaliar se abertura, resultados, limitações, eventuais subprodutos auxiliares e recomendações institucionais soam coerentes, diplomáticos e cabem confortavelmente dentro de **15 a 20 minutos** (teto regulamentar da IN nº 06/2024, Art. 18, IV).
