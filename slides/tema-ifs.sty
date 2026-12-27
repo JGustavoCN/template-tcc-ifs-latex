@@ -8,8 +8,9 @@
 %   - Controle de backups (\backupbegin / \refsbegin / \backupend) congelando X/N
 %   - Slide de encerramento padronizado (\ifsslideencerramento[atalhos])
 %   - Cartão de destaque métrico (\metriccard{valor}{legenda})
+%   - Notas/ressalvas (\slidefonte, \caveatnote) e navegação (\ifsnavbutton, \ifsreturnbutton)
 % ==============================================================================
-\ProvidesPackage{tema-ifs}[2026/12/25 Tema Beamer Institucional do IFS v3.0]
+\ProvidesPackage{tema-ifs}[2026/12/26 Tema Beamer Institucional do IFS v3.1]
 
 \RequirePackage{tikz}
 \RequirePackage{xcolor}
@@ -222,10 +223,10 @@
   \author[\ifs@meta@autor]{%
     \ifs@meta@autor%
     \ifdefempty{\ifs@meta@orientador}{}{%
-      \\[3pt]{\footnotesize\normalfont\ifsrotuloorientador: \ifs@meta@orientador}%
+      \texorpdfstring{\\[3pt]{\footnotesize\normalfont\ifsrotuloorientador: \ifs@meta@orientador}}{}%
     }%
     \ifdefempty{\ifs@meta@coorientador}{}{%
-      \\[1pt]{\scriptsize\normalfont\ifsrotulocoorientador: \ifs@meta@coorientador}%
+      \texorpdfstring{\\[1pt]{\scriptsize\normalfont\ifsrotulocoorientador: \ifs@meta@coorientador}}{}%
     }%
   }%
   \institute[\ifs@meta@sigla]{%
@@ -233,11 +234,11 @@
   }%
   % Se \dataaprovacao estiver vazia ou ainda com \underline (placeholder), usa Local, Ano
   \ifdefempty{\ifs@meta@dataaprovacao}{%
-    \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\ $\cdot$\ \ifs@meta@data}}%
+    \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@data}}%
   }{%
     \expandafter\ifs@checkunderline\expandafter{\ifs@meta@dataaprovacao}%
     \ififs@hasunderline
-      \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\ $\cdot$\ \ifs@meta@data}}%
+      \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@data}}%
     \else
       \date{\ifs@meta@dataaprovacao}%
     \fi
@@ -417,6 +418,36 @@
     \hspace{0.4cm}\begin{tikzpicture}\fill[IFSVerdeClaro] (0,0) rectangle (2.8cm, 2pt);\end{tikzpicture}
     \vfill
   \end{frame}
+}
+
+% Botões discretos de navegação entre slide principal e backups
+\setbeamercolor{button}{bg=IFSVerdeSuave, fg=IFSVerde}
+\setbeamercolor{button border}{fg=IFSVerdeClaro}
+\setbeamerfont{button}{size=\tiny, series=\bfseries}
+\newcommand{\ifsnavbutton}[2]{\hyperlink{#1}{\beamergotobutton{#2}}}
+\newcommand{\ifsreturnbutton}[2]{\hyperlink{#1}{\beamerreturnbutton{#2}}}
+
+% Nota compacta de origem/fonte de figuras, gráficos e tabelas (sem invadir o rodapé)
+\newcommand{\slidefonte}[1]{%
+  \par\vspace{3pt}%
+  {\raggedright\tiny\color{IFSCinzaTexto}\textit{Fonte:} #1\par}%
+}
+
+% Faixa discreta de síntese/ressalva abaixo de gráficos ou tabelas
+\newcommand{\caveatnote}[1]{%
+  \par\vspace{4pt}%
+  \noindent\begin{tikzpicture}
+    \node[
+      draw=IFSCinzaClaro,
+      fill=IFSCinzaClaro!30!white,
+      rounded corners=3pt,
+      inner xsep=7pt,
+      inner ysep=4pt,
+      text width=\dimexpr\textwidth-16pt\relax,
+      align=left,
+      font=\scriptsize\color{IFSCinzaTexto}
+    ] {#1};
+  \end{tikzpicture}\par%
 }
 
 % Cartão de destaque métrico para slides de Resultados

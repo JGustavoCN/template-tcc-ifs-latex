@@ -34,10 +34,12 @@ if (Test-Tool "node") {
     Write-Host "--------------------------------------------------------"
     Write-Host " Dependencia Recomendada (Opcional): Node.js (LTS)"
     Write-Host " Necessario para:"
+    Write-Host "   - Assistente inicial do projeto (make init)"
     Write-Host "   - Diagnostico de dependencias (make doctor)"
     Write-Host "   - Auditoria ABNT e geometrica do PDF (make check)"
-    Write-Host "   - Previa visual em PNG (make preview)"
-    Write-Host "   - Diagramas Mermaid (make figures), Portal, Diff e DOI"
+    Write-Host "   - Auditoria e roteiro de fala dos slides (make slides-check, make slides-roteiro)"
+    Write-Host "   - Ecossistema da banca e atualizacao segura (make banca, make update)"
+    Write-Host "   - Previa visual em PNG (make preview), Mermaid (make figures), Portal, Diff e DOI"
     Write-Host "--------------------------------------------------------"
     $instalarNode = Read-Host "Deseja instalar o Node.js LTS agora via Winget? (S/N) [Padrao: S]"
     if ($instalarNode -ne "N" -and $instalarNode -ne "n") {
@@ -59,4 +61,7 @@ Write-Host " Processo concluido!" -ForegroundColor Green
 Write-Host " Se alguma ferramenta acabou de ser instalada, REINICIE"
 Write-Host " o terminal/IDE para recarregar o PATH e rode:"
 Write-Host "   .\make.bat doctor"
+Write-Host ""
+Write-Host " Dica: na 1a compilacao (.\make.bat build ou .\make.bat slides)," -ForegroundColor Yellow
+Write-Host " o MiKTeX pode baixar pacotes sob demanda (ex.: beamer, biblatex-abnt)." -ForegroundColor Yellow
 Write-Host "========================================================" -ForegroundColor Cyan

@@ -16,6 +16,11 @@ if "%1"=="verify" goto check
 if "%1"=="doctor" goto doctor
 if "%1"=="preview" goto preview
 if "%1"=="slides" goto slides
+if "%1"=="slides-check" goto slidescheck
+if "%1"=="slides-roteiro" goto slidesroteiro
+if "%1"=="slides-clean" goto slidesclean
+if "%1"=="slides-cleanall" goto slidescleanall
+if "%1"=="slides-all" goto slidesall
 if "%1"=="portal" goto portal
 if "%1"=="diff" goto diff
 if "%1"=="add-ref" goto addref
@@ -103,7 +108,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\check.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :doctor
 where node >nul 2>nul
@@ -113,7 +118,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\doctor.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :preview
 where node >nul 2>nul
@@ -123,7 +128,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\preview_page.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :slides
 echo Compilando slides da banca (%SLIDES_DIR%\%SLIDES_FILE%)...
@@ -136,6 +141,75 @@ if %ERRORLEVEL% NEQ 0 (
 echo Slides gerados com sucesso em: %SLIDES_DIR%\%BUILD_DIR%\apresentacao.pdf
 goto :eof
 
+:slidescheck
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [AVISO] Node.js nao foi encontrado no sistema.
+    echo Para auditar os slides Beamer, instale o Node.js: https://nodejs.org/
+    exit /b 1
+)
+node scripts\check_slides.js %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %ERRORLEVEL%
+
+:slidesroteiro
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [AVISO] Node.js nao foi encontrado no sistema.
+    echo Para gerar o roteiro de fala dos slides, instale o Node.js: https://nodejs.org/
+    exit /b 1
+)
+node scripts\check_slides.js --no-build --roteiro %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %ERRORLEVEL%
+
+:slidesclean
+echo Limpando arquivos auxiliares dos slides...
+latexmk -c -outdir=%BUILD_DIR% -cd %SLIDES_DIR%\%SLIDES_FILE%
+if exist "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%\previews" >nul 2>nul
+echo Limpeza de auxiliares dos slides concluida (apresentacao.pdf e roteiro-fala.md preservados).
+goto :eof
+
+:slidescleanall
+echo Limpando todos os arquivos gerados dos slides (incluindo PDF e roteiro)...
+latexmk -C -outdir=%BUILD_DIR% -cd %SLIDES_DIR%\%SLIDES_FILE%
+if exist "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%\previews" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md" del /q "%SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md" >nul 2>nul
+echo Limpeza total dos slides concluida.
+goto :eof
+
+:slidesall
+echo === [1/4] Compilando Slides da Banca ===
+call :slides
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERRO] Interrompendo slides-all em slides devido a erro.
+    exit /b %ERRORLEVEL%
+)
+echo.
+echo === [2/4] Auditando Slides ===
+call :slidescheck slides-check --no-build %2 %3 %4 %5 %6 %7 %8
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERRO] Interrompendo slides-all em slides-check devido a erro.
+    exit /b %ERRORLEVEL%
+)
+echo.
+echo === [3/4] Gerando Roteiro de Fala ===
+call :slidesroteiro slides-roteiro %2 %3 %4 %5 %6 %7 %8
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERRO] Interrompendo slides-all em slides-roteiro devido a erro.
+    exit /b %ERRORLEVEL%
+)
+echo.
+echo === [4/4] Limpando Arquivos Auxiliares dos Slides ===
+call :slidesclean
+echo.
+echo ========================================================
+echo Pipeline dos slides concluido com sucesso!
+echo PDF:     %SLIDES_DIR%\%BUILD_DIR%\apresentacao.pdf
+echo Roteiro: %SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md
+echo ========================================================
+goto :eof
+
 :portal
 where node >nul 2>nul
 if %ERRORLEVEL% NEQ 0 (
@@ -144,7 +218,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\build_portal.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :diff
 where node >nul 2>nul
@@ -154,7 +228,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\diff_report.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :addref
 where node >nul 2>nul
@@ -164,7 +238,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\add_doi.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :init
 where node >nul 2>nul
@@ -173,7 +247,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\init_project.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :banca
 where node >nul 2>nul
@@ -182,7 +256,7 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\banca.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :update
 where node >nul 2>nul
@@ -192,12 +266,13 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 node scripts\update_template.js %2 %3 %4 %5 %6 %7 %8 %9
-goto :eof
+exit /b %ERRORLEVEL%
 
 :clean
 echo Limpando arquivos auxiliares...
 latexmk -c -outdir=%BUILD_DIR% -cd %SRC_DIR%\%MAIN_FILE%
 if exist "%SRC_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SRC_DIR%\%BUILD_DIR%\*-SAVE-ERROR" >nul 2>nul
+if exist "%SRC_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SRC_DIR%\%BUILD_DIR%\previews" >nul 2>nul
 echo Limpeza de arquivos auxiliares concluida.
 goto :eof
 
@@ -205,6 +280,7 @@ goto :eof
 echo Limpando todos os arquivos gerados (incluindo PDF)...
 latexmk -C -outdir=%BUILD_DIR% -cd %SRC_DIR%\%MAIN_FILE%
 if exist "%SRC_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SRC_DIR%\%BUILD_DIR%\*-SAVE-ERROR" >nul 2>nul
+if exist "%SRC_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SRC_DIR%\%BUILD_DIR%\previews" >nul 2>nul
 echo Limpeza total concluida.
 goto :eof
 
@@ -212,21 +288,26 @@ goto :eof
 echo ========================================================
 echo  Opcoes do script make.bat:
 echo ========================================================
-echo   .\make.bat build    - Compila o LaTeX gerando o PDF final de forma enxuta.
-echo   .\make.bat figures  - Compila os diagramas .mmd em PDF em src\figuras\
-echo   .\make.bat check    - Executa o diagnostico de build, layout, geometria do PDF e ABNT.
-echo   .\make.bat doctor   - Verifica todas as dependencias (LaTeX, Biber, Perl, Node, Poppler, Beamer).
-echo   .\make.bat preview  - Renderiza paginas do PDF em PNG (ex: .\make.bat preview 14 ou --issues).
-echo   .\make.bat slides   - Compila os slides Beamer da banca em slides\build\apresentacao.pdf.
-echo   .\make.bat portal   - Gera o portal web interativo em public\ (GitHub Pages).
-echo   .\make.bat diff     - Exibe word-diff por secao e gera relatorio visual (--html / --md).
-echo   .\make.bat add-ref  - Importa referencia ABNT via DOI para src\referencias.bib.
-echo   .\make.bat init     - Assistente de inicio (TCC 1 projeto ou TCC 2 final + README).
-echo   .\make.bat banca    - Ecossistema da banca (init, fetch, import-lattes, sync, crossref).
-echo   .\make.bat update   - Atualiza o template com seguranca (--auto / --dry-run / --prune-backups).
-echo   .\make.bat all      - Executa figures -^> build -^> clean (pipeline completo)
-echo   .\make.bat clean    - Remove arquivos temporarios (.aux, .log, .bbl, etc).
-echo   .\make.bat cleanall - Remove todos os arquivos gerados (incluindo .pdf).
-echo   .\make.bat help     - Exibe esta mensagem de ajuda.
+echo   .\make.bat build           - Compila o LaTeX gerando o PDF final de forma enxuta.
+echo   .\make.bat figures         - Compila os diagramas .mmd em PDF em src\figuras\
+echo   .\make.bat check           - Executa o diagnostico de build, layout, geometria do PDF e ABNT.
+echo   .\make.bat doctor          - Verifica todas as dependencias (LaTeX, Biber, Perl, Node, Poppler, Beamer).
+echo   .\make.bat preview         - Renderiza paginas do PDF em PNG (ex: .\make.bat preview 14 ou --issues).
+echo   .\make.bat slides          - Compila os slides Beamer da banca em slides\build\apresentacao.pdf.
+echo   .\make.bat slides-check    - Audita slides Beamer (log, ativos, links, \note e --strict).
+echo   .\make.bat slides-roteiro  - Gera roteiro de fala em slides\build\roteiro-fala.md via \note.
+echo   .\make.bat slides-all      - Executa slides -^> slides-check -^> slides-roteiro -^> slides-clean.
+echo   .\make.bat slides-clean    - Remove auxiliares e previews dos slides (preserva PDF e roteiro).
+echo   .\make.bat slides-cleanall - Remove todos os artefatos dos slides (PDF, previews e roteiro).
+echo   .\make.bat portal          - Gera o portal web interativo em public\ (GitHub Pages).
+echo   .\make.bat diff            - Exibe word-diff por secao e gera relatorio visual (--html / --md).
+echo   .\make.bat add-ref         - Importa referencia ABNT via DOI para src\referencias.bib.
+echo   .\make.bat init            - Assistente de inicio (TCC 1 projeto ou TCC 2 final + README).
+echo   .\make.bat banca           - Ecossistema da banca (init, fetch, import-lattes, sync, crossref).
+echo   .\make.bat update          - Atualiza o template com seguranca (--auto / --dry-run / --prune-backups).
+echo   .\make.bat all             - Executa figures -^> build -^> clean (pipeline completo)
+echo   .\make.bat clean           - Remove arquivos temporarios (.aux, .log, etc) e previews.
+echo   .\make.bat cleanall        - Remove todos os arquivos gerados (incluindo .pdf e previews).
+echo   .\make.bat help            - Exibe esta mensagem de ajuda.
 echo ========================================================
 goto :eof

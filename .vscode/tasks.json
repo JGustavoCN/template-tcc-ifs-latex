@@ -184,6 +184,72 @@
             }
         },
         {
+            "label": "Auditar Slides da Banca (slides-check)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["slides-check"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["slides-check"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["slides-check"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["slides-check"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Gerar Roteiro de Fala dos Slides (slides-roteiro)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["slides-roteiro"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["slides-roteiro"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["slides-roteiro"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["slides-roteiro"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Pipeline Completo dos Slides (slides-all)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["slides-all"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["slides-all"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["slides-all"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["slides-all"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
             "label": "Gerar Portal Web (GitHub Pages)",
             "type": "shell",
             "command": ".\\make.bat",

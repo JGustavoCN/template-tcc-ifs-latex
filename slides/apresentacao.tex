@@ -3,17 +3,23 @@
 % Formato Widescreen 16:9 | 100% compatível com pdflatex e Overleaf
 % Consome automaticamente ../src/metadados.tex, ../src/referencias.bib e ../src/figuras/
 %
-% Ritmo recomendado (IN nº 06/2024 IFS): 15 a 20 minutos + slides de backup
-% Compilação recomendada (na raiz do projeto):
-%   Windows:   .\make.bat slides
-%   Linux/Mac: make slides
+% POR QUE ARQUIVO ÚNICO?
+%   O padrão recomendado é manter todo o roteiro em um único arquivo
+%   (slides/apresentacao.tex) para preservar a visão integral do arco de tempo
+%   (15–20 min) e garantir mapeamento exato de linhas no `slides-check`.
+%   Caso o deck cresça muito em backups técnicos, a única separação sugerida
+%   é extrair os quadros extras para `slides/backups.tex` e incluí-los com \input.
+%
+% Compilação e auditoria (na raiz do projeto):
+%   Windows:   .\make.bat slides  |  .\make.bat slides-check --strict
+%   Linux/Mac: make slides        |  make slides-check ARGS="--strict"
 % ==============================================================================
 \pdfminorversion=7
 \documentclass[aspectratio=169, 10pt]{beamer}
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[brazil]{babel}
+\usepackage[brazilian]{babel}
 \usepackage{lmodern}
 \usepackage{csquotes}
 \usepackage{amsmath}
@@ -30,8 +36,33 @@
 % Evita bordas coloridas padrão em links (ex.: cartão de vídeo ou atalhos de backup)
 \hypersetup{hidelinks}
 
-% Exemplo opcional de vídeo local para demonstração prática:
-% \newcommand{\demoVideoTarget}{run:../../cache/demo.mp4}
+% ==============================================================================
+% RECURSOS AVANÇADOS NATIVOS DO BEAMER (OPCIONAIS — DESATIVADOS POR PADRÃO)
+% ==============================================================================
+% 1. Modo handout (PDF estático enxuto sem duplicar overlays para distribuição):
+%    Troque a linha \documentclass acima por:
+%    \documentclass[handout, aspectratio=169, 10pt]{beamer}
+%
+% 2. Notas do apresentador (\note{...}):
+%    Por padrão o Beamer oculta as notas (hide notes), mantendo o PDF limpo.
+%    Para exportar roteiro de ensaio ou tela dupla, descomente uma das opções:
+%    \usepackage{pgfpages}
+%    \setbeameroption{show only notes}
+%    % ou para leitores com duas telas (ex.: pdfpc / pympress):
+%    % \setbeameroption{show notes on second screen=right}
+%
+% 3. Overlays intencionais (<2-> ou \only<2>{...}):
+%    Desativados por padrão para não duplicar páginas no Portal Web.
+%    Exemplo dentro de um frame:
+%      \begin{itemize}
+%        \item<1-> Ponto inicial sempre visível.
+%        \item<2-> Evidência revelada no segundo clique.
+%      \end{itemize}
+%
+% 4. Vídeo local de Plano B (sem áudio embutido, narrado ao vivo):
+%    \newcommand{\demoVideoTarget}{run:../../cache/demo.mp4}
+%    Uso em um frame:
+%      \href{\demoVideoTarget}{\beamergotobutton{Abrir demonstração offline (MP4)}}
 
 % Reaproveita automaticamente todas as figuras e diagramas do TCC (zero duplicação)
 \graphicspath{{../src/figuras/}{../src/figuras/diagramas/}{../src/figuras/graficos/}{../src/figuras/capturas/}{../src/}}
@@ -42,6 +73,9 @@
 \setbeamertemplate{bibliography item}{}
 \renewcommand*{\bibfont}{\scriptsize}
 
+% Coluna tabularx alinhada à esquerda (evita avisos Underfull \hbox em colunas estreitas)
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
 % ==============================================================================
 % CARREGAMENTO AUTOMÁTICO DOS METADADOS (Fonte Única: ../src/metadados.tex)
 % ==============================================================================
@@ -49,8 +83,8 @@
 
 % Opcional: descomente se quiser personalizar título curto, data ou rodapé
 % \title[Título Curto da Defesa]{\ifstitulo}
-% \date{Defesa: DD de mês de AAAA · HHh}
-% \setifsfootline{IFS · Campus Lagarto · BSI}
+% \date{Defesa: DD de mês de AAAA -- HHh}
+% \setifsfootline{IFS $\cdot$ Campus $\cdot$ Curso}
 
 % Desativa slides intermediários de transição (mantém ritmo enxuto de 15-20 min)
 % \AtBeginSection[]{\ifssectionframe}
@@ -58,165 +92,293 @@
 \begin{document}
 
 % ==============================================================================
-% 1. CAPA INSTITUCIONAL
+% SLIDE 1 — CAPA INSTITUCIONAL
 % ==============================================================================
 \begin{frame}[plain]
   \titlepage
+  \note{[Tempo: 30s | Origem: src/metadados.tex] Cumprimente a banca, apresente o título completo do TCC, seu nome, orientação e o curso/campus. Sinalize em uma frase a estrutura da apresentação.}
 \end{frame}
 
 % ==============================================================================
-% BLOCO 1: PROBLEMA, LACUNA E OBJETIVOS
+% SLIDE 2 — CONTEXTUALIZAÇÃO, PROBLEMA E LACUNA
 % ==============================================================================
 \section{Problema e Objetivos}
 
-\begin{frame}{Contextualização, Problema e Lacuna de Pesquisa}
+\begin{frame}{Contextualização, Problema e Lacuna}
   \framesubtitle{Qual o problema investigado e por que ele importa para a área?}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.31\textwidth}
+      \raggedright
       \begin{block}{Problema}
         Descreva a dor prática ou científica motivadora do trabalho com apoio da literatura~\cite{exemplo2026}.
       \end{block}
     \end{column}
     \begin{column}{0.31\textwidth}
+      \raggedright
       \begin{block}{Lacuna}
         Sintetize o que os trabalhos relacionados ainda não resolvem de modo satisfatório~\cite{devcontainer}.
       \end{block}
     \end{column}
     \begin{column}{0.31\textwidth}
+      \raggedright
       \begin{exampleblock}{Proposta deste TCC}
         Apresente em uma frase como esta pesquisa aborda a lacuna e qual critério avalia o sucesso.
       \end{exampleblock}
     \end{column}
   \end{columns}
+  \vspace{0.25cm}
+  \caveatnote{\textbf{Pergunta norteadora:} formule aqui, em até duas linhas, a questão central que o experimento ou estudo de caso responde.}
+  \note{[Tempo: 90s | Origem: Cap. 1 — Introdução] Contextualize o cenário prático, destaque a lacuna objetiva frente aos trabalhos relacionados e encerre lendo a pergunta norteadora.}
 \end{frame}
 
+% ==============================================================================
+% SLIDE 3 — OBJETIVOS (GERAL E ESPECÍFICOS)
+% ==============================================================================
 \begin{frame}{Objetivos da Pesquisa}
+  \framesubtitle{Alinhamento direto entre o objetivo geral, as metas operacionais e a avaliação}
   \begin{block}{Objetivo Geral}
     Avaliar experimentalmente a solução proposta segundo critérios objetivos de eficácia, desempenho e reprodutibilidade~\cite{brasil2024in06}.
   \end{block}
-  \vspace{0.25cm}
+  \vspace{0.20cm}
   \textbf{\color{IFSVerde}Objetivos Específicos:}
   \begin{enumerate}
     \item Mapear o estado da arte e os requisitos normativos e técnicos do domínio~\cite{ifs2024suap}.
-    \item Projetar e implementar o protótipo ou protocolo de investigação.
-    \item Conduzir experimentos controlados com coleta sistemática de dados.
-    \item Analisar comparativamente os resultados e documentar limites e recomendações.
+    \item Projetar e implementar o artefato, protótipo ou protocolo de investigação.
+    \item Conduzir avaliação controlada com coleta sistemática e rastreável de dados.
+    \item Analisar comparativamente os resultados, documentando limites e recomendações.
   \end{enumerate}
+  \note{[Tempo: 60s | Origem: Cap. 1 — Objetivos] Conecte o objetivo geral diretamente à pergunta norteadora e percorra rapidamente os quatro objetivos específicos mostrando a progressão lógica.}
 \end{frame}
 
 % ==============================================================================
-% BLOCO 2: METODOLOGIA
+% SLIDE 4 — FUNDAMENTAÇÃO ESSENCIAL
+% ==============================================================================
+\section{Fundamentação}
+
+\begin{frame}{Fundamentação Essencial}
+  \framesubtitle{Apenas os conceitos mínimos necessários para compreender a solução e as métricas}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \raggedright
+      \begin{block}{Conceito-chave 1}
+        Definição operacional curta e seu papel na formulação da solução~\cite{exemplo2026}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \raggedright
+      \begin{block}{Conceito-chave 2}
+        Padrão técnico, normativa ou arquitetura de referência adotada~\cite{devcontainer}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \raggedright
+      \begin{block}{Conceito-chave 3}
+        Critérios e métricas de validação que sustentam a análise comparativa~\cite{brasil2024in06}.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.25cm}
+  \caveatnote{\textbf{Dica de síntese:} evite transcrever definições longas de livros; cite apenas os pilares que reaparecerão nos slides de Metodologia e Resultados.}
+  \note{[Tempo: 90s | Origem: Cap. 2 — Referencial Teórico] Apresente apenas os três pilares conceituais indispensáveis para entender a solução e os critérios de avaliação; evite ler citações longas.}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5 — METODOLOGIA E PROTOCOLO EXPERIMENTAL
 % ==============================================================================
 \section{Metodologia}
 
-\begin{frame}{Delineamento Metodológico e Critérios de Avaliação}
-  \framesubtitle{Classificação da pesquisa, amostra, instrumentos e protocolo experimental}
+\begin{frame}{Metodologia e Protocolo Experimental}
+  \framesubtitle{Delineamento, comparação controle vs.\ intervenção, amostra e métricas}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.56\textwidth}
-      \centering
-      \small
-      \begin{tabularx}{\linewidth}{@{}lXX@{}}
+      \raggedright
+      \footnotesize
+      \begin{tabularx}{\linewidth}{@{}lLL@{}}
         \toprule
-        \textbf{Fator} & \textbf{Nível A (Controle)} & \textbf{Nível B (Intervenção)} \\
+        \textbf{Fator} & \textbf{Controle (Linha de base)} & \textbf{Intervenção (Proposta)} \\
         \midrule
-        Configuração & Linha de base & Proposta avaliada \\
-        Métricas     & Acurácia, tempo & Acurácia, tempo \\
+        Configuração & Fluxo ou método atual & Artefato/protocolo avaliado \\
+        Amostra      & $n$ casos equivalentes & Mesmos $n$ casos \\
+        Métricas     & Eficácia, tempo e erro & Eficácia, tempo e erro \\
         \bottomrule
       \end{tabularx}
+      \slidefonte{Elaborado pelo autor com base no protocolo metodológico do TCC.}
     \end{column}
     \begin{column}{0.40\textwidth}
-      {\small\textcolor{IFSVerde}{\textbf{Etapa 1 · Preparação}}\\Levantamento e modelagem dos casos.\par\vspace{0.22cm}}
-      {\small\textcolor{IFSGrafite}{\textbf{Etapa 2 · Piloto}}\\Calibração dos instrumentos e métricas.\par\vspace{0.22cm}}
-      {\small\textcolor{IFSVermelho}{\textbf{Etapa 3 · Coleta}}\\Execução reproduzível e análise estatística.}
+      \raggedright
+      {\footnotesize\textcolor{IFSVerde}{\textbf{Etapa 1 $\cdot$ Preparação}}\\Seleção da amostra e definição dos critérios de sucesso.\par\vspace{0.10cm}}
+      {\footnotesize\textcolor{IFSGrafite}{\textbf{Etapa 2 $\cdot$ Piloto}}\\Calibração dos instrumentos, roteiro e ambiente.\par\vspace{0.10cm}}
+      {\footnotesize\textcolor{IFSVermelho}{\textbf{Etapa 3 $\cdot$ Coleta}}\\Execução padronizada e consolidação das evidências.\par}
     \end{column}
   \end{columns}
+  \vspace{0.10cm}
+  \caveatnote{\textbf{Reprodutibilidade e sessão limpa:} registre versões, parâmetros fixos e reinício de estado entre execuções para evitar viés de cache ou contaminação entre cenários.}
+  \note{[Tempo: 150s | Origem: Cap. 3 — Metodologia] Explique o delineamento experimental, a comparação controle vs.\ intervenção sobre a mesma amostra, as três etapas e os cuidados de sessão limpa e reprodutibilidade.}
 \end{frame}
 
 % ==============================================================================
-% BLOCO 3: ARQUITETURA / PROTÓTIPO
+% SLIDE 6 — ARQUITETURA, ARTEFATO E ESTRATÉGIA DE DEMONSTRAÇÃO
 % ==============================================================================
 \section{Arquitetura}
 
-\begin{frame}{Arquitetura da Solução Proposta}
-  \framesubtitle{Diagrama esquemático nativo em TikZ (ou substitua por \texttt{\textbackslash includegraphics})}
+\begin{frame}{Arquitetura, Artefato e Estratégia de Demonstração}
+  \framesubtitle{Visão de alto nível em TikZ nativo (ou reaproveite figura vetorial do TCC)}
   \centering
   \begin{tikzpicture}[
     node distance=0.45cm,
-    box/.style={rectangle,rounded corners=4pt,draw=IFSGrafite!50,fill=IFSCinzaClaro!35!white,inner sep=6pt,text width=2.7cm,minimum height=1.8cm,font=\small,align=center},
-    sbox/.style={rectangle,rounded corners=4pt,draw=IFSVerde,thick,fill=IFSVerdeSuave,inner sep=6pt,text width=4.0cm,minimum height=1.8cm,font=\small,align=center},
+    box/.style={rectangle,rounded corners=4pt,draw=IFSGrafite!50,fill=IFSCinzaClaro!35!white,inner sep=6pt,text width=2.8cm,minimum height=1.65cm,font=\footnotesize,align=center},
+    sbox/.style={rectangle,rounded corners=4pt,draw=IFSVerde,thick,fill=IFSVerdeSuave,inner sep=6pt,text width=4.1cm,minimum height=1.65cm,font=\footnotesize,align=center},
     arr/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]},thick,color=IFSVerde}
   ]
-    \node[box] (client) {Entrada / Interface\\do usuário};
-    \node[sbox,right=of client] (core) {Núcleo da Solução\\regras, validação e\\orquestração};
-    \node[box,right=of core] (data) {Bases de Dados\\e documentos\\normativos};
+    \node[box] (client) {\textbf{Entrada / Interface}\\interação do usuário\\e casos de teste};
+    \node[sbox,right=of client] (core) {\textbf{Núcleo da Solução}\\regras, validação,\\processamento e logs};
+    \node[box,right=of core] (data) {\textbf{Bases e Artefatos}\\dados, normas e\\saídas estruturadas};
     \draw[arr] (client.east)--(core.west);
     \draw[arr] (core.east)--(data.west);
   \end{tikzpicture}
-  \vspace{0.25cm}
-  \begin{exampleblock}{Dica de demonstração prática}
-    Prefira gravar um vídeo curto (60--90s, sem áudio embutido) como Plano B e narrá-lo ao vivo na defesa.
+  % Para reaproveitar um diagrama já compilado em src/figuras/diagramas/:
+  % \includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{diagramas/arquitetura.pdf}
+  \slidefonte{Elaborado pelo autor. Para substituir por diagrama do TCC, use \texttt{\textbackslash includegraphics}.}
+  \vspace{0.18cm}
+  \begin{exampleblock}{Plano B para demonstração prática}
+    Prefira um vídeo curto (60--90\,s, sem áudio embutido) narrado ao vivo e mantenha cópia local fora do PDF caso o leitor da banca não execute links externos.
   \end{exampleblock}
+  \note{[Tempo: 150s | Origem: Cap. 4 — Desenvolvimento] Percorra o fluxo da entrada ao processamento e às saídas. Se houver demonstração, narre o vídeo curto sem áudio mantendo o foco no que comprova a proposta.}
 \end{frame}
 
 % ==============================================================================
-% BLOCO 4: RESULTADOS E DISCUSSÃO
+% SLIDE 7 — RESULTADOS: VISÃO GERAL
 % ==============================================================================
 \section{Resultados}
 
-\begin{frame}{Principais Resultados Obtidos}
-  \framesubtitle{Substitua os valores de exemplo pelos achados reais do seu TCC}
+\begin{frame}{Resultados — Visão Geral}
+  \framesubtitle{Substitua os valores ilustrativos pelos números exatos consolidados no TCC}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.31\textwidth}
-      \metriccard{94,2\%}{Métrica Principal de Conformidade}
+      \metriccard{94,2\%}{Indicador Principal\\(exemplo ilustrativo)}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \metriccard{--38\%}{Redução de Tempo / Latência}
+      \metriccard{--38\%}{Variação de Tempo\\vs.\ linha de base}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \metriccard{100\%}{Reprodutibilidade dos Testes}
+      \metriccard{100\%}{Reprodutibilidade\\dos cenários avaliados}
     \end{column}
   \end{columns}
 
-  \vspace{0.45cm}
+  \vspace{0.35cm}
   \centering
   \small
   \begin{tabular}{@{}lccc@{}}
     \toprule
     \textbf{Cenário} & \textbf{Precisão (\%)} & \textbf{Latência (ms)} & \textbf{Cobertura (\%)} \\
     \midrule
-    Linha de base              & 78,4 & 420 & 81,0 \\
-    Abordagem intermediária    & 88,9 & 610 & 92,5 \\
-    \textbf{Solução proposta}  & \textbf{94,2} & \textbf{380} & \textbf{97,8} \\
+    Linha de base             & 78,4 & 420 & 81,0 \\
+    Abordagem intermediária   & 88,9 & 610 & 92,5 \\
+    \textbf{Solução proposta} & \textbf{94,2} & \textbf{380} & \textbf{97,8} \\
     \bottomrule
   \end{tabular}
+  \slidefonte{Dados ilustrativos do template; espelhe exatamente os valores da tabela de resultados do TCC.}
+  \note{[Tempo: 120s | Origem: Cap. 5 — Resultados, Tabela principal] Destaque primeiro os indicadores-chave nos cartões e depois compare a solução proposta frente à linha de base e à abordagem intermediária.}
 \end{frame}
 
 % ==============================================================================
-% BLOCO 5: CONCLUSÃO
+% SLIDE 8 — RESULTADOS: ANÁLISE VISUAL
+% ==============================================================================
+\begin{frame}{Resultados — Análise Visual}
+  \framesubtitle{Espaço pronto para reaproveitar o gráfico original do TCC com legenda e fonte explícitas}
+  \centering
+  % Gráfico ilustrativo nativo em TikZ (substitua pelo PDF vetorial do seu TCC):
+  % \includegraphics[width=0.82\textwidth,height=0.48\textheight,keepaspectratio]{graficos/resultado-principal.pdf}
+  \begin{tikzpicture}[x=1.0cm, y=0.022cm]
+    % Eixos
+    \draw[IFSCinzaTexto, thick] (0,0) -- (10.2,0);
+    \draw[IFSCinzaTexto, thick] (0,0) -- (0,110);
+    \foreach \y in {0,25,50,75,100} {
+      \draw[IFSCinzaClaro] (0,\y) -- (10.2,\y);
+      \node[left, font=\tiny\color{IFSCinzaTexto}] at (-0.15,\y) {\y\%};
+    }
+    % Barras (Precisão vs Cobertura — valores ilustrativos)
+    \fill[IFSCinzaClaro] (1.0,0) rectangle (1.9,78.4);
+    \fill[IFSGrafite!65] (2.0,0) rectangle (2.9,81.0);
+    \node[above, font=\tiny] at (1.45,78.4) {78,4};
+    \node[above, font=\tiny] at (2.45,81.0) {81,0};
+    \node[below, font=\scriptsize] at (1.95,-6) {Linha de base};
+
+    \fill[IFSCinzaClaro] (4.2,0) rectangle (5.1,88.9);
+    \fill[IFSGrafite!65] (5.2,0) rectangle (6.1,92.5);
+    \node[above, font=\tiny] at (4.65,88.9) {88,9};
+    \node[above, font=\tiny] at (5.65,92.5) {92,5};
+    \node[below, font=\scriptsize] at (5.15,-6) {Intermediária};
+
+    \fill[IFSVerdeClaro] (7.4,0) rectangle (8.3,94.2);
+    \fill[IFSVerde]      (8.4,0) rectangle (9.3,97.8);
+    \node[above, font=\tiny\bfseries, color=IFSVerde] at (7.85,94.2) {94,2};
+    \node[above, font=\tiny\bfseries, color=IFSVerde] at (8.85,97.8) {97,8};
+    \node[below, font=\scriptsize\bfseries, color=IFSVerde] at (8.35,-6) {Proposta};
+
+    % Legenda compacta
+    \fill[IFSVerdeClaro] (3.0,118) rectangle (3.35,126);
+    \node[right, font=\tiny] at (3.4,122) {Precisão (\%)};
+    \fill[IFSVerde] (5.7,118) rectangle (6.05,126);
+    \node[right, font=\tiny] at (6.1,122) {Cobertura (\%)};
+  \end{tikzpicture}
+  \slidefonte{Dados ilustrativos do template; ao substituir por figura do TCC, informe o capítulo e a tabela de origem.}
+  \caveatnote{\textbf{Leitura guiada:} destaque em uma frase o principal padrão observado no gráfico e indique se houve variação ou caso atípico relevante.}
+  \note{[Tempo: 120s | Origem: Cap. 5 — Resultados, Gráfico comparativo] Guie o olhar da banca pelos eixos, aponte a tendência principal entre cenários e comente qualquer variação relevante observada.}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9 — RESULTADOS: SÍNTESE DE ACHADOS E DISCUSSÃO
+% ==============================================================================
+\begin{frame}{Resultados — Síntese de Achados e Discussão}
+  \hypertarget{resultados-sintese}{}%
+  \framesubtitle{Relação entre evidência empírica, literatura e implicações práticas}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+    \textbf{Achado / Caso} & \textbf{Evidência Observada} & \textbf{Interpretação / Implicação} \\
+    \midrule
+    Achado 1 & Diferença consistente no cenário principal frente ao controle. & Confirma a hipótese operacional nas condições avaliadas. \\
+    Achado 2 & Ganho de qualidade com compromisso moderado de custo ou tempo. & Explica o equilíbrio entre desempenho e precisão. \\
+    Achado 3 & Comportamento de exceção ou limite em casos de borda. & Orienta salvaguardas e validação humana antes do uso real. \\
+    \bottomrule
+  \end{tabularx}
+  \slidefonte{Modelo genérico de síntese; substitua pelos achados reais discutidos na seção de Resultados do TCC.}
+  \vspace{0.18cm}
+  \caveatnote{\textbf{Ressalva de interpretação:} separe claramente o que foi medido no experimento daquilo que depende de validação futura em escala produtiva.}
+  \vspace{0.14cm}
+  \raggedleft\ifsnavbutton{b1}{Ver detalhamento no Backup B1}
+  \note{[Tempo: 120s | Origem: Cap. 5 — Discussão] Sintetize os achados ligando cada evidência empírica à interpretação teórica ou prática. Sinalize que os casos detalhados estão no Backup B1 para eventual arguição.}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10 — CONTRIBUIÇÕES, LIMITAÇÕES E TRABALHOS FUTUROS
 % ==============================================================================
 \section{Conclusão}
 
-\begin{frame}{Contribuições, Limites e Trabalhos Futuros}
-  \framesubtitle{Separe claramente a contribuição principal de eventuais subprodutos auxiliares}
+\begin{frame}{Contribuições, Limitações e Trabalhos Futuros}
+  \framesubtitle{Feche a narrativa respondendo aos objetivos sem extrapolar a evidência}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.47\textwidth}
+      \raggedright
       \begin{exampleblock}{Principais Contribuições}
         \begin{itemize}
-          \item Evidência experimental sobre a hipótese central.
+          \item Evidência empírica sobre a questão central.
           \item Protocolo reproduzível e documentação aberta.
         \end{itemize}
       \end{exampleblock}
       \begin{block}{Limitações}
         \begin{itemize}
-          \item Escopo amostral, ambiente ou recorte avaliado.
+          \item Recorte amostral, ambiente ou período avaliado.
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.47\textwidth}
+      \raggedright
       \begin{block}{Trabalhos Futuros}
         \begin{itemize}
-          \item Avaliação com usuários reais em ambiente produtivo.
-          \item Ampliação para novos cenários e métricas.
+          \item Avaliação com usuários reais em contexto produtivo.
+          \item Expansão para novos cenários e métricas longitudinais.
         \end{itemize}
       \end{block}
       \begin{alertblock}{Salvaguardas}
@@ -226,57 +388,78 @@
       \end{alertblock}
     \end{column}
   \end{columns}
+  \note{[Tempo: 90s | Origem: Cap. 6 — Conclusão] Retome a resposta à pergunta norteadora, separe contribuições principais de limitações reais e encerre apontando trabalhos futuros factíveis e salvaguardas.}
 \end{frame}
 
 % ==============================================================================
-% REFERÊNCIAS EM 1 ÚNICA PÁGINA COMPACTA (ANTES DO SLIDE "OBRIGADO!")
+% SLIDE 11 — REFERÊNCIAS (1 ÚNICA PÁGINA COMPACTA, SEM allowframebreaks)
 % ==============================================================================
 \begin{frame}{Referências}
   \hypertarget{refs}{}%
   \renewcommand*{\bibfont}{\tiny}
   \setlength{\bibitemsep}{2pt}
   \printbibliography[heading=none]
+  \note{[Tempo: 10s | Origem: src/referencias.bib] Slide de passagem rápida: informe que estas são as referências diretamente citadas na apresentação, mantendo a lista completa na monografia.}
 \end{frame}
 
 % ==============================================================================
-% ENCERRAMENTO PADRONIZADO (Consome Autor, Orientador, Curso e Banca do metadados.tex)
+% SLIDE 12 — ENCERRAMENTO PADRONIZADO (Consome metadados.tex)
 % ==============================================================================
-\ifsslideencerramento[\hyperlink{b1}{B1} · \hyperlink{b2}{B2} · \hyperlink{refs}{Referências}]
+\ifsslideencerramento[\hyperlink{b1}{B1} $\cdot$ \hyperlink{b2}{B2} $\cdot$ \hyperlink{refs}{Referências}]
+\note{[Tempo: 20s | Origem: src/metadados.tex] Feche com síntese de uma frase, agradeça à banca e à orientação e coloque-se à disposição para perguntas usando os atalhos de apoio B1, B2 e Referências.}
 
 % ==============================================================================
-% SLIDES DE BACKUP (FORA DA CONTAGEM PRINCIPAL X/N — RESERVADOS PARA ARGUIÇÃO)
+% BACKUPS (FORA DA CONTAGEM PRINCIPAL X/N — RESERVADOS PARA ARGUIÇÃO)
 % ==============================================================================
 \backupbegin
 
-\begin{frame}{Backup B1 — Detalhamento Técnico e Matriz de Casos}
+\begin{frame}{Backup B1 — Detalhamento de Casos e Achados}
   \hypertarget{b1}{}%
-  \framesubtitle{Slide reservado para perguntas detalhadas da banca examinadora}
+  \framesubtitle{Apoio visual para perguntas aprofundadas da banca examinadora}
   \scriptsize
-  \begin{tabularx}{\textwidth}{@{}lXX@{}}
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
     \toprule
-    \textbf{Item} & \textbf{Descrição} & \textbf{Evidência / Observação} \\
+    \textbf{Caso / Item} & \textbf{Descrição e Critério} & \textbf{Evidência / Origem no TCC} \\
     \midrule
-    Caso 1 & Exemplo de cenário de borda avaliado & Substitua pelos dados reais da sua pesquisa \\
-    Caso 2 & Critério adicional de validação      & Referencie a tabela/quadro correspondente no TCC \\
+    Caso 1 & Cenário de borda ou subconjunto avaliado & Tabela/Seção correspondente na monografia \\
+    Caso 2 & Comparação complementar de parâmetros    & Quadro de análise de sensibilidade \\
+    Caso 3 & Registro de falha controlada ou exceção  & Apêndice / log auditável de testes \\
     \bottomrule
   \end{tabularx}
+  \slidefonte{Modelo de apoio para arguição; mantenha consistência exata com os rótulos e números da monografia.}
+  \vspace{0.25cm}
+  \raggedright\ifsreturnbutton{resultados-sintese}{Voltar à síntese (Slide 9)}
+  \note{[Tempo: 60s | Origem: Cap. 5 / Apêndices] Uso exclusivo na arguição: detalhe casos de borda, parâmetros complementares ou registros de falha controlada mantendo consistência numérica com a monografia.}
 \end{frame}
 
-\begin{frame}{Backup B2 — Transparência, Reprodutibilidade e Uso de IA}
+\begin{frame}{Backup B2 — Reprodutibilidade, Versões e Uso de IA}
   \hypertarget{b2}{}%
-  \framesubtitle{Registro de versões, ambiente experimental e declaração ética}
+  \framesubtitle{Rastreabilidade técnica e conformidade com a Resolução CNE/CP n\textordmasculine\ 1/2026}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Reprodutibilidade}
-        Informe as tags Git, versões de bibliotecas e scripts utilizados para reproduzir a coleta e as figuras.
+      \raggedright
+      \footnotesize
+      \begin{block}{Reprodutibilidade e Versões}
+        \begin{itemize}
+          \item Tag Git ou release congelada do código e do TCC.
+          \item Versões de compilador, bibliotecas e ambiente.
+          \item Scripts para regenerar figuras, tabelas e Portal Web.
+        \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{exampleblock}{Uso Instrumental de IA}
-        Declare com transparência eventuais ferramentas de apoio usadas na revisão e valide integralmente a autoria.
+      \raggedright
+      \footnotesize
+      \begin{exampleblock}{Declaração de Uso de IA}
+        Conforme as diretrizes nacionais~\cite{brasil2026cne1}, declare com transparência ferramentas, modelos, finalidade e etapa de uso, preservando a verificação humana e a responsabilidade autoral.
       \end{exampleblock}
     \end{column}
   \end{columns}
+  \vspace{0.10cm}
+  \caveatnote{\textbf{Atenção:} consulte a Declaração de Uso de IA em \texttt{src/pre-textuais/declaracao-ia.tex} e verifique eventuais normas complementares do IFS ou do PPC.}
+  \vspace{0.08cm}
+  \raggedright\ifsreturnbutton{fim}{Voltar ao encerramento}
+  \note{[Tempo: 60s | Origem: src/pre-textuais/declaracao-ia.tex] Uso exclusivo na arguição: apresente tag/versões de reprodutibilidade e confirme a conformidade ética da Declaração de Uso de IA (Resolução CNE/CP n\textordmasculine\ 1/2026).}
 \end{frame}
 
 \backupend

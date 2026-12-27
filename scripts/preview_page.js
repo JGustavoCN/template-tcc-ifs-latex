@@ -37,7 +37,7 @@ Opcoes:
   --dpi=<N>       Resolucao em DPI (padrao: 150)
   --pdf=<arq>     Caminho explicito do PDF de entrada
   --slides        Usa slides/build/apresentacao.pdf como entrada
-  --outdir=<dir>  Diretorio de saida (padrao: src/build/previews)
+  --outdir=<dir>  Diretorio de saida (padrao: src/build/previews, ou slides/build/previews com --slides)
   --help, -h      Exibe esta ajuda
 `);
 }
@@ -83,7 +83,31 @@ function resolveInputPdf(options) {
   return candidates[0];
 }
 
-function collectIssuePages() {
+function collectIssuePages(options) {
+  if (options.slides) {
+    const checkSlidesPath = path.join(__dirname, 'check_slides.js');
+    if (!fs.existsSync(checkSlidesPath)) return [];
+    const res = spawnSync(process.execPath, [checkSlidesPath, '--json', '--no-build'], {
+      cwd: rootDir,
+      encoding: 'utf-8',
+      maxBuffer: 16 * 1024 * 1024
+    });
+    if (!res.stdout) return [];
+    try {
+      const report = JSON.parse(res.stdout);
+      const pages = new Set();
+      const add = (p) => {
+        const n = parseInt(p, 10);
+        if (!isNaN(n) && n >= 1) pages.add(n);
+      };
+      (report.recommendedPreviewPages || []).forEach(add);
+      (report.logAudit?.boxIssues || []).forEach(x => add(x.page));
+      return Array.from(pages).sort((a, b) => a - b).slice(0, 12);
+    } catch (e) {
+      return [];
+    }
+  }
+
   const res = spawnSync(process.execPath, [path.join(__dirname, 'check.js'), '--json', '--no-build', '--build-only'], {
     cwd: rootDir,
     encoding: 'utf-8',
@@ -217,9 +241,13 @@ function main() {
 
   let pages = [];
   if (options.issues) {
-    pages = collectIssuePages();
+    pages = collectIssuePages(options);
     if (pages.length === 0) {
-      console.log('[OK] Nenhuma pagina com alertas de layout ou geometria encontrada pelo check.js!');
+      console.log(
+        options.slides
+          ? '[OK] Nenhuma pagina com alertas encontrada pelo check_slides.js!'
+          : '[OK] Nenhuma pagina com alertas de layout ou geometria encontrada pelo check.js!'
+      );
       process.exit(0);
     }
     console.log(`[INFO] Paginas com alertas detectadas: ${pages.join(', ')}`);
