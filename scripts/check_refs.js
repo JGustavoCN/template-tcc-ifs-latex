@@ -1540,6 +1540,297 @@ function evaluateExitCode(results, opts = {}) {
 }
 
 // ============================================================================
+// Extrator Léxico de Afirmações Verificáveis (--claims)
+// ============================================================================
+
+const NON_PROSE_ENVS = new Set([
+  'verbatim', 'verbatim*', 'lstlisting', 'minted', 'tikzpicture',
+  'equation', 'equation*', 'align', 'align*', 'gather', 'gather*',
+  'multline', 'multline*', 'tabular', 'tabularx', 'longtable'
+]);
+
+const CLAIM_CITE_RE = /\\(?:cite|citeonline|textcite|parencite|autocite|footcite|apud|apudonline)\*?(?:\s*\[[^\]]*\]){0,2}\s*\{([^}]*)\}/g;
+
+const QUANTITATIVE_PATTERNS = [
+  { label: 'percentual', re: /\d+(?:[.,]\d+)?\s*(?:\\?%|por\s+cento\b)/i },
+  { label: 'p-valor', re: /\bp\s*[<=>≤≥]\s*0?[.,]\d+/i },
+  { label: 'amostra-N', re: /\b[Nn]\s*=\s*\d+/ },
+  { label: 'unidade-metrica', re: /\b\d+(?:[.,]\d+)?\s*(?:x\b|vezes\b|ms\b|seg\w*\b|min\b|horas?\b|dias?\b|meses?\b|anos?\b|MB\b|GB\b|KB\b|TB\b|pontos?\b|artigos?\b|estudos?\b|trabalhos?\b|casos?\b|alunos?\b|participantes?\b|usu[aá]rios?\b)/i },
+  { label: 'estatistica', re: /\b(?:IC\s*95|desvio[- ]padr[aã]o|mediana|m[eé]dia\s+de\s+\d|acur[aá]cia|precis[aã]o|recall|f1[- ]score|lat[eê]ncia)\b/i }
+];
+
+const CAUSAL_STRONG_RE = /\b(comprova\w*|prova\w*|causa\w*|provoca\w*|garante\w*|elimina\w*|supera\w*|reduz\w*\s+significativamente|aumenta\w*\s+significativamente|sempre\b|nunca\b|impede\w*|determina\w*|definitiv\w*)\b/i;
+
+const NOVELTY_RE = /\b(primeiro\s+(?:trabalho|estudo|sistema|modelo|m[eé]todo|framework)|primeira\s+(?:abordagem|solu[çc][aã]o|ferramenta|proposta)|[uú]nico\s+(?:trabalho|sistema|estudo|modelo)|[uú]nica\s+(?:solu[çc][aã]o|ferramenta|abordagem)|nenhum\s+(?:trabalho|estudo)\s+anterior|n[aã]o\s+(?:h[aá]|existem?)\s+(?:estudos?|trabalhos?)\s+(?:anteriores?|pr[eé]vios?)|in[eé]dit[oa])\b/i;
+
+function cleanClaimDisplayText(raw) {
+  return String(raw || '')
+    .replace(/\\(?:cite|citeonline|textcite|parencite|autocite|footcite|apud|apudonline)\*?(?:\s*\[[^\]]*\]){0,2}\s*\{([^}]*)\}/g, '[$1]')
+    .replace(/\\(?:autoref|ref|eqref|pageref)\{([^}]*)\}/g, '($1)')
+    .replace(/\{\\textordmasculine\}|\\textordmasculine\b/g, 'º')
+    .replace(/\{\\textordfeminine\}|\\textordfeminine\b/g, 'ª')
+    .replace(/\\LaTeX\b/g, 'LaTeX')
+    .replace(/\\BibTeX\b/g, 'BibTeX')
+    .replace(/~/g, ' ')
+    .replace(/\\(?:textbf|textit|emph|texttt|textsc|textrm)\{([^{}]*)\}/g, '$1')
+    .replace(/\\(chapter|section|subsection|subsubsection)\*?\{([^{}]*)\}/g, '$2')
+    .replace(/\\(?:caption|fonte|label)\s*\{([^{}]*)\}/g, '')
+    .replace(/\\begin\{[^}]*\}(?:\[[^\]]*\])?|\\end\{[^}]*\}/g, ' ')
+    .replace(/\\[A-Za-z]+\*?(?:\[[^\]]*\])?/g, ' ')
+    .replace(/[{}$]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractCitedKeysFromText(text) {
+  const keys = [];
+  const seen = new Set();
+  CLAIM_CITE_RE.lastIndex = 0;
+  let m;
+  while ((m = CLAIM_CITE_RE.exec(text)) !== null) {
+    for (const rawKey of m[1].split(',')) {
+      const k = rawKey.trim();
+      if (k && k !== '*' && !seen.has(k)) {
+        seen.add(k);
+        keys.push(k);
+      }
+    }
+  }
+  return keys;
+}
+
+function extractClaimsFromTex(content, relPath = 'desconhecido.tex') {
+  const rawLines = String(content || '').split(/\r?\n/);
+  const filteredLines = [];
+  const envStack = [];
+
+  for (let idx = 0; idx < rawLines.length; idx++) {
+    const lineNo = idx + 1;
+    // Remove comentário % preservando \%
+    let clean = '';
+    for (let i = 0; i < rawLines[idx].length; i++) {
+      if (rawLines[idx][i] === '\\' && i + 1 < rawLines[idx].length) {
+        clean += rawLines[idx][i] + rawLines[idx][i + 1];
+        i++;
+        continue;
+      }
+      if (rawLines[idx][i] === '%') break;
+      clean += rawLines[idx][i];
+    }
+
+    const beginRe = /\\begin\{([^}]+)\}/g;
+    let bm;
+    while ((bm = beginRe.exec(clean)) !== null) {
+      if (NON_PROSE_ENVS.has(bm[1].trim())) envStack.push(bm[1].trim());
+    }
+    const endRe = /\\end\{([^}]+)\}/g;
+    const endedNow = [];
+    let em;
+    while ((em = endRe.exec(clean)) !== null) {
+      if (NON_PROSE_ENVS.has(em[1].trim())) endedNow.push(em[1].trim());
+    }
+
+    const insideNonProse = envStack.length > 0;
+    for (const envName of endedNow) {
+      const pos = envStack.lastIndexOf(envName);
+      if (pos !== -1) envStack.splice(pos, 1);
+    }
+
+    if (insideNonProse) continue;
+    // Ignora linhas puramente estruturais (comandos de seção, rótulo, legenda ou fonte isolada)
+    if (/^\s*\\(?:chapter|section|subsection|subsubsection|label|caption|fonte|includegraphics|input|include|centering|vspace|hspace|newpage|clearpage)\b/.test(clean) && !/\\(?:cite|citeonline|textcite|parencite|autocite|footcite|apud|apudonline)\b/.test(clean)) {
+      filteredLines.push({ lineNo, text: '' });
+      continue;
+    }
+    filteredLines.push({ lineNo, text: clean });
+  }
+
+  // Agrupa parágrafos mantendo a linha inicial de cada bloco
+  const paragraphs = [];
+  let curLines = [];
+  let curStartLine = 1;
+  for (const item of filteredLines) {
+    if (!item.text.trim()) {
+      if (curLines.length > 0) {
+        paragraphs.push({ line: curStartLine, text: curLines.join(' ') });
+        curLines = [];
+      }
+      continue;
+    }
+    if (curLines.length === 0) curStartLine = item.lineNo;
+    curLines.push(item.text.trim());
+  }
+  if (curLines.length > 0) {
+    paragraphs.push({ line: curStartLine, text: curLines.join(' ') });
+  }
+
+  const claims = [];
+  for (const para of paragraphs) {
+    // Divide sentenças preservando abreviações comuns (ex.: p., fig., et al., n.)
+    const protectedText = para.text
+      .replace(/\b(et\s+al|fig|tab|cap|sec|p|pp|n|no|vol|ed|cf|ex|sr|sra|prof|dr|dra|art|inc|par)\./gi, '$1__DOT__')
+      .replace(/(\d)\.(\d)/g, '$1__DOT__$2');
+
+    const sentences = protectedText
+      .split(/(?<=[.!?])\s+(?=[A-ZÀ-Ú"(\\]|\\(?:cite|textcite|citeonline))/)
+      .map(s => s.replace(/__DOT__/g, '.').trim())
+      .filter(s => s.length >= 20);
+
+    for (const sentence of sentences) {
+      const citedKeys = extractCitedKeysFromText(sentence);
+      const display = cleanClaimDisplayText(sentence);
+      if (display.length < 15) continue;
+
+      const triggers = [];
+      for (const pat of QUANTITATIVE_PATTERNS) {
+        const m = display.match(pat.re);
+        if (m) triggers.push(`${pat.label}:${m[0].trim()}`);
+      }
+      const causalMatch = display.match(CAUSAL_STRONG_RE);
+      const noveltyMatch = display.match(NOVELTY_RE);
+
+      let category = null;
+      let tier = null;
+
+      if (citedKeys.length > 0 && triggers.length > 0) {
+        category = 'CITED_QUANTITATIVE';
+        tier = 'ALTO_IMPACTO';
+      } else if (noveltyMatch) {
+        category = 'NOVELTY_CLAIM';
+        tier = 'ALTO_IMPACTO';
+        triggers.push(`ineditismo:${noveltyMatch[0].trim()}`);
+      } else if (citedKeys.length > 0 && causalMatch) {
+        category = 'CITED_CAUSAL_OR_STRONG';
+        tier = 'ALTO_IMPACTO';
+        triggers.push(`causal/forte:${causalMatch[0].trim()}`);
+      } else if (citedKeys.length > 0) {
+        category = 'CITED_GENERAL';
+        tier = 'PADRAO';
+      } else {
+        continue;
+      }
+
+      claims.push({
+        id: '',
+        file: relPath.replace(/\\/g, '/'),
+        line: para.line,
+        tier,
+        category,
+        citedKeys,
+        triggers,
+        text: display
+      });
+    }
+  }
+
+  return claims;
+}
+
+function extractVerifiableClaims(rootDir, opts = {}) {
+  const candidateFiles = [];
+  const resumoPath = path.join(rootDir, 'src', 'pre-textuais', 'resumo.tex');
+  if (fs.existsSync(resumoPath)) candidateFiles.push(resumoPath);
+
+  for (const sub of ['capitulos', 'projeto']) {
+    const dir = path.join(rootDir, 'src', sub);
+    if (!fs.existsSync(dir)) continue;
+    const files = fs.readdirSync(dir)
+      .filter(f => f.endsWith('.tex'))
+      .sort((a, b) => a.localeCompare(b))
+      .map(f => path.join(dir, f));
+    candidateFiles.push(...files);
+  }
+
+  const keyFilter = opts.keys && opts.keys.length > 0 ? new Set(opts.keys) : null;
+  const allClaims = [];
+  for (const file of candidateFiles) {
+    const rel = path.relative(rootDir, file).replace(/\\/g, '/');
+    const content = fs.readFileSync(file, 'utf-8');
+    const extracted = extractClaimsFromTex(content, rel);
+    for (const c of extracted) {
+      if (keyFilter && !c.citedKeys.some(k => keyFilter.has(k))) continue;
+      allClaims.push(c);
+    }
+  }
+
+  allClaims.forEach((c, idx) => {
+    c.id = `CLM-${String(idx + 1).padStart(3, '0')}`;
+  });
+
+  const summary = {
+    total: allClaims.length,
+    ALTO_IMPACTO: allClaims.filter(c => c.tier === 'ALTO_IMPACTO').length,
+    PADRAO: allClaims.filter(c => c.tier === 'PADRAO').length,
+    CITED_QUANTITATIVE: allClaims.filter(c => c.category === 'CITED_QUANTITATIVE').length,
+    CITED_CAUSAL_OR_STRONG: allClaims.filter(c => c.category === 'CITED_CAUSAL_OR_STRONG').length,
+    NOVELTY_CLAIM: allClaims.filter(c => c.category === 'NOVELTY_CLAIM').length,
+    CITED_GENERAL: allClaims.filter(c => c.category === 'CITED_GENERAL').length,
+    filesScanned: candidateFiles.length
+  };
+
+  return { summary, claims: allClaims };
+}
+
+function renderClaimsMarkdownReport(report) {
+  const lines = [];
+  lines.push('# Mapa de Afirmações Verificáveis (`check-refs --claims`)');
+  lines.push('');
+  lines.push(`- **Gerado em:** ${report.generatedAt}`);
+  lines.push(`- **Arquivos escaneados:** ${report.summary.filesScanned}`);
+  lines.push(`- **Total de afirmações mapeadas:** ${report.summary.total} (\`${report.summary.ALTO_IMPACTO}\` ALTO_IMPACTO | \`${report.summary.PADRAO}\` PADRAO)`);
+  lines.push('');
+  lines.push('> **Nota metodológica:** extração léxica offline (não garante cobertura semântica total). Audite **100% das linhas `ALTO_IMPACTO`** + amostra sentinela de **10% (mín. 5)** das linhas `PADRAO` seguindo `.agents/skills/bibliographic_research/references/auditoria-afirmacoes-e-fontes.md`.');
+  lines.push('');
+  lines.push('## Resumo');
+  lines.push('');
+  lines.push('| Categoria | Risco | Quantidade |');
+  lines.push('| :--- | :--- | ---: |');
+  lines.push(`| \`CITED_QUANTITATIVE\` | \`ALTO_IMPACTO\` | ${report.summary.CITED_QUANTITATIVE} |`);
+  lines.push(`| \`CITED_CAUSAL_OR_STRONG\` | \`ALTO_IMPACTO\` | ${report.summary.CITED_CAUSAL_OR_STRONG} |`);
+  lines.push(`| \`NOVELTY_CLAIM\` | \`ALTO_IMPACTO\` | ${report.summary.NOVELTY_CLAIM} |`);
+  lines.push(`| \`CITED_GENERAL\` | \`PADRAO\` | ${report.summary.CITED_GENERAL} |`);
+  lines.push('');
+  lines.push('## Afirmações Extraídas');
+  lines.push('');
+  lines.push('| ID | Local | Risco | Categoria | Chave(s) | Gatilho(s) | Trecho |');
+  lines.push('| :---: | :--- | :--- | :--- | :--- | :--- | :--- |');
+  for (const c of report.claims) {
+    const keys = c.citedKeys.join(', ') || '—';
+    const trig = c.triggers.join(', ').replace(/\|/g, '\\|') || '—';
+    const txt = c.text.replace(/\|/g, '\\|');
+    lines.push(`| ${c.id} | \`${c.file}:${c.line}\` | \`${c.tier}\` | \`${c.category}\` | ${keys} | ${trig} | ${txt} |`);
+  }
+  lines.push('');
+  return lines.join('\n');
+}
+
+function printClaimsHumanReport(report) {
+  console.log(`\n${C.bold}${C.cyan}=== Mapa de Afirmações Verificáveis (check-refs --claims) ===${C.reset}`);
+  console.log(`${C.gray}Arquivos escaneados: ${report.summary.filesScanned} | Total: ${report.summary.total} (${report.summary.ALTO_IMPACTO} ALTO_IMPACTO | ${report.summary.PADRAO} PADRAO)${C.reset}\n`);
+
+  const high = report.claims.filter(c => c.tier === 'ALTO_IMPACTO');
+  if (high.length > 0) {
+    console.log(`${C.yellow}${C.bold}[ALTO_IMPACTO — auditar 100%] (${high.length})${C.reset}`);
+    for (const c of high) {
+      const keys = c.citedKeys.length > 0 ? ` [${c.citedKeys.join(', ')}]` : '';
+      const trig = c.triggers.length > 0 ? ` (${c.triggers.join(', ')})` : '';
+      console.log(`  - ${C.bold}${c.id}${C.reset} ${c.category} ${c.file}:${c.line}${keys}${trig}`);
+      console.log(`    ${C.gray}↳ ${c.text.slice(0, 180)}${c.text.length > 180 ? '...' : ''}${C.reset}`);
+    }
+    console.log('');
+  } else {
+    console.log(`${C.green}[OK] Nenhuma afirmação quantitativa, causal forte ou de ineditismo detectada pelos padrões léxicos.${C.reset}\n`);
+  }
+
+  console.log(`${C.gray}[PADRAO — amostragem sentinela 10%, mín. 5]: ${report.summary.PADRAO} afirmação(ões) citada(s) geral(is).${C.reset}`);
+  console.log(`${C.gray}Aviso: extração léxica offline não garante cobertura semântica total; confira sempre o texto completo.${C.reset}`);
+  if (report.markdownPath) {
+    console.log(`${C.green}[OK]${C.reset} Mapa Markdown salvo em: ${report.markdownPath}`);
+  }
+  console.log('');
+}
+
+// ============================================================================
 // Formatação de Saída (Terminal, JSON e Markdown)
 // ============================================================================
 
@@ -1656,6 +1947,7 @@ function parseCliArgs(argv) {
     bib: null,
     citedOnly: false,
     keys: [],
+    claims: false,
     checkUrls: false,
     strict: false,
     json: false,
@@ -1670,6 +1962,7 @@ function parseCliArgs(argv) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') opts.help = true;
     else if (arg === '--cited-only') opts.citedOnly = true;
+    else if (arg === '--claims') opts.claims = true;
     else if (arg === '--check-urls') opts.checkUrls = true;
     else if (arg === '--strict') opts.strict = true;
     else if (arg === '--json') opts.json = true;
@@ -1710,6 +2003,7 @@ retratações e versões publicadas de preprints em src/referencias.bib
 Semantic Scholar opcional via S2_API_KEY).
 
 Opções:
+  --claims          Extrai afirmações verificáveis dos .tex (offline, sem rede) para auditoria Claim↔Fonte
   --bib=<caminho>   Caminho alternativo para o arquivo .bib (padrão: src/referencias.bib)
   --cited-only      Audita apenas chaves citadas em src/**/*.tex e slides/apresentacao.tex
   --key=<ch1,ch2>   Audita apenas chave(s) específica(s) (pode ser repetida)
@@ -1734,6 +2028,38 @@ async function main() {
   }
 
   const rootDir = process.cwd();
+
+  // Modo --claims: extração léxica offline de afirmações verificáveis (E1)
+  if (opts.claims) {
+    const { summary, claims } = extractVerifiableClaims(rootDir, { keys: opts.keys });
+    const report = {
+      schemaVersion: 1,
+      mode: 'claims',
+      generatedAt: new Date().toISOString(),
+      summary,
+      exitCode: 0,
+      markdownPath: null,
+      claims
+    };
+
+    if (opts.md) {
+      const outPath = opts.mdPath
+        ? path.resolve(rootDir, opts.mdPath)
+        : path.join(rootDir, 'src', 'build', 'check-refs-claims.md');
+      const outDir = path.dirname(outPath);
+      if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
+      fs.writeFileSync(outPath, renderClaimsMarkdownReport(report), 'utf-8');
+      report.markdownPath = path.relative(rootDir, outPath).replace(/\\/g, '/');
+    }
+
+    if (opts.json) {
+      console.log(JSON.stringify(report, null, 2));
+    } else {
+      printClaimsHumanReport(report);
+    }
+    process.exit(0);
+  }
+
   const bibPath = opts.bib ? path.resolve(rootDir, opts.bib) : path.join(rootDir, 'src', 'referencias.bib');
   if (!fs.existsSync(bibPath)) {
     console.error(`[ERRO] Arquivo .bib não encontrado: ${bibPath}`);
@@ -1811,6 +2137,8 @@ module.exports = {
   normalizeDoi,
   extractArxivId,
   normalizeVuFindRecord,
+  extractClaimsFromTex,
+  extractVerifiableClaims,
   summarizeResults
 };
 

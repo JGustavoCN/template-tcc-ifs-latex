@@ -1,6 +1,6 @@
 ---
 name: Inteligência de Banca Examinadora e Simulador de Arguição
-description: Orquestra pesquisa pública da banca (OpenAlex/ORCID/CrossRef), ingestão local do Lattes (sem CAPTCHA), sincronia com src/metadados.tex/Slides/Portal, cruzamento bibliográfico e simulação adversarial de defesa (auditar-slides, advogado-do-diabo, simular-banca, testar-narrativa).
+description: Orquestra pesquisa pública da banca (OpenAlex/ORCID/CrossRef), ingestão local do Lattes (sem CAPTCHA), sincronia com src/metadados.tex/Slides/Portal, cruzamento bibliográfico e simulação adversarial de defesa (auditar-slides, advogado-do-diabo, comite-banca, simular-banca, testar-narrativa).
 ---
 
 # Inteligência de Banca Examinadora (`banca_intelligence`)
@@ -52,11 +52,11 @@ Criar um fluxo único e ético que transforma os perfis públicos da banca exami
 
 ---
 
-## 4 Modos de Preparação para Defesa (IN nº 06/2024: 15–20 min)
+## 5 Modos de Preparação para Defesa (IN nº 06/2024: 15–20 min)
 
 Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*` (se houver), `slides/apresentacao.tex`, `slides/build/roteiro-fala.md` (gere antes com `.\make.bat slides-roteiro` / `make slides-roteiro`) e os capítulos em `src/capitulos/`. Consulte também [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) e a skill [`slide_deck_workflow`](../slide_deck_workflow/SKILL.md).
 
-> **Leitura obrigatória antes de `auditar-slides`, `advogado-do-diabo` ou `simular-banca`:** leia integralmente [`references/protocolo-adversarial.md`](./references/protocolo-adversarial.md) (8 dimensões de desafio, calibração por norma de graduação, âncoras tipadas, paridade de forma e protocolo anti-bajulação com limiar de concessão).
+> **Leitura obrigatória antes de `auditar-slides`, `advogado-do-diabo`, `comite-banca` ou `simular-banca`:** leia integralmente [`references/protocolo-adversarial.md`](./references/protocolo-adversarial.md) (8 dimensões de desafio, calibração por norma de graduação, âncoras tipadas, paridade de forma, protocolo anti-bajulação e comitê em 3 lentes).
 
 ### 1. `auditar-slides`
 - Execute `.\make.bat slides-check --strict` (ou `make slides-check ARGS="--strict"`) para validar layout, hyperlinks, `\slidefonte{...}` e cobertura/duração das `\note{...}` antes da revisão qualitativa.
@@ -68,12 +68,19 @@ Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*`
 - Percorre as **8 dimensões** (tese central, *cherry-picking*, viés de confirmação, cadeia lógica/causalidade, supergeneralização, alternativas ignoradas, pontos cegos de *stakeholders* e teste do "E daí?"), aplica a **9ª dimensão** (calibração por norma de TCC de graduação) e checa **premissas não examinadas (*frame-lock*)**.
 - Entrega o relatório padronizado (Forças genuínas → Contra-argumento mais forte → Tabelas `CRÍTICA` / `MAIOR` / `MENOR` com âncora tipada e confiança 1–5 → Alternativas → *Stakeholders* → Mapa para backups `B1..Bn`), podendo salvá-lo em `docs/banca/privado/` se o autor pedir.
 
-### 3. `simular-banca`
+### 3. `comite-banca`
+- Executa a **pré-avaliação completa do TCC em 3 lentes** (Seção 10 de [`references/protocolo-adversarial.md`](./references/protocolo-adversarial.md)) em modo **somente leitura**, sem Python e sem chaves externas:
+  - **Lente 1:** Metodologia, Dados e Solidez (+ 7 Modos de Falha de IA);
+  - **Lente 2:** Domínio Técnico e Revisão de Literatura (4 eixos de `bibliographic_research/references/auditoria-afirmacoes-e-fontes.md`);
+  - **Lente 3:** Advogado do Diabo, Contribuição, Ética/LGPD e Uso de IA (CNE/CP nº 1/2026).
+- Consolida tabela diagnóstica de **7 critérios (`1–4`)**, indicador formativo de prontidão (`PRONTO_PARA_BANCA` | `AJUSTES_MENORES_ANTES_DO_ENVIO` | `REVISAO_SUBSTANCIAL_RECOMENDADA`), consensos/divergências, top 5–8 perguntas prováveis e plano priorizado de ajustes.
+
+### 4. `simular-banca`
 - Simula uma arguição realista fazendo **1 pergunta por vez**, incorporando a persona técnica baseada **exclusivamente em evidências reais** do Lattes/OpenAlex do avaliador e cruzando com os pontos sensíveis registrados em `slides/build/roteiro-fala.md`.
 - Após cada resposta do autor, aplica o **Portão de Paridade de Forma** (avalia substância ancorada, sem penalizar fala simples nem premiar jargão vazio) e o **Protocolo Anti-Bajulação** de [`references/protocolo-adversarial.md`](./references/protocolo-adversarial.md):
   - Avalia **precisão conceitual/estatística/arquitetural**, **clareza** (meta: 45s–60s) e **uso de evidências** (tabela/quadro do TCC ou backup `B1..Bn`);
   - Pontua a réplica de **1 a 5** (`[REPLICA-BANCA: ...]`), exige `>= 4/5` para conceder (e `5/5` após concessão anterior), trata persistência como não evidência e emite alerta se a taxa de concessão passar de 50%.
 - Salva o resumo das lições aprendidas apenas em `docs/banca/privado/` se o usuário desejar.
 
-### 4. `testar-narrativa`
+### 5. `testar-narrativa`
 - Usa o orçamento de tempo extraído de `\note{...}` em `slides/build/roteiro-fala.md` (`slides-roteiro`) para avaliar se abertura, resultados, limitações, eventuais subprodutos auxiliares e recomendações institucionais soam coerentes, diplomáticos e cabem confortavelmente dentro de **15 a 20 minutos** (teto regulamentar da IN nº 06/2024, Art. 18, IV).

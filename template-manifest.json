@@ -57,6 +57,7 @@
         ".agents/skills/banca_intelligence/SKILL.md",
         ".agents/skills/banca_intelligence/references/protocolo-adversarial.md",
         ".agents/skills/bibliographic_research/SKILL.md",
+        ".agents/skills/bibliographic_research/references/auditoria-afirmacoes-e-fontes.md",
         ".agents/skills/change_review/SKILL.md",
         ".agents/skills/entrega_tcc/SKILL.md",
         ".agents/skills/entrega_tcc/references/modos-falha-ia-e-pos-banca.md",

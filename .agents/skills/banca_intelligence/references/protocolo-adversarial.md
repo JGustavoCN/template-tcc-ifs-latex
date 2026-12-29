@@ -219,3 +219,68 @@ Se identificada, registre-a na seção **Premissa Não Examinada** (e, se a tese
 ### 8. Recomendação para Slides de Backup (`B1..Bn`)
 - Achado #... → cobrir no Backup `B...` com tabela/evidência de `...`
 ```
+
+---
+
+## 10. Protocolo do Modo `comite-banca` (Pré-Avaliação em 3 Lentes + Síntese Consolidada)
+
+Use o modo `comite-banca` quando o autor quiser uma **pré-avaliação ampla do TCC antes de enviar o PDF à banca** — executada nativamente pelo agente em modo **somente leitura** (zero Python e zero chaves extras de API), sempre calibrada para **TCC de Graduação do IFS** ([IN nº 06/2024](../../../../docs/normas/in-06-2024-e-projeto-ifs.md)).
+
+### Entradas Analisadas
+- `src/pre-textuais/resumo.tex` e todos os capítulos ativos em `src/capitulos/*.tex` (ou `src/projeto/*.tex` em TCC 1);
+- `src/referencias.bib` (mais saída recente de `make check --strict` e `make check-refs`, se disponível);
+- `src/build/main.pdf` (opcional, para checar apresentação visual e fluidez final).
+
+### Execução das 3 Lentes Separadas
+Avalie cada lente **antes** de sintetizar o parecer consolidado (sequencialmente em blocos bem demarcados ou via subagentes somente leitura em paralelo quando o usuário pedir):
+
+1. **Lente 1 — Metodologia, Dados e Solidez:**
+   - Desenho metodológico, aderência entre problema, objetivos, procedimentos e resultados;
+   - Reprodutibilidade, métricas/baselines e verificação cruzada dos **7 Modos de Falha em Pesquisa Assistida por IA** (ver `entrega_tcc/references/modos-falha-ia-e-pos-banca.md`);
+   - Coerência verbal (futuro no TCC 1; passado no TCC 2).
+2. **Lente 2 — Domínio Técnico e Revisão de Literatura:**
+   - Profundidade técnica, coerência arquitetural e adequação das tecnologias/métricas escolhidas;
+   - Avaliação dos **4 eixos** do Referencial Teórico e Trabalhos Relacionados (`bibliographic_research/references/auditoria-afirmacoes-e-fontes.md`, Parte B): *Clareza*, *Profundidade*, *Conectividade/Síntese* e *Cobertura Bibliográfica*.
+3. **Lente 3 — Advogado do Diabo, Contribuição e Limitações:**
+   - Aplica as **8 dimensões**, a **9ª dimensão de calibração por norma de graduação** e o **contra-argumento mais forte** descritos nas Seções 3–8 deste documento;
+   - Revisa *stakeholders*, limitações declaradas, aspectos éticos, LGPD e conformidade com a **Resolução CNE/CP nº 1/2026** (Declaração de Uso de IA).
+
+> **Transparência:** separação de lentes no mesmo modelo ajuda a reduzir pontos cegos organizacionais, mas **não** substitui pareceres humanos independentes da banca real.
+
+### Síntese Consolidada — Formato de Saída
+
+```markdown
+## Pré-Avaliação do Comitê Simulado (`comite-banca`)
+
+> **Caráter formativo:** simulação de preparação pré-banca calibrada para TCC de graduação (IFS). Não substitui a orientação docente nem a avaliação oficial da banca examinadora.
+
+### 1. Diagnóstico pelos 7 Critérios (Escala 1–4)
+*(1 = Insuficiente | 2 = Regular | 3 = Bom | 4 = Excelente)*
+
+| Critério | Nota (1–4) | Justificativa ancorada (seção / tabela / quadro / ausência) |
+| :--- | :---: | :--- |
+| Originalidade e Recorte | | |
+| Qualidade Metodológica | | |
+| Clareza e Estrutura | | |
+| Relevância Prática / Acadêmica | | |
+| Solidez Técnica | | |
+| Apresentação ABNT / Visual | | |
+| Contribuição e Limitações | | |
+
+### 2. Indicador Formativo de Prontidão
+- **Status:** `PRONTO_PARA_BANCA` | `AJUSTES_MENORES_ANTES_DO_ENVIO` | `REVISAO_SUBSTANCIAL_RECOMENDADA`
+- **Síntese (1 parágrafo):** ...
+
+### 3. Consensos e Divergências entre as 3 Lentes
+- **Consensos:** ...
+- **Divergências / Trade-offs:** ...
+
+### 4. Aspectos Éticos, LGPD e Uso de IA (CNE/CP nº 1/2026)
+- [OK / Alerta + justificativa objetiva]
+
+### 5. Perguntas Prováveis da Banca (Top 5–8)
+1. ...
+
+### 6. Plano Priorizado de Ajustes Antes do Envio
+1. [Prioridade alta — arquivo/seção — impacto]
+```

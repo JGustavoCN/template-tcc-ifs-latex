@@ -294,6 +294,7 @@ if exist "%SRC_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SRC_DIR%\%BUILD_DIR%\*-SA
 if exist "%SRC_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SRC_DIR%\%BUILD_DIR%\previews" >nul 2>nul
 if exist "%SRC_DIR%\%BUILD_DIR%\.check-refs-cache.json" del /q "%SRC_DIR%\%BUILD_DIR%\.check-refs-cache.json" >nul 2>nul
 if exist "%SRC_DIR%\%BUILD_DIR%\check-refs-report.md" del /q "%SRC_DIR%\%BUILD_DIR%\check-refs-report.md" >nul 2>nul
+if exist "%SRC_DIR%\%BUILD_DIR%\check-refs-claims.md" del /q "%SRC_DIR%\%BUILD_DIR%\check-refs-claims.md" >nul 2>nul
 echo Limpeza total concluida.
 goto :eof
 
@@ -304,7 +305,7 @@ echo ========================================================
 echo   .\make.bat build           - Compila o LaTeX gerando o PDF final de forma enxuta.
 echo   .\make.bat figures         - Compila os diagramas .mmd em PDF em src\figuras\
 echo   .\make.bat check           - Executa o diagnostico de build, layout, geometria do PDF e ABNT.
-echo   .\make.bat check-refs      - Audita existencia real, DOIs e retratacoes em src\referencias.bib (--strict / --md).
+echo   .\make.bat check-refs      - Audita DOIs, retratacoes e afirmacoes (--claims / --strict / --md).
 echo   .\make.bat doctor          - Verifica todas as dependencias (LaTeX, Biber, Perl, Node, Poppler, Beamer).
 echo   .\make.bat preview         - Renderiza paginas do PDF em PNG (ex: .\make.bat preview 14 ou --issues).
 echo   .\make.bat slides          - Compila os slides Beamer da banca em slides\build\apresentacao.pdf.
