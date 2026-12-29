@@ -2400,6 +2400,10 @@ function buildPortal(options = {}) {
   const heroBadgesHtml = buildHeroBadgesHtml(meta);
   const authorLinksHtml = buildAuthorLinksHtml(meta);
   const heroActionsHtml = buildHeroActionsHtml(meta, stats, slides, repo);
+  const rawGoogleVerification = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  const googleVerificationMeta = rawGoogleVerification
+    ? `<meta name="google-site-verification" content="${escapeHtmlAttr(rawGoogleVerification)}">`
+    : '';
   const artifactsBarHtml = buildArtifactsBarHtml(meta);
   const resumoSectionHtml = buildResumoSectionHtml(preTextuais);
   const viewerSwitcherHtml = buildViewerSwitcherHtml(stats, slides);
@@ -2411,6 +2415,8 @@ function buildPortal(options = {}) {
   const citeAbntHtml = escapeHtml(citation.abnt);
 
   templateHtml = templateHtml
+    .replace('  <!-- {{GOOGLE_VERIFICATION_META}} -->\n', () => (googleVerificationMeta ? `  ${googleVerificationMeta}\n` : ''))
+    .replace('<!-- {{GOOGLE_VERIFICATION_META}} -->', () => googleVerificationMeta)
     .replace('<!-- {{ACADEMIC_SEO_META}} -->', () => academicSeo)
     .replace('<!-- {{SSR_HERO_INSTITUTION_LOGO}} -->', () => heroInstitutionLogoHtml)
     .replace('<!-- {{NAV_BANCA_LINK}} -->', () => navBancaLink)

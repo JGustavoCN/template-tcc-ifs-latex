@@ -63,6 +63,7 @@ jobs:
       - name: Prepare Files for GitHub Pages
         env:
           PAGES_URL: ${{ vars.PAGES_URL }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
         run: |
           mkdir -p public
           cp src/main.pdf public/main.pdf

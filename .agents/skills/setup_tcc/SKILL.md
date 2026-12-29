@@ -44,6 +44,7 @@ node scripts/init_project.js --modo=final --titulo="..." --autor="..." --orienta
   ```
 - **Capa de compartilhamento (`og-cover.png`, `1200×630`):** gerada automaticamente a partir de `src/metadados.tex` (ou coloque override manual em `web/og-cover.png`).
 - **URL canônica / Domínio customizado:** se usar domínio próprio no GitHub Pages, salve o hostname em `web/CNAME` (ou configure a variável `PAGES_URL` em *Settings → Secrets and variables → Actions → Variables*).
+- **Google Search Console (opcional):** para verificar propriedade sem editar `web/template.html`, cadastre o token (somente o valor de `content="..."`) na variável de repositório `GOOGLE_SITE_VERIFICATION` em *Actions → Variables*.
 
 ### Passo 4 — Declaração de Uso de IA e Estilo de Cabeçalho
 - **Declaração de Uso de IA (Resolução CNE/CP nº 1/2026):**
