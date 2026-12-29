@@ -1,11 +1,22 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('tcc-portal-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
+  </script>
   <title>{{TITULO}} — {{AUTOR}} | {{INSTITUICAO_SIGLA}} {{CAMPUS_NOME}}</title>
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="author" content="{{AUTOR}}">
+  <meta name="generator" content="Template TCC IFS (LaTeX) v3.0 — https://github.com/JGustavoCN/template-tcc-ifs-latex">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="{{PAGES_URL}}">
 
@@ -38,67 +49,217 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&family=PT+Sans:wght@400;700&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-heading: 'Plus Jakarta Sans', var(--font-body);
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color-scheme: light dark;
 
-      /* Dark Theme (Padrão Institucional Sofisticado) */
-      --bg-base: #090d16;
-      --bg-hero: #0f172a;
-      --bg-surface: rgba(15, 23, 42, 0.92);
-      --bg-card: #111a2e;
-      --bg-card-alt: #0d1527;
-      --border-subtle: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --border-hover: rgba(16, 185, 129, 0.45);
-      --text-main: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --text-dim: #94a3b8;
-      --primary: #10b981;
-      --primary-hover: #34d399;
-      --on-primary: #022c22;
-      --primary-soft: rgba(16, 185, 129, 0.12);
-      --primary-border: rgba(16, 185, 129, 0.34);
-      --primary-glow: rgba(16, 185, 129, 0.22);
-      --accent: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --accent-border: rgba(59, 130, 246, 0.35);
-      --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.55);
-      --topbar-height: 60px;
-      --container-max: 1360px;
+      /* Vozes tipográficas editoriais (DESIGN.md) */
+      --font-editorial: 'Gelasio', Georgia, 'Times New Roman', serif;
+      --font-body: 'PT Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      /* Verde institucional do IFS (usado com sobriedade) */
+      --ifs-green: #359830;
+
+      /* Tokens brutos Claro (Editorial Paper) */
+      --bg-base-light: #F3F6F2;
+      --bg-surface-light: #FAFBF9;
+      --bg-subtle-light: #EBF3EB;
+      --bg-elevated-light: #DDE5DD;
+      --text-main-light: #161D19;
+      --text-secondary-light: #2C352F;
+      --text-muted-light: #414943;
+      --primary-light: #006E0C;
+      --primary-hover-light: #005306;
+      --on-primary-light: #FFFFFF;
+      --primary-soft-light: #E9F4E0;
+      --on-primary-soft-light: #005306;
+      --phase-bg-light: #EFF6FF;
+      --phase-fg-light: #1E3A8A;
+      --phase-border-light: #BFDBFE;
+      --status-bg-light: #FEF3C7;
+      --status-fg-light: #7A4500;
+      --status-border-light: #FCD34D;
+      --border-subtle-light: #C0C9C1;
+      --border-control-light: #717973;
+      --shadow-paper-light: 0 1px 3px rgba(22, 29, 25, 0.06), 0 8px 24px rgba(22, 29, 25, 0.05);
+      --scrollbar-thumb-light: #717973;
+      --scrollbar-track-light: #EBF3EB;
+
+      /* Tokens brutos Escuro (Deep Slate-Forest Editorial — zero neon) */
+      --bg-base-dark: #111613;
+      --bg-surface-dark: #161D19;
+      --bg-subtle-dark: #1E2621;
+      --bg-elevated-dark: #2B322D;
+      --text-main-dark: #EBF3EB;
+      --text-secondary-dark: #D5DDD6;
+      --text-muted-dark: #C0C9C1;
+      --primary-dark: #79DD6B;
+      --primary-hover-dark: #94EA87;
+      --on-primary-dark: #002201;
+      --primary-soft-dark: #005306;
+      --on-primary-soft-dark: #CAFFBB;
+      --phase-bg-dark: #172554;
+      --phase-fg-dark: #BFDBFE;
+      --phase-border-dark: #3B82F6;
+      --status-bg-dark: #451A03;
+      --status-fg-dark: #FDE68A;
+      --status-border-dark: #B45309;
+      --border-subtle-dark: #2F3832;
+      --border-control-dark: #8B938C;
+      --shadow-paper-dark: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
+      --scrollbar-thumb-dark: #6E7770;
+      --scrollbar-track-dark: #1E2621;
+
+      /* Padrão inicial (fallback caso light-dark() não exista) */
+      --bg-base: var(--bg-base-light);
+      --bg-surface: var(--bg-surface-light);
+      --bg-subtle: var(--bg-subtle-light);
+      --bg-elevated: var(--bg-elevated-light);
+      --text-main: var(--text-main-light);
+      --text-secondary: var(--text-secondary-light);
+      --text-muted: var(--text-muted-light);
+      --primary: var(--primary-light);
+      --primary-hover: var(--primary-hover-light);
+      --on-primary: var(--on-primary-light);
+      --primary-soft: var(--primary-soft-light);
+      --on-primary-soft: var(--on-primary-soft-light);
+      --phase-bg: var(--phase-bg-light);
+      --phase-fg: var(--phase-fg-light);
+      --phase-border: var(--phase-border-light);
+      --status-bg: var(--status-bg-light);
+      --status-fg: var(--status-fg-light);
+      --status-border: var(--status-border-light);
+      --border-subtle: var(--border-subtle-light);
+      --border-control: var(--border-control-light);
+      --shadow-paper: var(--shadow-paper-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+
+      --topbar-height: 64px;
+      --container-max: 1280px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --motion-fast: 150ms ease-out;
     }
 
-    [data-theme="light"] {
-      --bg-base: #f8fafc;
-      --bg-hero: #ffffff;
-      --bg-surface: rgba(255, 255, 255, 0.94);
-      --bg-card: #ffffff;
-      --bg-card-alt: #f1f5f9;
-      --border-subtle: rgba(15, 23, 42, 0.09);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --border-hover: rgba(5, 150, 105, 0.45);
-      --text-main: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #475569;
-      --text-dim: #475569;
-      --primary: #047857;
-      --primary-hover: #065f46;
-      --on-primary: #ffffff;
-      --primary-soft: rgba(5, 150, 105, 0.09);
-      --primary-border: rgba(5, 150, 105, 0.28);
-      --primary-glow: rgba(5, 150, 105, 0.16);
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.09);
-      --accent-border: rgba(37, 99, 235, 0.26);
-      --shadow-card: 0 10px 28px -18px rgba(15, 23, 42, 0.22);
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-base: var(--bg-base-dark);
+        --bg-surface: var(--bg-surface-dark);
+        --bg-subtle: var(--bg-subtle-dark);
+        --bg-elevated: var(--bg-elevated-dark);
+        --text-main: var(--text-main-dark);
+        --text-secondary: var(--text-secondary-dark);
+        --text-muted: var(--text-muted-dark);
+        --primary: var(--primary-dark);
+        --primary-hover: var(--primary-hover-dark);
+        --on-primary: var(--on-primary-dark);
+        --primary-soft: var(--primary-soft-dark);
+        --on-primary-soft: var(--on-primary-soft-dark);
+        --phase-bg: var(--phase-bg-dark);
+        --phase-fg: var(--phase-fg-dark);
+        --phase-border: var(--phase-border-dark);
+        --status-bg: var(--status-bg-dark);
+        --status-fg: var(--status-fg-dark);
+        --status-border: var(--status-border-dark);
+        --border-subtle: var(--border-subtle-dark);
+        --border-control: var(--border-control-dark);
+        --shadow-paper: var(--shadow-paper-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+      }
     }
 
-    * {
+    /* Sincronia explícita com <meta name="color-scheme"> (Modern Web Guidance: dark-mode-toggle) */
+    :root:has(> head > meta[name="color-scheme"][content="light"]),
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg-base: var(--bg-base-light);
+      --bg-surface: var(--bg-surface-light);
+      --bg-subtle: var(--bg-subtle-light);
+      --bg-elevated: var(--bg-elevated-light);
+      --text-main: var(--text-main-light);
+      --text-secondary: var(--text-secondary-light);
+      --text-muted: var(--text-muted-light);
+      --primary: var(--primary-light);
+      --primary-hover: var(--primary-hover-light);
+      --on-primary: var(--on-primary-light);
+      --primary-soft: var(--primary-soft-light);
+      --on-primary-soft: var(--on-primary-soft-light);
+      --phase-bg: var(--phase-bg-light);
+      --phase-fg: var(--phase-fg-light);
+      --phase-border: var(--phase-border-light);
+      --status-bg: var(--status-bg-light);
+      --status-fg: var(--status-fg-light);
+      --status-border: var(--status-border-light);
+      --border-subtle: var(--border-subtle-light);
+      --border-control: var(--border-control-light);
+      --shadow-paper: var(--shadow-paper-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]),
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: var(--bg-base-dark);
+      --bg-surface: var(--bg-surface-dark);
+      --bg-subtle: var(--bg-subtle-dark);
+      --bg-elevated: var(--bg-elevated-dark);
+      --text-main: var(--text-main-dark);
+      --text-secondary: var(--text-secondary-dark);
+      --text-muted: var(--text-muted-dark);
+      --primary: var(--primary-dark);
+      --primary-hover: var(--primary-hover-dark);
+      --on-primary: var(--on-primary-dark);
+      --primary-soft: var(--primary-soft-dark);
+      --on-primary-soft: var(--on-primary-soft-dark);
+      --phase-bg: var(--phase-bg-dark);
+      --phase-fg: var(--phase-fg-dark);
+      --phase-border: var(--phase-border-dark);
+      --status-bg: var(--status-bg-dark);
+      --status-fg: var(--status-fg-dark);
+      --status-border: var(--status-border-dark);
+      --border-subtle: var(--border-subtle-dark);
+      --border-control: var(--border-control-dark);
+      --shadow-paper: var(--shadow-paper-dark);
+      --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      --scrollbar-track: var(--scrollbar-track-dark);
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg-base: light-dark(var(--bg-base-light), var(--bg-base-dark));
+        --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+        --bg-subtle: light-dark(var(--bg-subtle-light), var(--bg-subtle-dark));
+        --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+        --text-main: light-dark(var(--text-main-light), var(--text-main-dark));
+        --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --primary: light-dark(var(--primary-light), var(--primary-dark));
+        --primary-hover: light-dark(var(--primary-hover-light), var(--primary-hover-dark));
+        --on-primary: light-dark(var(--on-primary-light), var(--on-primary-dark));
+        --primary-soft: light-dark(var(--primary-soft-light), var(--primary-soft-dark));
+        --on-primary-soft: light-dark(var(--on-primary-soft-light), var(--on-primary-soft-dark));
+        --phase-bg: light-dark(var(--phase-bg-light), var(--phase-bg-dark));
+        --phase-fg: light-dark(var(--phase-fg-light), var(--phase-fg-dark));
+        --phase-border: light-dark(var(--phase-border-light), var(--phase-border-dark));
+        --status-bg: light-dark(var(--status-bg-light), var(--status-bg-dark));
+        --status-fg: light-dark(var(--status-fg-light), var(--status-fg-dark));
+        --status-border: light-dark(var(--status-border-light), var(--status-border-dark));
+        --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+        --border-control: light-dark(var(--border-control-light), var(--border-control-dark));
+        --shadow-paper: light-dark(var(--shadow-paper-light), var(--shadow-paper-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+      }
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -106,53 +267,99 @@
 
     html {
       scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--topbar-height) + 18px);
+      scroll-padding-top: calc(var(--topbar-height) + 20px);
+      accent-color: var(--primary);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
 
     body {
       font-family: var(--font-body);
+      font-size-adjust: from-font;
       background-color: var(--bg-base);
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       line-height: 1.55;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color var(--motion-fast), color var(--motion-fast);
     }
 
-    /* Skip link acessível */
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    /* Utilitário visualmente oculto acessível */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Foco visível acessível (WCAG 2.4.7 / 1.4.11) */
+    :where(a:any-link, button, input, [role="tab"]):focus-visible {
+      outline: 2.5px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Skip link */
     .skip-link {
-      position: absolute;
-      left: -9999px;
+      position: fixed;
       top: 0;
-      z-index: 100;
+      left: 0;
+      z-index: 120;
       background: var(--primary);
       color: var(--on-primary);
-      padding: 0.6rem 1rem;
-      border-radius: 0 0 8px 0;
+      padding: 0.65rem 1rem;
+      border-radius: 0 0 var(--radius-sm) 0;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.875rem;
       text-decoration: none;
     }
-    .skip-link:focus {
-      left: 0;
+    .skip-link:not(:focus) {
+      clip-path: inset(50%);
+      height: 1px;
+      width: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 0;
     }
 
-    /* Topbar Sticky */
+    /* Scrollbar fallback WebKit antigo */
+    @supports not (scrollbar-color: auto) {
+      .toc-list { scrollbar-width: auto; }
+      .toc-list::-webkit-scrollbar { width: 10px; height: 10px; }
+      .toc-list::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+      .toc-list::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+    }
+
+    /* Topbar Institucional Sticky */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      height: var(--topbar-height);
       background: var(--bg-surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 3px rgba(22, 29, 25, 0.05);
+    }
+
+    .topbar::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 4px;
+      background: var(--ifs-green);
     }
 
     .topbar-inner {
       max-width: var(--container-max);
-      height: 100%;
+      height: var(--topbar-height);
       margin: 0 auto;
       padding: 0 1.25rem;
       display: flex;
@@ -164,325 +371,392 @@
     .brand-link {
       display: inline-flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
       text-decoration: none;
       color: var(--text-main);
-      min-width: 0;
       flex-shrink: 0;
     }
 
     .brand-logo {
       width: 34px;
       height: 34px;
-      border-radius: 8px;
+      border-radius: 7px;
       display: block;
       flex-shrink: 0;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
     }
 
     .brand-badge {
       display: inline-flex;
       align-items: center;
-      padding: 0.2rem 0.6rem;
+      gap: 0.35rem;
+      padding: 0.22rem 0.65rem;
       background: var(--primary-soft);
-      border: 1px solid var(--primary-border);
+      border: 1px solid var(--border-subtle);
       border-radius: 9999px;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: var(--primary);
+      color: var(--on-primary-soft);
       text-transform: uppercase;
       letter-spacing: 0.04em;
       white-space: nowrap;
+      line-height: 1.2;
     }
 
     .badge-phase {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
+      background: var(--phase-bg);
+      border-color: var(--phase-border);
+      color: var(--phase-fg);
     }
 
     .badge-status {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #f59e0b;
-    }
-    [data-theme="light"] .badge-status {
-      color: #b45309;
+      background: var(--status-bg);
+      border-color: var(--status-border);
+      color: var(--status-fg);
     }
 
     .section-nav {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
+      gap: 0.15rem;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .section-nav::-webkit-scrollbar {
-      display: none;
-    }
+    .section-nav::-webkit-scrollbar { display: none; }
 
     .section-nav a {
       text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 700;
       color: var(--text-muted);
-      padding: 0.38rem 0.65rem;
-      border-radius: 7px;
+      padding: 0.42rem 0.68rem;
+      border-radius: var(--radius-sm);
       white-space: nowrap;
-      transition: color 0.15s ease, background-color 0.15s ease;
+      transition: color var(--motion-fast), background-color var(--motion-fast);
     }
     .section-nav a:hover {
-      color: var(--text-main);
-      background: var(--primary-soft);
+      color: var(--primary);
+      background: var(--bg-subtle);
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.42rem;
       flex-shrink: 0;
     }
 
-    /* Botões */
+    /* Botões (min 24px/36px target size — WCAG 2.5.8) */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.42rem;
-      padding: 0.48rem 0.9rem;
-      border-radius: 8px;
+      gap: 0.4rem;
+      min-block-size: 38px;
+      padding: 0.48rem 0.92rem;
+      border-radius: var(--radius-sm);
       font-family: var(--font-body);
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 700;
       line-height: 1.2;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
       white-space: nowrap;
+      transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
     }
 
     .btn-primary {
       background: var(--primary);
       color: var(--on-primary);
-      box-shadow: 0 6px 18px -6px var(--primary-glow);
+      border-color: var(--primary);
     }
     .btn-primary:hover {
       background: var(--primary-hover);
-      transform: translateY(-1px);
+      border-color: var(--primary-hover);
     }
 
     .btn-secondary {
-      background: var(--bg-card);
+      background: var(--bg-surface);
       color: var(--text-main);
-      border-color: var(--border-subtle);
+      border-color: var(--border-control);
     }
     .btn-secondary:hover {
-      border-color: var(--border-hover);
-      background: var(--bg-card-alt);
-      transform: translateY(-1px);
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+      color: var(--primary);
     }
 
     .btn-sm {
-      padding: 0.36rem 0.7rem;
-      font-size: 0.76rem;
+      min-block-size: 34px;
+      padding: 0.34rem 0.72rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-copy[data-copied] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--on-primary-soft);
     }
 
     .btn-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
+      min-inline-size: 36px;
+      min-block-size: 36px;
+      padding: 0 0.55rem;
+      gap: 0.35rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-control);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      transition: color var(--motion-fast), border-color var(--motion-fast), background-color var(--motion-fast);
     }
     .btn-icon:hover {
-      color: var(--text-main);
-      border-color: var(--border-strong);
-      background: var(--bg-card);
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--bg-subtle);
     }
 
-    /* Hero Editorial Acadêmico (100% SSR) */
-    .hero-section {
-      background: linear-gradient(180deg, var(--bg-hero) 0%, var(--bg-base) 100%);
-      border-bottom: 1px solid var(--border-subtle);
-      position: relative;
+    /* Rótulo/ícone do botão de tema gerenciado por CSS sem depender só de JS */
+    .theme-icon-sun,
+    .theme-icon-moon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
     }
-    .hero-section::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: linear-gradient(180deg, #359830 0%, #10b981 100%);
-    }
+    .theme-icon-sun { display: none; }
+    .theme-icon-moon { display: block; }
 
-    .hero-inner {
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-icon-sun { display: block; }
+      :root:not([data-theme="light"]) .theme-icon-moon { display: none; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun,
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon,
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-sun,
+    :root[data-theme="light"] .theme-icon-sun { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-moon,
+    :root[data-theme="light"] .theme-icon-moon { display: block; }
+
+    /* Container Principal */
+    .portal-main {
       max-width: var(--container-max);
       margin: 0 auto;
-      padding: 2.25rem 1.25rem 2rem;
+      padding: 2rem 1.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* Superfícies editoriais (tonal layering + hairline border) */
+    .content-card,
+    .sidebar-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1.6rem;
+    }
+
+    /* Seção 1: Hero em Vitrine de 2 Colunas (Direção 2 + tipografia Direção 1) */
+    .hero-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--ifs-green);
+      border-radius: var(--radius-md);
+      padding: 2rem 2rem 1.85rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .hero-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      min-width: 0;
     }
 
     .hero-badges {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
+      gap: 0.45rem;
     }
 
     .thesis-title {
-      font-family: var(--font-heading);
-      font-size: clamp(1.55rem, 3vw, 2.35rem);
-      font-weight: 800;
-      line-height: 1.2;
+      font-family: var(--font-editorial);
+      font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.18;
       letter-spacing: -0.02em;
       color: var(--text-main);
-      max-width: 980px;
-      margin-bottom: 0.95rem;
+      margin-top: 0.1rem;
     }
 
     .hero-byline {
-      font-size: 0.95rem;
+      font-size: 1rem;
       color: var(--text-secondary);
       display: flex;
       flex-wrap: wrap;
-      gap: 0.35rem 0.9rem;
-      margin-bottom: 0.45rem;
+      gap: 0.3rem 1.1rem;
+      line-height: 1.45;
     }
     .hero-byline strong {
       color: var(--text-main);
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .inline-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      vertical-align: -2px;
+    }
+
+    .author-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+      margin-top: 0.1rem;
     }
 
     .hero-institution {
-      font-size: 0.86rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-bottom: 1.15rem;
-    }
-
-    .hero-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.35rem;
-      list-style: none;
-    }
-
-    .metric-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.3rem 0.7rem;
-      border-radius: 9999px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-    .metric-pill strong {
-      color: var(--text-main);
-      font-weight: 700;
+      line-height: 1.45;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.55rem;
+      margin-top: 0.35rem;
+    }
+
+    /* Painel Lateral do Hero (Métricas 2x2 + Artefatos) */
+    .hero-panel {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .hero-panel-title {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .hero-metrics {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+    }
+
+    .metric-pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.72rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.38;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+    }
+    .metric-pill strong {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
     .artifacts-bar {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 1.1rem;
-      padding-top: 1rem;
-      border-top: 1px dashed var(--border-subtle);
+      flex-direction: column;
+      gap: 0.45rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
     }
 
     .artifacts-bar-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-dim);
-      margin-right: 0.25rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
     }
 
     .artifact-pill {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 0.45rem;
-      padding: 0.34rem 0.7rem;
-      border-radius: 8px;
+      gap: 0.5rem;
+      padding: 0.48rem 0.68rem;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
+      background: var(--bg-surface);
       color: var(--text-main);
       text-decoration: none;
-      font-size: 0.78rem;
-      font-weight: 600;
-      transition: border-color 0.16s ease, transform 0.15s ease;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: border-color var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast);
     }
     .artifact-pill:hover {
       border-color: var(--primary);
-      transform: translateY(-1px);
+      background: var(--bg-subtle);
+      color: var(--primary);
     }
 
     .artifact-type {
-      font-size: 0.66rem;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
       text-transform: uppercase;
-      color: var(--primary);
+      color: var(--on-primary-soft);
       background: var(--primary-soft);
-      padding: 0.12rem 0.4rem;
+      padding: 0.14rem 0.44rem;
       border-radius: 4px;
+      flex-shrink: 0;
     }
 
-    /* Grid Editorial 2 Colunas (Desktop) -> 1 Coluna (Tablet/Mobile) */
-    .editorial-container {
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: 1.75rem 1.25rem 3rem;
+    /* Seção 2: Resumo/Abstract (7/12) e Sumário Filtrável (5/12) com altura sincronizada */
+    .overview-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
       gap: 1.5rem;
-      align-items: start;
+      align-items: stretch;
     }
 
-    .primary-col {
+    #sumario.sidebar-card {
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
-      min-width: 0;
-    }
-
-    .sidebar-col {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-      position: sticky;
-      top: calc(var(--topbar-height) + 1rem);
-      min-width: 0;
-    }
-
-    .content-card,
-    .sidebar-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 1.35rem 1.45rem;
-      box-shadow: var(--shadow-card);
-    }
-
-    .sidebar-card {
-      padding: 1.15rem 1.2rem;
+      min-height: 0;
     }
 
     .card-header {
@@ -491,87 +765,250 @@
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      margin-bottom: 0.9rem;
+      margin-bottom: 1rem;
     }
 
     .card-title {
-      font-family: var(--font-heading);
-      font-size: 1.12rem;
-      font-weight: 700;
+      font-family: var(--font-editorial);
+      font-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.65rem);
+      font-weight: 600;
       color: var(--text-main);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
     }
 
     .sidebar-title {
-      font-family: var(--font-heading);
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
+      font-family: var(--font-editorial);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
     }
 
     .count-badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--bg-card-alt);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
       border: 1px solid var(--border-subtle);
-      padding: 0.16rem 0.5rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 9999px;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Resumo & Abstract (100% visíveis em HTML SSR) */
+    /* Prosa Editorial do Resumo & Abstract */
     .abstract-prose {
-      font-size: 0.94rem;
-      line-height: 1.7;
-      color: var(--text-secondary);
-      text-align: justify;
+      font-family: var(--font-editorial);
+      font-size: 1.03rem;
+      line-height: 1.72;
+      color: var(--text-main);
+      text-wrap: pretty;
       hyphens: auto;
+      max-width: 68ch;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .chip-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     .chip-list {
       list-style: none;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.42rem;
-      margin-top: 0.85rem;
+      gap: 0.38rem;
     }
 
     .chip {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--on-primary-soft);
       background: var(--primary-soft);
-      border: 1px solid var(--primary-border);
+      border: 1px solid var(--border-subtle);
       border-radius: 9999px;
-      padding: 0.22rem 0.65rem;
+      padding: 0.18rem 0.62rem;
     }
 
     .abstract-en {
-      margin-top: 1.25rem;
-      padding-top: 1.15rem;
+      margin-top: 1.4rem;
+      padding-top: 1.25rem;
       border-top: 1px solid var(--border-subtle);
     }
 
     .subcard-title {
-      font-family: var(--font-heading);
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-family: var(--font-editorial);
+      font-size: 1.2rem;
+      font-weight: 600;
       color: var(--text-main);
       margin-bottom: 0.55rem;
     }
 
-    /* Leitor PDF Integrado */
+    /* Sumário Navegável + Filtro */
+    .toc-search-wrap {
+      position: relative;
+      margin-bottom: 0.85rem;
+    }
+
+    .toc-search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .toc-search-input {
+      width: 100%;
+      min-block-size: 38px;
+      padding: 0.48rem 2.1rem 0.48rem 2.2rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-control);
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      transition: border-color var(--motion-fast), background-color var(--motion-fast);
+    }
+    .toc-search-input::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+    .toc-search-input:focus-visible {
+      border-color: var(--primary);
+      background: var(--bg-surface);
+    }
+
+    .toc-search-clear {
+      position: absolute;
+      right: 0.35rem;
+      top: 50%;
+      transform: translateY(-50%);
+      min-inline-size: 28px;
+      min-block-size: 28px;
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.15rem;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .toc-search-clear.visible { display: inline-flex; }
+    .toc-search-clear:hover { color: var(--text-main); background: var(--bg-subtle); }
+
+    .toc-scroll-shell {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 210px;
+    }
+
+    .toc-list {
+      position: absolute;
+      inset: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .toc-list > li {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .toc-list > li:last-child {
+      border-bottom: none;
+    }
+
+    .toc-part {
+      padding: 0.7rem 0.35rem 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: var(--bg-base);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.45rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      line-height: 1.36;
+      transition: background-color var(--motion-fast), color var(--motion-fast);
+    }
+    .toc-item:hover {
+      background: var(--bg-subtle);
+      color: var(--primary);
+    }
+    .toc-item.chapter,
+    .toc-item.appendix {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .toc-item.appendix {
+      border-left: 3px solid var(--ifs-green);
+      padding-left: 0.6rem;
+    }
+    .toc-item.section {
+      padding-left: 1.25rem;
+      font-size: 0.84rem;
+    }
+    .toc-item.subsection {
+      padding-left: 2rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .toc-page {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .toc-empty {
+      padding: 1rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      border-bottom: none !important;
+    }
+
+    /* Seção 3: Leitor de Documento Completo (largura total 88dvh) */
     .viewer-card {
       padding: 0;
       overflow: hidden;
+      box-shadow: var(--shadow-paper);
     }
 
     .viewer-toolbar {
-      padding: 0.85rem 1.2rem;
-      background: var(--bg-card-alt);
+      padding: 0.9rem 1.3rem;
+      background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -584,52 +1021,65 @@
     .viewer-toolbar-right {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
       flex-wrap: wrap;
     }
 
+    /* Tabs acessíveis (Modern Web Guidance: indicador por forma + cor) */
     .doc-switcher {
       display: inline-flex;
       align-items: center;
-      gap: 0.2rem;
+      gap: 0.15rem;
       padding: 0.2rem;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-sm);
     }
 
     .doc-switch-btn {
+      position: relative;
       border: none;
       background: transparent;
       color: var(--text-muted);
       font-family: var(--font-body);
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 0.34rem 0.7rem;
-      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      min-block-size: 30px;
+      padding: 0.3rem 0.78rem;
+      border-radius: 4px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.16s ease, color 0.16s ease;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--motion-fast), color var(--motion-fast);
     }
-    .doc-switch-btn.active {
-      background: var(--primary);
-      color: var(--on-primary);
+    .doc-switch-btn:hover {
+      color: var(--text-main);
+    }
+    .doc-switch-btn[aria-selected="true"] {
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+    }
+    .doc-switch-btn[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      inset: auto 0.45rem 0;
+      border-block-end: 2.5px solid var(--primary);
     }
 
     .pdf-viewport {
       display: block;
       width: 100%;
       height: 88vh;
+      height: 88dvh;
       min-height: 680px;
       border: none;
-      background: #525659;
+      background: var(--bg-elevated);
     }
 
-    /* Estado de tela cheia do leitor */
     .viewer-card.is-fullscreen {
       position: fixed;
       inset: 0;
-      z-index: 90;
+      z-index: 95;
       border-radius: 0;
       border: none;
       display: flex;
@@ -642,40 +1092,40 @@
       min-height: 0;
     }
 
-    /* Card Mobile Nativo (evita iframe travado em iOS/Android) */
+    /* Card Nativo Mobile (<= 768px — sem iframe travado) */
     .mobile-pdf-card {
       display: none;
-      padding: 1.5rem 1.25rem;
+      padding: 1.75rem 1.25rem;
       text-align: center;
       flex-direction: column;
       align-items: center;
       gap: 0.85rem;
-      background: var(--bg-card);
+      background: var(--bg-surface);
     }
 
     .mobile-pdf-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
       background: var(--primary-soft);
-      border: 1px solid var(--primary-border);
-      color: var(--primary);
+      border: 1px solid var(--border-subtle);
+      color: var(--on-primary-soft);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .mobile-pdf-title {
-      font-family: var(--font-heading);
-      font-size: 1rem;
+      font-family: var(--font-editorial);
+      font-size: 1.2rem;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .mobile-pdf-meta {
-      font-size: 0.84rem;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      max-width: 36ch;
+      max-width: 34ch;
     }
 
     .mobile-pdf-actions {
@@ -683,18 +1133,112 @@
       flex-direction: column;
       gap: 0.55rem;
       width: 100%;
-      max-width: 320px;
+      max-width: 340px;
+    }
+    .mobile-pdf-actions .btn { width: 100%; }
+
+    /* Seção 4: Banca Examinadora (grade horizontal 3 colunas no desktop) */
+    #banca.sidebar-card {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+      padding: 1.5rem 1.6rem;
+    }
+    #banca .card-header {
+      grid-column: 1 / -1;
+      margin-bottom: 0.15rem;
+    }
+    #banca .member-card + .member-card {
+      margin-top: 0;
     }
 
-    .mobile-pdf-actions .btn {
-      width: 100%;
+    .member-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--ifs-green);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
     }
 
-    /* Seção Como Citar */
+    .member-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+    }
+
+    .member-role {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+
+    .member-name {
+      font-family: var(--font-editorial);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .member-meta {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .member-area {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.38;
+    }
+
+    .member-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-top: 0.45rem;
+    }
+
+    .mini-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 0.24rem 0.6rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-control);
+      background: var(--bg-surface);
+      transition: border-color var(--motion-fast), background-color var(--motion-fast);
+    }
+    .mini-link:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+    }
+
+    /* Seção 5: Como Citar (7/12) + Ficha Técnica (5/12) */
+    .reference-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
     .cite-grid {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 1.1rem;
     }
 
     .cite-block-head {
@@ -706,7 +1250,7 @@
     }
 
     .cite-block-label {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-secondary);
       text-transform: uppercase;
@@ -714,12 +1258,12 @@
     }
 
     .cite-box {
-      background: var(--bg-card-alt);
+      background: var(--bg-base);
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      font-size: 0.84rem;
-      line-height: 1.58;
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
       color: var(--text-main);
       word-break: break-word;
       overflow-x: auto;
@@ -728,253 +1272,63 @@
     .cite-box.mono {
       font-family: var(--font-mono);
       font-size: 0.78rem;
+      line-height: 1.55;
       white-space: pre;
     }
 
-    /* Banca Examinadora (Sidebar SSR) */
-    .member-card {
-      background: var(--bg-card-alt);
+    /* Ficha Técnica semântica (<dl>) sem colar rótulo e valor */
+    .ficha-dl {
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 0.72rem 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-    .member-card + .member-card {
-      margin-top: 0.55rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-base);
+      overflow: hidden;
     }
 
-    .member-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.5rem;
-    }
-
-    .member-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
-
-    .member-role {
-      font-size: 0.67rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--primary);
-      white-space: nowrap;
-    }
-
-    .member-meta {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      line-height: 1.38;
-    }
-
-    .member-area {
-      font-size: 0.73rem;
-      color: var(--text-secondary);
-      font-style: italic;
-      line-height: 1.35;
-    }
-
-    .member-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.25rem;
-    }
-
-    .mini-link {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-main);
-      text-decoration: none;
-      padding: 0.16rem 0.5rem;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-    .mini-link:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    /* Sumário Navegável + Filtro */
-    .toc-search-wrap {
-      position: relative;
-      margin-bottom: 0.7rem;
-    }
-
-    .toc-search-icon {
-      position: absolute;
-      left: 0.72rem;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-dim);
-      pointer-events: none;
-    }
-
-    .toc-search-input {
-      width: 100%;
-      padding: 0.5rem 2rem 0.5rem 2.15rem;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card-alt);
-      color: var(--text-main);
-      font-family: var(--font-body);
-      font-size: 0.8rem;
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .toc-search-input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-glow);
-    }
-
-    .toc-search-clear {
-      position: absolute;
-      right: 0.45rem;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 1.05rem;
-      line-height: 1;
-      padding: 0.2rem 0.35rem;
-      display: none;
-    }
-    .toc-search-clear.visible {
-      display: inline-flex;
-    }
-
-    .toc-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-      max-height: 360px;
-      overflow-y: auto;
-      padding-right: 0.2rem;
-    }
-
-    .toc-part {
-      padding: 0.65rem 0.45rem 0.2rem;
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--primary);
-    }
-
-    .toc-item {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 0.5rem;
-      padding: 0.38rem 0.55rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      text-decoration: none;
-      line-height: 1.32;
-      transition: background-color 0.14s ease, color 0.14s ease;
-    }
-    .toc-item:hover {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-    .toc-item.chapter,
-    .toc-item.appendix {
-      font-weight: 600;
-      color: var(--text-main);
-    }
-    .toc-item.appendix {
-      border-left: 2px solid var(--primary);
-    }
-    .toc-item.section {
-      padding-left: 1.15rem;
-      font-size: 0.77rem;
-    }
-    .toc-item.subsection {
-      padding-left: 1.8rem;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-
-    .toc-page {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--text-dim);
-      background: var(--bg-card-alt);
-      padding: 0.08rem 0.36rem;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
-
-    .toc-empty {
-      padding: 0.85rem;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-align: center;
-      border: 1px dashed var(--border-subtle);
-      border-radius: 8px;
-    }
-
-    /* Ficha Técnica */
-    .ficha-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .ficha-row {
-      display: flex;
-      flex-direction: column;
-      gap: 0.12rem;
-    }
-
-    .ficha-grid {
+    .ficha-item {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.65rem;
+      grid-template-columns: minmax(108px, 34%) minmax(0, 1fr);
+      gap: 0.85rem;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--border-subtle);
+      align-items: baseline;
+    }
+    .ficha-item:last-child {
+      border-bottom: none;
     }
 
     .ficha-label {
-      font-size: 0.68rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-dim);
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
       font-weight: 700;
     }
 
     .ficha-value {
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       color: var(--text-main);
-      line-height: 1.35;
+      line-height: 1.4;
+      text-align: right;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
     }
     .ficha-value.mono {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--primary);
     }
     .ficha-value.muted {
-      font-weight: 500;
-      font-size: 0.76rem;
-      color: var(--text-muted);
+      font-weight: 400;
+      color: var(--text-secondary);
     }
 
-    /* Rodapé (Dinâmico do TCC + Crédito ESTÁTICO do Template isolado com data-nosnippet) */
+    /* Rodapé em duas faixas (.template-credit isolado com data-nosnippet) */
     .site-footer {
       border-top: 1px solid var(--border-subtle);
-      background: var(--bg-card-alt);
-      padding: 1.5rem 1.25rem;
+      background: var(--bg-surface);
+      padding: 1.6rem 1.25rem 2rem;
     }
 
     .footer-inner {
@@ -983,12 +1337,12 @@
       display: flex;
       flex-direction: column;
       gap: 0.7rem;
-      text-align: center;
       align-items: center;
+      text-align: center;
     }
 
     .footer-work {
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       color: var(--text-secondary);
       display: flex;
       flex-wrap: wrap;
@@ -998,107 +1352,122 @@
     .footer-work a {
       color: var(--primary);
       text-decoration: none;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .footer-work a:hover {
-      text-decoration: underline;
-    }
+    .footer-work a:hover { text-decoration: underline; }
 
     .template-credit {
-      font-size: 0.75rem;
-      color: var(--text-dim);
+      font-size: 0.8rem;
+      color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
       gap: 0.25rem 0.55rem;
-      padding-top: 0.55rem;
+      padding-top: 0.65rem;
       border-top: 1px solid var(--border-subtle);
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
     }
+    .ficha-emblem {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 2px;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
     .template-credit a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .template-credit a:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
-
-    /* Modal Citar este Trabalho */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(5px);
-      z-index: 95;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
+      gap: 0.25rem;
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 700;
     }
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .template-credit a:hover { color: var(--primary); }
 
-    .modal {
-      width: 100%;
-      max-width: 640px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    /* Modal Nativo <dialog> (Modern Web Guidance: dialog + light-dismiss-a-dialog) */
+    dialog.cite-dialog {
+      margin: auto;
+      width: min(640px, calc(100vw - 2rem));
+      max-height: calc(100dvh - 2rem);
+      padding: 0;
+      border: 1px solid var(--border-control);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
       overflow: hidden;
+    }
+    dialog.cite-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.cite-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog.cite-dialog::backdrop {
+      background: rgba(17, 22, 19, 0.55);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
     }
 
     .modal-header {
-      padding: 1rem 1.3rem;
+      padding: 1rem 1.25rem;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--bg-card-alt);
+      gap: 0.75rem;
+      background: var(--bg-subtle);
     }
-    .modal-header h3 {
-      font-family: var(--font-heading);
-      font-size: 1rem;
+    .modal-header h2 {
+      font-family: var(--font-editorial);
+      font-size: 1.15rem;
       font-weight: 700;
       color: var(--text-main);
     }
 
     .modal-body {
-      padding: 1.2rem 1.3rem 1.3rem;
+      padding: 1.2rem 1.25rem 1.3rem;
       display: flex;
       flex-direction: column;
       gap: 0.9rem;
+      overflow-y: auto;
     }
 
     .cite-tabs {
-      display: flex;
-      gap: 0.45rem;
+      display: inline-flex;
+      gap: 0.25rem;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
     .cite-tab {
-      padding: 0.42rem 0.85rem;
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
+      position: relative;
+      padding: 0.5rem 0.9rem;
+      border: none;
       background: transparent;
       color: var(--text-muted);
       font-family: var(--font-body);
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .cite-tab.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--on-primary);
+    .cite-tab:hover { color: var(--text-main); }
+    .cite-tab[aria-selected="true"] {
+      color: var(--primary);
+    }
+    .cite-tab[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -1px;
+      border-block-end: 2.5px solid var(--primary);
     }
 
     .modal-footer {
@@ -1110,22 +1479,22 @@
     }
 
     .cite-hint {
-      font-size: 0.75rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
     }
 
-    /* Toast */
+    /* Toast (Live Region) */
     .toast {
       position: fixed;
       bottom: 1.25rem;
       right: 1.25rem;
       background: var(--text-main);
-      color: var(--bg-base);
-      padding: 0.7rem 1.15rem;
-      border-radius: 9px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      color: var(--bg-surface);
+      padding: 0.72rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-paper);
       opacity: 0;
       transform: translateY(10px);
       pointer-events: none;
@@ -1138,68 +1507,87 @@
     }
 
     /* Responsividade */
-    @media (max-width: 1080px) {
-      .editorial-container {
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .overview-grid,
+      .reference-grid {
         grid-template-columns: 1fr;
       }
-      .sidebar-col {
+      .toc-scroll-shell {
         position: static;
+        flex: none;
+        min-height: 0;
       }
       .toc-list {
-        max-height: none;
+        position: static;
+        max-height: 420px;
       }
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .section-nav {
         display: none;
       }
     }
 
     @media (max-width: 768px) {
-      .hero-inner {
-        padding: 1.5rem 1rem 1.4rem;
-      }
-      .editorial-container {
-        padding: 1.15rem 1rem 2.25rem;
+      .portal-main {
+        padding: 1.25rem 0.9rem 2.5rem;
         gap: 1.15rem;
       }
+      .hero-section,
       .content-card,
-      .sidebar-card {
-        padding: 1.1rem;
+      .sidebar-card,
+      #banca.sidebar-card {
+        padding: 1.2rem 1.1rem;
       }
-      .viewer-card {
-        padding: 0;
-      }
-      .pdf-viewport {
-        display: none;
-      }
+      .viewer-card { padding: 0; }
+      .pdf-viewport { display: none; }
       .pdf-viewport.mobile-expanded {
         display: block;
-        height: 75vh;
-        min-height: 460px;
+        height: 75dvh;
+        min-height: 440px;
       }
-      .mobile-pdf-card {
-        display: flex;
+      .mobile-pdf-card { display: flex; }
+      .btn-fullscreen-toggle { display: none; }
+      .ficha-item {
+        grid-template-columns: 1fr;
+        gap: 0.18rem;
       }
-      .btn-fullscreen-toggle {
-        display: none;
+      .ficha-value {
+        text-align: left;
       }
     }
 
     @media (max-width: 560px) {
-      .header-actions .btn-text-hide-sm {
-        display: none;
-      }
-      .header-actions .btn {
-        padding: 0.45rem 0.55rem;
+      .topbar-inner { padding: 0 0.85rem; gap: 0.5rem; }
+      .header-actions .btn-text-hide-sm { display: none; }
+      .header-actions .btn { padding: 0.4rem 0.55rem; }
+      .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cite-box.mono { font-size: 0.72rem; }
+    }
+
+    /* Forced Colors (Windows High Contrast) */
+    @media (forced-colors: active) {
+      .topbar::before { background: Highlight; }
+      .doc-switch-btn[aria-selected="true"]::after,
+      .cite-tab[aria-selected="true"]::after { border-block-end-color: Highlight; }
+      .btn-primary { border: 1px solid ButtonText; }
+    }
+
+    /* Movimento reduzido */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
       }
     }
   </style>
 </head>
 <body>
 
-  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+  <a href="#titulo-trabalho" class="skip-link">Pular para o conteúdo principal</a>
 
   <header class="topbar">
     <div class="topbar-inner">
@@ -1208,12 +1596,13 @@
         <span class="brand-badge">{{BADGE_INSTITUCIONAL}}</span>
       </a>
 
-      <nav class="section-nav" aria-label="Navegação da página">
+      <nav class="section-nav" aria-label="Seções do portal">
         <a href="#resumo">Resumo</a>
-        <a href="#leitor">Documento</a>
-        <a href="#citacao">Como Citar</a>
-        <!-- {{NAV_BANCA_LINK}} -->
         <a href="#sumario">Sumário</a>
+        <a href="#leitor">Documento</a>
+        <!-- {{NAV_BANCA_LINK}} -->
+        <a href="#citacao">Como Citar</a>
+        <a href="#ficha">Ficha Técnica</a>
       </nav>
 
       <div class="header-actions">
@@ -1252,8 +1641,11 @@
           <span id="topbarDownloadLabel">PDF ({{TAMANHO}})</span>
         </a>
 
-        <button type="button" class="btn-icon" id="themeToggle" title="Alternar tema Claro/Escuro" aria-label="Alternar tema Claro/Escuro">
-          <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" class="btn-icon" id="themeToggle" aria-label="Alternar tema Claro/Escuro">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
             <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -1264,163 +1656,166 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
+          <span class="btn-text-hide-sm">Tema</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main id="conteudo-principal">
-    <!-- Hero Editorial Acadêmico (100% SSR — único H1 da página) -->
+  <main id="conteudo-principal" class="portal-main">
+    <!-- Seção 1: Hero Acadêmico em Vitrine de 2 Colunas (único H1 da página) -->
     <section class="hero-section" aria-labelledby="titulo-trabalho">
-      <div class="hero-inner">
-        <div class="hero-badges">
-          <!-- {{SSR_HERO_BADGES}} -->
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="hero-badges">
+            <!-- {{SSR_HERO_BADGES}} -->
+          </div>
+
+          <h1 class="thesis-title" id="titulo-trabalho" tabindex="-1">{{TITULO}}</h1>
+
+          <p class="hero-byline">
+            <span><strong>Autor:</strong> {{AUTOR}}</span>
+            <span><strong>{{ROTULO_ORIENTADOR}}:</strong> {{ORIENTADOR}}</span>
+            <!-- {{COORIENTADOR_HTML}} -->
+          </p>
+          <!-- {{SSR_AUTHOR_LINKS}} -->
+          <p class="hero-institution">
+            {{INSTITUICAO_NOME}} &bull; {{CAMPUS_NOME}} &bull; {{CURSO_NOME}} &bull; {{LOCAL}}, {{DATA}}
+          </p>
+
+          <div class="hero-actions">
+            <!-- {{SSR_HERO_ACTIONS}} -->
+          </div>
         </div>
 
-        <h1 class="thesis-title" id="titulo-trabalho">{{TITULO}}</h1>
+        <aside class="hero-panel" aria-label="Métricas e artefatos da edição">
+          <span class="hero-panel-title">Métricas da Edição</span>
+          <ul class="hero-metrics" role="list" aria-label="Métricas do documento">
+            <li class="metric-pill"><strong>{{PAGINAS}}</strong> páginas ({{TAMANHO}})</li>
+            <li class="metric-pill"><strong>{{PALAVRAS_TEXTUAIS}}</strong> palavras ({{TEMPO_LEITURA}})</li>
+            <li class="metric-pill"><strong>{{TOTAL_REFS_CITADAS}}</strong> referências citadas</li>
+            <!-- {{SLIDES_METRIC_PILL}} -->
+          </ul>
 
-        <p class="hero-byline">
-          <span><strong>Autor:</strong> {{AUTOR}}</span>
-          <span><strong>{{ROTULO_ORIENTADOR}}:</strong> {{ORIENTADOR}}</span>
-          <!-- {{COORIENTADOR_HTML}} -->
-        </p>
-        <p class="hero-institution">
-          {{INSTITUICAO_NOME}} &bull; {{CAMPUS_NOME}} &bull; {{CURSO_NOME}} &bull; {{LOCAL}}, {{DATA}}
-        </p>
-
-        <ul class="hero-metrics" aria-label="Métricas do documento">
-          <li class="metric-pill"><strong>{{PAGINAS}}</strong> páginas ({{TAMANHO}})</li>
-          <li class="metric-pill"><strong>{{PALAVRAS_TEXTUAIS}}</strong> palavras ({{TEMPO_LEITURA}})</li>
-          <li class="metric-pill"><strong>{{TOTAL_REFS_CITADAS}}</strong> referências citadas</li>
-          <!-- {{SLIDES_METRIC_PILL}} -->
-        </ul>
-
-        <div class="hero-actions">
-          <!-- {{SSR_HERO_ACTIONS}} -->
-        </div>
-
-        <!-- {{SSR_ARTIFACTS_BAR}} -->
+          <!-- {{SSR_ARTIFACTS_BAR}} -->
+        </aside>
       </div>
     </section>
 
-    <!-- Grid Editorial 2 Colunas -->
-    <div class="editorial-container">
-      <!-- Coluna Principal -->
-      <div class="primary-col">
-        <!-- {{SSR_RESUMO_SECTION}} -->
+    <!-- Seção 2: Resumo + Abstract (7/12) e Sumário Filtrável (5/12) -->
+    <div class="overview-grid">
+      <!-- {{SSR_RESUMO_SECTION}} -->
 
-        <!-- Leitor de Documento (Monografia / Slides) -->
-        <section id="leitor" class="content-card viewer-card" aria-labelledby="heading-leitor">
-          <div class="viewer-toolbar">
-            <div class="viewer-toolbar-left">
-              <h2 class="card-title" id="heading-leitor">Documento Completo</h2>
-              <!-- {{SSR_VIEWER_SWITCHER}} -->
-            </div>
-            <div class="viewer-toolbar-right">
-              <a href="main.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="openNewTabBtn" aria-label="Abrir documento completo em PDF em nova aba">Abrir PDF ↗</a>
-              <button type="button" class="btn btn-secondary btn-sm btn-fullscreen-toggle" id="fullscreenBtn" title="Alternar tela cheia do leitor">Tela cheia</button>
-              <a href="main.pdf" download class="btn btn-primary btn-sm" id="viewerDownloadBtn" aria-label="Baixar documento completo em PDF">Baixar PDF</a>
-            </div>
-          </div>
-
-          <!-- Card nativo mobile (<= 768px) evitando iframe travado -->
-          <div class="mobile-pdf-card" id="mobilePdfCard">
-            <div class="mobile-pdf-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-            </div>
-            <p class="mobile-pdf-title">Leitura otimizada para celular</p>
-            <p class="mobile-pdf-meta">Abra diretamente no leitor nativo do seu dispositivo ({{PAGINAS}} páginas, {{TAMANHO}}) ou expanda a visualização embutida.</p>
-            <div class="mobile-pdf-actions">
-              <a href="main.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Abrir Monografia em PDF</a>
-              <a href="main.pdf" download class="btn btn-secondary">Baixar Monografia ({{TAMANHO}})</a>
-              <!-- {{SSR_MOBILE_SLIDES_BTN}} -->
-              <button type="button" class="btn btn-secondary" id="toggleMobileIframeBtn">Visualizar leitor embutido aqui</button>
-            </div>
-          </div>
-
-          <iframe class="pdf-viewport" id="pdfFrame" src="main.pdf#toolbar=1&navpanes=0&zoom=page-width" title="Documento em PDF: {{TITULO}}" loading="lazy"></iframe>
-        </section>
-
-        <!-- {{SSR_CITATION_SECTION}} -->
-      </div>
-
-      <!-- Coluna Lateral Sticky -->
-      <aside class="sidebar-col" aria-label="Informações complementares e navegação">
-        <!-- {{SSR_BANCA_SECTION}} -->
-
-        <nav id="sumario" class="sidebar-card" aria-labelledby="heading-sumario">
-          <div class="card-header">
-            <h2 class="sidebar-title" id="heading-sumario">Sumário</h2>
-            <span class="count-badge" id="tocBadge">{{SSR_TOC_COUNT}}</span>
-          </div>
-          <div class="toc-search-wrap">
-            <svg class="toc-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input type="search" id="tocSearchInput" class="toc-search-input" placeholder="Filtrar capítulo ou seção..." autocomplete="off" aria-label="Filtrar tópicos do sumário">
-            <button type="button" id="tocSearchClear" class="toc-search-clear" title="Limpar busca" aria-label="Limpar busca">&times;</button>
-          </div>
-          <ol class="toc-list" id="tocList">
+      <nav id="sumario" class="sidebar-card" aria-labelledby="heading-sumario">
+        <div class="card-header">
+          <h2 class="sidebar-title" id="heading-sumario">Sumário</h2>
+          <span class="count-badge" id="tocBadge">{{SSR_TOC_COUNT}}</span>
+        </div>
+        <div class="toc-search-wrap">
+          <label for="tocSearchInput" class="visually-hidden">Filtrar capítulos ou seções do sumário</label>
+          <svg class="toc-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="tocSearchInput" class="toc-search-input" placeholder="Filtrar capítulo ou seção..." autocomplete="off">
+          <button type="button" id="tocSearchClear" class="toc-search-clear" aria-label="Limpar filtro do sumário">&times;</button>
+        </div>
+        <div class="toc-scroll-shell">
+          <ol class="toc-list" id="tocList" role="list">
             <!-- {{SSR_TOC_LIST}} -->
           </ol>
-        </nav>
+        </div>
+      </nav>
+    </div>
 
-        <section id="ficha" class="sidebar-card" aria-labelledby="heading-ficha">
-          <div class="card-header">
-            <h2 class="sidebar-title" id="heading-ficha">Ficha Técnica</h2>
+    <!-- Seção 3: Leitor de Documento Completo (Monografia | Slides — 88dvh no desktop) -->
+    <section id="leitor" class="content-card viewer-card" aria-labelledby="heading-leitor">
+      <div class="viewer-toolbar">
+        <div class="viewer-toolbar-left">
+          <h2 class="card-title" id="heading-leitor">Documento Completo</h2>
+          <!-- {{SSR_VIEWER_SWITCHER}} -->
+        </div>
+        <div class="viewer-toolbar-right">
+          <a href="main.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="openNewTabBtn" aria-label="Abrir documento completo em PDF em nova aba">Abrir PDF ↗</a>
+          <button type="button" class="btn btn-secondary btn-sm btn-fullscreen-toggle" id="fullscreenBtn">Tela cheia</button>
+          <a href="main.pdf" download class="btn btn-primary btn-sm" id="viewerDownloadBtn" aria-label="Baixar documento completo em PDF">Baixar PDF</a>
+        </div>
+      </div>
+
+      <!-- Card nativo mobile (<= 768px) evitando iframe travado -->
+      <div class="mobile-pdf-card" id="mobilePdfCard">
+        <div class="mobile-pdf-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <p class="mobile-pdf-title">Leitura otimizada para celular</p>
+        <p class="mobile-pdf-meta">Abra diretamente no leitor nativo do seu dispositivo ({{PAGINAS}} páginas, {{TAMANHO}}) ou expanda a visualização embutida.</p>
+        <div class="mobile-pdf-actions">
+          <a href="main.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="mobileOpenMainBtn">Abrir Monografia em PDF</a>
+          <a href="main.pdf" download class="btn btn-secondary" id="mobileDownloadMainBtn">Baixar Monografia ({{TAMANHO}})</a>
+          <!-- {{SSR_MOBILE_SLIDES_BTN}} -->
+          <button type="button" class="btn btn-secondary" id="toggleMobileIframeBtn">Visualizar leitor embutido aqui</button>
+        </div>
+      </div>
+
+      <iframe class="pdf-viewport" id="pdfFrame" src="main.pdf#toolbar=1&navpanes=0&zoom=page-width" title="Documento em PDF: {{TITULO}}" loading="lazy"></iframe>
+    </section>
+
+    <!-- Seção 4: Banca Examinadora (3 colunas responsivas no desktop) -->
+    <!-- {{SSR_BANCA_SECTION}} -->
+
+    <!-- Seção 5: Como Citar (7/12) e Ficha Técnica (5/12) -->
+    <div class="reference-grid">
+      <!-- {{SSR_CITATION_SECTION}} -->
+
+      <section id="ficha" class="content-card" aria-labelledby="heading-ficha">
+        <div class="card-header">
+          <h2 class="card-title" id="heading-ficha">Ficha Técnica</h2>
+          <img src="logo_ifs.png" alt="Brasão {{INSTITUICAO_SIGLA}}" class="ficha-emblem" width="32" height="32" loading="lazy">
+        </div>
+        <dl class="ficha-dl">
+          <div class="ficha-item">
+            <dt class="ficha-label">Instituição</dt>
+            <dd class="ficha-value">{{INSTITUICAO_NOME}}</dd>
           </div>
-          <div class="ficha-list">
-            <div class="ficha-row">
-              <span class="ficha-label">Instituição</span>
-              <span class="ficha-value">{{INSTITUICAO_NOME}}</span>
-            </div>
-            <div class="ficha-grid">
-              <div class="ficha-row">
-                <span class="ficha-label">Campus</span>
-                <span class="ficha-value">{{CAMPUS_NOME}}</span>
-              </div>
-              <div class="ficha-row">
-                <span class="ficha-label">Fase</span>
-                <span class="ficha-value">{{FASE_LABEL}}</span>
-              </div>
-            </div>
-            <div class="ficha-row">
-              <span class="ficha-label">Curso</span>
-              <span class="ficha-value">{{CURSO_NOME}}</span>
-            </div>
-            <div class="ficha-grid">
-              <div class="ficha-row">
-                <span class="ficha-label">Normas</span>
-                <span class="ficha-value muted">ABNT NBR 14724 / 6023 / 10520:2023</span>
-              </div>
-              <div class="ficha-row">
-                <span class="ficha-label">Referências</span>
-                <span class="ficha-value muted">{{TOTAL_REFS_CITADAS}} citadas / {{TOTAL_REFS_BIB}} na base</span>
-              </div>
-            </div>
-            <div class="ficha-grid">
-              <div class="ficha-row">
-                <span class="ficha-label">Extensão</span>
-                <span class="ficha-value muted">{{PALAVRAS_TEXTUAIS}} palavras ({{TEMPO_LEITURA}})</span>
-              </div>
-              <div class="ficha-row">
-                <span class="ficha-label">Commit</span>
-                <span class="ficha-value mono">{{COMMIT_SHA}}</span>
-              </div>
-            </div>
-            <div class="ficha-row">
-              <span class="ficha-label">Compilação</span>
-              <span class="ficha-value muted">{{DATA_COMPILACAO}}</span>
-            </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Campus</dt>
+            <dd class="ficha-value">{{CAMPUS_NOME}}</dd>
           </div>
-        </section>
-      </aside>
+          <div class="ficha-item">
+            <dt class="ficha-label">Fase</dt>
+            <dd class="ficha-value">{{FASE_LABEL}}</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Curso</dt>
+            <dd class="ficha-value">{{CURSO_NOME}}</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Normas</dt>
+            <dd class="ficha-value muted">ABNT NBR 14724 / 6023 / 10520:2023</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Referências</dt>
+            <dd class="ficha-value muted">{{TOTAL_REFS_CITADAS}} citadas / {{TOTAL_REFS_BIB}} na base</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Extensão</dt>
+            <dd class="ficha-value muted">{{PALAVRAS_TEXTUAIS}} palavras ({{TEMPO_LEITURA}})</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Commit</dt>
+            <dd class="ficha-value mono">{{COMMIT_SHA}}</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Compilação</dt>
+            <dd class="ficha-value muted">{{DATA_COMPILACAO}}</dd>
+          </div>
+        </dl>
+      </section>
     </div>
   </main>
 
@@ -1438,39 +1833,37 @@
       <div class="template-credit" data-nosnippet>
         <span>Estrutura gerada com o <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer">Template TCC IFS em LaTeX (ABNT)</a></span>
         <span aria-hidden="true">&bull;</span>
-        <span>Desenvolvido por José Gustavo (<a href="https://github.com/JGustavoCN" target="_blank" rel="noopener noreferrer">GitHub</a> &middot; <a href="https://www.linkedin.com/in/jgustavocn/" target="_blank" rel="noopener noreferrer">LinkedIn</a>)</span>
+        <span>Desenvolvido por José Gustavo (<a href="https://github.com/JGustavoCN" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a> &middot; <a href="https://www.linkedin.com/in/jgustavocn/" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a> &middot; <a href="http://lattes.cnpq.br/8772961299363602" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Lattes</a>)</span>
       </div>
     </div>
   </footer>
 
-  <!-- Modal Rápido: Citar este Trabalho -->
-  <div class="modal-overlay" id="citeModalOverlay" role="dialog" aria-modal="true" aria-labelledby="citeModalTitle">
-    <div class="modal">
-      <div class="modal-header">
-        <h3 id="citeModalTitle">Citar este Trabalho</h3>
-        <button type="button" class="btn-icon" id="closeCiteModalBtn" title="Fechar" aria-label="Fechar modal de citação">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+  <!-- Modal Nativo: Citar este Trabalho -->
+  <dialog class="cite-dialog" id="citeDialog" closedby="any" aria-labelledby="citeModalTitle">
+    <div class="modal-header">
+      <h2 id="citeModalTitle">Citar este Trabalho</h2>
+      <button type="button" class="btn-icon" id="closeCiteModalBtn" aria-label="Fechar modal de citação">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="cite-tabs" role="tablist" aria-label="Formato de citação">
+        <button type="button" class="cite-tab" role="tab" aria-selected="true" tabindex="0" data-cite-tab="abnt">ABNT (NBR 6023)</button>
+        <button type="button" class="cite-tab" role="tab" aria-selected="false" tabindex="-1" data-cite-tab="bibtex">BibTeX (LaTeX)</button>
       </div>
-      <div class="modal-body">
-        <div class="cite-tabs">
-          <button type="button" class="cite-tab active" data-cite-tab="abnt">ABNT (NBR 6023)</button>
-          <button type="button" class="cite-tab" data-cite-tab="bibtex">BibTeX (LaTeX)</button>
-        </div>
-        <div class="cite-box" id="citeModalBox"><!-- {{SSR_CITE_ABNT}} --></div>
-        <div class="modal-footer">
-          <span class="cite-hint" id="citeModalHint">Formatado conforme a ABNT NBR 6023.</span>
-          <button type="button" class="btn btn-primary btn-sm" id="copyCiteModalBtn">Copiar Citação</button>
-        </div>
+      <div class="cite-box" id="citeModalBox"><!-- {{SSR_CITE_ABNT}} --></div>
+      <div class="modal-footer">
+        <span class="cite-hint" id="citeModalHint">Formatado conforme a ABNT NBR 6023.</span>
+        <button type="button" class="btn btn-primary btn-sm btn-copy" id="copyCiteModalBtn">Copiar Citação</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
-    <span id="toastMessage">Link copiado!</span>
+    <span id="toastMessage"></span>
   </div>
 
   <!-- {{PORTAL_DATA_INJECTION}} -->
@@ -1478,48 +1871,153 @@
   <script>
     (function () {
       const html = document.documentElement;
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
       const themeToggle = document.getElementById('themeToggle');
-      const themeIcon = document.getElementById('themeIcon');
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-      const sunIcon = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
-      const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
-
-      function applyTheme(theme) {
-        html.setAttribute('data-theme', theme);
-        themeIcon.innerHTML = theme === 'dark' ? sunIcon : moonIcon;
+      function getRenderedTheme() {
+        const metaVal = colorSchemeMeta ? colorSchemeMeta.content : 'light dark';
+        if (metaVal === 'light' || metaVal === 'dark') return metaVal;
+        return systemDarkQuery.matches ? 'dark' : 'light';
       }
 
-      try {
-        const saved = localStorage.getItem('tcc-portal-theme');
-        if (saved === 'light' || saved === 'dark') applyTheme(saved);
-      } catch (e) {}
+      function syncThemeUI() {
+        if (!themeToggle) return;
+        const rendered = getRenderedTheme();
+        themeToggle.setAttribute(
+          'aria-label',
+          rendered === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'
+        );
+        themeToggle.setAttribute('aria-pressed', rendered === 'dark' ? 'true' : 'false');
+      }
 
-      themeToggle.addEventListener('click', () => {
-        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        try { localStorage.setItem('tcc-portal-theme', next); } catch (e) {}
+      function applyStoredThemeFromStorage() {
+        let saved = null;
+        try { saved = localStorage.getItem('tcc-portal-theme'); } catch (e) {}
+        if (saved === 'light' || saved === 'dark') {
+          if (colorSchemeMeta) colorSchemeMeta.content = saved;
+          html.setAttribute('data-theme', saved);
+        } else {
+          if (colorSchemeMeta) colorSchemeMeta.content = 'light dark';
+          html.removeAttribute('data-theme');
+        }
+        syncThemeUI();
+      }
+
+      syncThemeUI();
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const target = getRenderedTheme() === 'dark' ? 'light' : 'dark';
+          const systemTheme = systemDarkQuery.matches ? 'dark' : 'light';
+          if (target === systemTheme) {
+            try { localStorage.removeItem('tcc-portal-theme'); } catch (e) {}
+            if (colorSchemeMeta) colorSchemeMeta.content = 'light dark';
+            html.removeAttribute('data-theme');
+          } else {
+            try { localStorage.setItem('tcc-portal-theme', target); } catch (e) {}
+            if (colorSchemeMeta) colorSchemeMeta.content = target;
+            html.setAttribute('data-theme', target);
+          }
+          syncThemeUI();
+        });
+      }
+
+      if (systemDarkQuery.addEventListener) {
+        systemDarkQuery.addEventListener('change', syncThemeUI);
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'tcc-portal-theme') applyStoredThemeFromStorage();
       });
 
-      // Toast
+      // Toast (Live Region com truque de \u00A0 para reanúncio no VoiceOver)
       const toast = document.getElementById('toast');
       const toastMessage = document.getElementById('toastMessage');
       let toastTimer = null;
+      let lastToastText = '';
+
       function showToast(msg) {
-        toastMessage.textContent = msg;
+        if (!toast || !toastMessage) return;
+        let finalMsg = msg;
+        if (finalMsg === lastToastText) finalMsg += '\u00A0';
+        lastToastText = finalMsg;
+        toastMessage.textContent = '';
+        requestAnimationFrame(() => { toastMessage.textContent = finalMsg; });
         toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
       }
 
-      function copyText(text, successMsg) {
-        if (!text) return;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text)
-            .then(() => showToast(successMsg))
-            .catch(() => showToast('Não foi possível copiar automaticamente.'));
-        } else {
-          showToast('Copie manualmente o texto selecionado.');
+      const copyTimers = new WeakMap();
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
         }
+      }
+
+      function markButtonCopied(button, ok) {
+        if (!button) return;
+        if (!button.dataset.originalLabel) {
+          button.dataset.originalLabel = button.textContent.trim();
+        }
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (ok) button.textContent = '✓ Copiado';
+        copyTimers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (button.dataset.originalLabel) button.textContent = button.dataset.originalLabel;
+        }, 2000));
+      }
+
+      async function copyText(text, successMsg, triggerBtn) {
+        if (!text) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          } else {
+            ok = legacyCopy(text);
+          }
+        } catch (err) {
+          ok = legacyCopy(text);
+        }
+        markButtonCopied(triggerBtn, ok);
+        showToast(ok ? successMsg : 'Não foi possível copiar automaticamente.');
+      }
+
+      // Navegação por teclado para tablists acessíveis (ArrowLeft/ArrowRight/Home/End)
+      function wireTablistKeyboard(tablistEl, onSelect) {
+        if (!tablistEl) return;
+        const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+        if (tabs.length < 2) return;
+        tablistEl.addEventListener('keydown', (e) => {
+          const currentIdx = tabs.indexOf(document.activeElement);
+          if (currentIdx === -1) return;
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx === -1) return;
+          e.preventDefault();
+          const nextTab = tabs[nextIdx];
+          nextTab.focus();
+          onSelect(nextTab);
+        });
       }
 
       // Dados pré-carregados
@@ -1530,6 +2028,32 @@
       }
       const citationPayload = portalData.citation || { abnt: '', bibtex: '' };
 
+      // Seletor acessível Resumo (PT-BR) | Abstract (EN)
+      const abstractTablist = document.querySelector('#resumo .doc-switcher[role="tablist"]');
+      const abstractTabs = Array.from(document.querySelectorAll('[data-abstract-tab]'));
+      const abstractHeading = document.getElementById('heading-resumo');
+
+      function setActiveAbstractTab(tab) {
+        const lang = tab.dataset.abstractTab;
+        abstractTabs.forEach(t => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.setAttribute('tabindex', active ? '0' : '-1');
+          const panelId = t.getAttribute('aria-controls');
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (panel) panel.hidden = !active;
+        });
+        if (abstractHeading) {
+          abstractHeading.textContent = lang === 'en' ? 'Abstract' : 'Resumo';
+        }
+      }
+
+      abstractTabs.forEach(tab => {
+        tab.addEventListener('click', () => setActiveAbstractTab(tab));
+      });
+      wireTablistKeyboard(abstractTablist, setActiveAbstractTab);
+
       // Alternador Monografia | Slides
       const pdfFrame = document.getElementById('pdfFrame');
       const viewerCard = document.getElementById('leitor');
@@ -1538,6 +2062,7 @@
       const viewerDownloadBtn = document.getElementById('viewerDownloadBtn');
       const openNewTabBtn = document.getElementById('openNewTabBtn');
       const switchBtns = document.querySelectorAll('[data-doc-switch]');
+      const docTablist = document.querySelector('.doc-switcher[role="tablist"]');
 
       function setActiveDoc(mode, page) {
         const isSlides = mode === 'slides' && portalData.slides && portalData.slides.hasSlides;
@@ -1545,6 +2070,7 @@
           const active = btn.dataset.docSwitch === (isSlides ? 'slides' : 'mono');
           btn.classList.toggle('active', active);
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.setAttribute('tabindex', active ? '0' : '-1');
         });
 
         if (isSlides) {
@@ -1566,12 +2092,13 @@
       switchBtns.forEach(btn => {
         btn.addEventListener('click', () => setActiveDoc(btn.dataset.docSwitch));
       });
+      wireTablistKeyboard(docTablist, (tab) => setActiveDoc(tab.dataset.docSwitch));
 
       document.querySelectorAll('[data-doc-action]').forEach(el => {
         el.addEventListener('click', (e) => {
           const action = el.dataset.docAction;
           if (window.matchMedia('(max-width: 768px)').matches && action === 'slides') {
-            return; // no mobile abre apresentacao.pdf diretamente
+            return;
           }
           if (action === 'slides') {
             e.preventDefault();
@@ -1604,7 +2131,7 @@
         });
       }
 
-      // Navegação do Sumário (no desktop navega direto no iframe; no mobile segue o link nativo main.pdf#page=N)
+      // Navegação do Sumário
       document.querySelectorAll('#tocList a[data-page]').forEach(link => {
         link.addEventListener('click', (e) => {
           if (window.matchMedia('(max-width: 768px)').matches && !pdfFrame.classList.contains('mobile-expanded')) {
@@ -1673,8 +2200,8 @@
         });
       }
 
-      // Modal Citar
-      const citeModalOverlay = document.getElementById('citeModalOverlay');
+      // Modal Nativo <dialog> (Citar) + fallback light-dismiss quando closedby não existe
+      const citeDialog = document.getElementById('citeDialog');
       const citeBtn = document.getElementById('citeBtn');
       const heroCiteBtn = document.getElementById('heroCiteBtn');
       const closeCiteModalBtn = document.getElementById('closeCiteModalBtn');
@@ -1682,6 +2209,7 @@
       const citeModalHint = document.getElementById('citeModalHint');
       const copyCiteModalBtn = document.getElementById('copyCiteModalBtn');
       const citeTabs = document.querySelectorAll('.cite-tab');
+      const citeTablist = document.querySelector('.cite-tabs[role="tablist"]');
       let activeCiteTab = 'abnt';
 
       function renderCiteModal() {
@@ -1693,43 +2221,69 @@
           : 'Formatado conforme a ABNT NBR 6023.';
       }
 
+      function setActiveCiteTab(tab) {
+        activeCiteTab = tab.dataset.citeTab;
+        citeTabs.forEach(t => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.setAttribute('tabindex', active ? '0' : '-1');
+        });
+        renderCiteModal();
+      }
+
       function openCiteModal() {
         renderCiteModal();
-        citeModalOverlay.classList.add('active');
+        if (citeDialog && typeof citeDialog.showModal === 'function') {
+          if (!citeDialog.open) citeDialog.showModal();
+        } else if (citeDialog) {
+          citeDialog.setAttribute('open', '');
+        }
       }
 
       function closeCiteModal() {
-        citeModalOverlay.classList.remove('active');
+        if (!citeDialog) return;
+        if (typeof citeDialog.close === 'function' && citeDialog.open) citeDialog.close();
+        else citeDialog.removeAttribute('open');
       }
 
       if (citeBtn) citeBtn.addEventListener('click', openCiteModal);
       if (heroCiteBtn) heroCiteBtn.addEventListener('click', openCiteModal);
-      closeCiteModalBtn.addEventListener('click', closeCiteModal);
-      citeModalOverlay.addEventListener('click', (e) => {
-        if (e.target === citeModalOverlay) closeCiteModal();
-      });
+      if (closeCiteModalBtn) closeCiteModalBtn.addEventListener('click', closeCiteModal);
+
+      if (citeDialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e) => {
+          const r = citeDialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        citeDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+        citeDialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && isOutside(e)) closeCiteModal();
+          pressedOutside = false;
+        });
+      }
 
       citeTabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          activeCiteTab = tab.dataset.citeTab;
-          citeTabs.forEach(t => t.classList.toggle('active', t === tab));
-          renderCiteModal();
-        });
+        tab.addEventListener('click', () => setActiveCiteTab(tab));
       });
+      wireTablistKeyboard(citeTablist, setActiveCiteTab);
 
-      copyCiteModalBtn.addEventListener('click', () => {
-        copyText(
-          citeModalBox.textContent,
-          activeCiteTab === 'bibtex' ? 'BibTeX copiado!' : 'Referência ABNT copiada!'
-        );
-      });
+      if (copyCiteModalBtn) {
+        copyCiteModalBtn.addEventListener('click', () => {
+          copyText(
+            citeModalBox.textContent,
+            activeCiteTab === 'bibtex' ? 'BibTeX copiado!' : 'Referência ABNT copiada!',
+            copyCiteModalBtn
+          );
+        });
+      }
 
       // Botões de cópia da seção inline #citacao
       document.querySelectorAll('[data-copy-cite]').forEach(btn => {
         btn.addEventListener('click', () => {
           const kind = btn.dataset.copyCite;
           const text = kind === 'bibtex' ? citationPayload.bibtex : citationPayload.abnt;
-          copyText(text, kind === 'bibtex' ? 'BibTeX copiado!' : 'Referência ABNT copiada!');
+          copyText(text, kind === 'bibtex' ? 'BibTeX copiado!' : 'Referência ABNT copiada!', btn);
         });
       });
 
@@ -1748,16 +2302,15 @@
               if (err && err.name === 'AbortError') return;
             }
           }
-          copyText(url, 'Link oficial do TCC copiado!');
+          copyText(url, 'Link oficial do TCC copiado!', shareBtn);
         });
       }
 
-      // Tecla ESC fecha modal ou sai da tela cheia do leitor
+      // Tecla ESC sai da tela cheia do leitor quando o modal não está aberto
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (citeModalOverlay.classList.contains('active')) {
-          closeCiteModal();
-        } else if (viewerCard.classList.contains('is-fullscreen')) {
+        if (citeDialog && citeDialog.open) return;
+        if (viewerCard && viewerCard.classList.contains('is-fullscreen')) {
           viewerCard.classList.remove('is-fullscreen');
           if (fullscreenBtn) fullscreenBtn.textContent = 'Tela cheia';
           document.body.style.overflow = '';

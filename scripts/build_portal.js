@@ -325,6 +325,19 @@ function normalizeOrcidUrl(raw) {
   return `https://orcid.org/${clean}`;
 }
 
+const ICONS = {
+  lattes: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  orcid: '<svg class="inline-icon icon-orcid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#A6CE39"/><path d="M8.1 7.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm-.9 3.6h1.8v6.1H7.2v-6.1zm3.7 0h3.1c2.5 0 4 1.3 4 3.05s-1.5 3.05-4 3.05h-3.1v-6.1zm1.8 1.4v3.3h1.2c1.5 0 2.3-.65 2.3-1.65s-.8-1.65-2.3-1.65h-1.2z" fill="#ffffff"/></svg>',
+  scholar: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>',
+  globe: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  software: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+  demo: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
+  dataset: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  registro: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  docs: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  link: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
+};
+
 function escapeHtmlAttr(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -346,6 +359,9 @@ function parseMainTex() {
       modotcc: 'final',
       titulo: 'Trabalho de Conclusão de Curso',
       autor: 'Autor do Trabalho',
+      autorLattes: '',
+      autorOrcid: '',
+      autorSite: '',
       orientador: 'Orientador',
       rotuloOrientador: 'Orientador',
       coorientador: null,
@@ -392,6 +408,12 @@ function parseMainTex() {
 
   const titulo = cleanLatex(extractBracedCommand(content, 'titulo'), modotcc) || 'Trabalho de Conclusão de Curso';
   const autor = cleanLatex(extractBracedCommand(content, 'autor'), modotcc) || 'Autor não informado';
+  const autorLattesRaw = (extractBracedCommand(content, 'autorlattes') || '').trim();
+  const autorOrcidRaw = (extractBracedCommand(content, 'autororcid') || '').trim();
+  const autorSiteRaw = (extractBracedCommand(content, 'autorsite') || '').trim();
+  const autorLattes = /^https?:\/\//i.test(autorLattesRaw) ? autorLattesRaw : '';
+  const autorOrcid = normalizeOrcidUrl(autorOrcidRaw);
+  const autorSite = /^https?:\/\//i.test(autorSiteRaw) ? autorSiteRaw : '';
   const orientador = cleanLatex(extractBracedCommand(content, 'orientador'), modotcc) || 'Orientador não informado';
   const orientadorFem = (extractBracedCommand(content, 'orientadorfeminino') || 'nao').trim().toLowerCase() === 'sim';
   const rotuloOrientador = orientadorFem ? 'Orientadora' : 'Orientador';
@@ -429,6 +451,7 @@ function parseMainTex() {
     const inst = cleanLatex(extractBracedCommand(content, `${def.prefix}instituicao`), modotcc) || def.defaultInst;
     const lattesRaw = (extractBracedCommand(content, `${def.prefix}lattes`) || '').trim();
     const orcidRaw = (extractBracedCommand(content, `${def.prefix}orcid`) || '').trim();
+    const scholarRaw = (extractBracedCommand(content, `${def.prefix}scholar`) || '').trim();
     const area = cleanLatex(extractBracedCommand(content, `${def.prefix}area`), modotcc);
 
     banca.push({
@@ -438,6 +461,7 @@ function parseMainTex() {
       instituicao: inst,
       lattes: /^https?:\/\//i.test(lattesRaw) ? lattesRaw : '',
       orcid: normalizeOrcidUrl(orcidRaw),
+      scholar: /^https?:\/\//i.test(scholarRaw) ? scholarRaw : '',
       area
     });
   }
@@ -448,6 +472,9 @@ function parseMainTex() {
     modotcc,
     titulo,
     autor,
+    autorLattes,
+    autorOrcid,
+    autorSite,
     orientador,
     rotuloOrientador,
     coorientador,
@@ -963,27 +990,27 @@ function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
   const footerLeft = `${meta.local} · ${meta.instituicaoSigla}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0f172a"/>
+  <rect width="1200" height="630" fill="#161d19"/>
   <rect x="0" y="0" width="26" height="630" fill="#359830"/>
   <polygon points="840,0 1200,0 1200,360" fill="#359830" fill-opacity="0.22"/>
-  <polygon points="990,0 1200,0 1200,210" fill="#72b96d" fill-opacity="0.16"/>
-  <rect x="0" y="618" width="1200" height="12" fill="#10b981" fill-opacity="0.45"/>
+  <polygon points="990,0 1200,0 1200,210" fill="#79dd6b" fill-opacity="0.14"/>
+  <rect x="0" y="618" width="1200" height="12" fill="#359830" fill-opacity="0.72"/>
   ${logoBlock}
-  <rect x="86" y="64" width="${badgeW}" height="38" rx="19" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
-  <text x="${(86 + badgeW / 2).toFixed(1)}" y="89" text-anchor="middle" fill="#6ee7b7" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="bold">${escapeXml(badgeText)}</text>
+  <rect x="86" y="64" width="${badgeW}" height="38" rx="19" fill="#005306" stroke="#79dd6b" stroke-width="1.5"/>
+  <text x="${(86 + badgeW / 2).toFixed(1)}" y="89" text-anchor="middle" fill="#caffbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="bold">${escapeXml(badgeText)}</text>
 
-  <text x="86" y="148" fill="#94a3b8" font-family="DejaVu Sans, Arial, sans-serif" font-size="21">${escapeXml(instLine)}</text>
+  <text x="86" y="148" fill="#c0c9c1" font-family="DejaVu Sans, Arial, sans-serif" font-size="21">${escapeXml(instLine)}</text>
 
   ${titleSvg}
 
-  <rect x="86" y="${dividerY}" width="160" height="5" rx="2.5" fill="#10b981"/>
+  <rect x="86" y="${dividerY}" width="160" height="5" rx="2.5" fill="#79dd6b"/>
 
-  <text x="86" y="${authorY}" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold">${escapeXml(meta.autor)}</text>
-  <text x="86" y="${advisorY}" fill="#94a3b8" font-family="DejaVu Sans, Arial, sans-serif" font-size="19">${escapeXml(`${meta.rotuloOrientador}: ${meta.orientador}`)}</text>
+  <text x="86" y="${authorY}" fill="#fafbf9" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold">${escapeXml(meta.autor)}</text>
+  <text x="86" y="${advisorY}" fill="#c0c9c1" font-family="DejaVu Sans, Arial, sans-serif" font-size="19">${escapeXml(`${meta.rotuloOrientador}: ${meta.orientador}`)}</text>
 
-  <line x1="86" y1="538" x2="1128" y2="538" stroke="#334155" stroke-width="1.5"/>
-  <text x="86" y="576" fill="#94a3b8" font-family="DejaVu Sans, Arial, sans-serif" font-size="19">${escapeXml(footerLeft)}</text>
-  <text x="1128" y="576" text-anchor="end" fill="#6ee7b7" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="bold">${escapeXml(metricsRight)}</text>
+  <line x1="86" y1="538" x2="1128" y2="538" stroke="#414943" stroke-width="1.5"/>
+  <text x="86" y="576" fill="#c0c9c1" font-family="DejaVu Sans, Arial, sans-serif" font-size="19">${escapeXml(footerLeft)}</text>
+  <text x="1128" y="576" text-anchor="end" fill="#79dd6b" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="bold">${escapeXml(metricsRight)}</text>
 </svg>`;
 }
 
@@ -1084,6 +1111,7 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl) {
     tags.push(`<meta name="citation_keywords" content="${escapeHtmlAttr(preTextuais.palavrasChave.join('; '))}">`);
   }
 
+  const authorSameAs = [meta.autorLattes, meta.autorOrcid, meta.autorSite].filter(Boolean);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Thesis',
@@ -1093,7 +1121,11 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl) {
     inLanguage: 'pt-BR',
     datePublished: meta.data,
     inSupportOf: `${meta.tipotrabalho} (${meta.cursoNome})`,
-    author: { '@type': 'Person', name: meta.autor },
+    author: {
+      '@type': 'Person',
+      name: meta.autor,
+      ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {})
+    },
     ...(meta.orientador ? { advisor: { '@type': 'Person', name: meta.orientador } } : {}),
     ...(meta.coorientador ? { contributor: { '@type': 'Person', name: meta.coorientador } } : {}),
     sourceOrganization: {
@@ -1144,12 +1176,28 @@ function buildHeroActionsHtml(meta, stats, slides, repo) {
   return actions.join('\n          ');
 }
 
+function buildAuthorLinksHtml(meta) {
+  const links = [];
+  if (meta.autorLattes) {
+    links.push(`<a class="mini-link" href="${escapeHtmlAttr(meta.autorLattes)}" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de ${escapeHtmlAttr(meta.autor)}">${ICONS.lattes}<span>Lattes ↗</span></a>`);
+  }
+  if (meta.autorOrcid) {
+    links.push(`<a class="mini-link" href="${escapeHtmlAttr(meta.autorOrcid)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de ${escapeHtmlAttr(meta.autor)}">${ICONS.orcid}<span>ORCID ↗</span></a>`);
+  }
+  if (meta.autorSite) {
+    links.push(`<a class="mini-link" href="${escapeHtmlAttr(meta.autorSite)}" target="_blank" rel="noopener noreferrer" aria-label="Site ou demonstração de ${escapeHtmlAttr(meta.autor)}">${ICONS.globe}<span>Site ↗</span></a>`);
+  }
+  if (links.length === 0) return '';
+  return `<div class="author-links" aria-label="Perfis e links públicos do autor">\n            ${links.join('\n            ')}\n          </div>`;
+}
+
 function buildArtifactsBarHtml(meta) {
   if (!meta.artefatos || meta.artefatos.length === 0) return '';
   const typeLabels = { software: 'Software', demo: 'Demo', dataset: 'Dados', registro: 'INPI', docs: 'Docs', outro: 'Link' };
   const links = meta.artefatos.map(art => {
     const label = typeLabels[art.tipo] || 'Link';
-    return `<a href="${escapeHtmlAttr(art.url)}" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type">${escapeHtml(label)}</span><span>${escapeHtml(art.rotulo)} ↗</span></a>`;
+    const icon = ICONS[art.tipo] || ICONS.link;
+    return `<a href="${escapeHtmlAttr(art.url)}" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type">${icon}<span>${escapeHtml(label)}</span></span><span>${escapeHtml(art.rotulo)} ↗</span></a>`;
   }).join('\n          ');
   return `<div class="artifacts-bar" aria-label="Artefatos e links públicos do projeto">
           <span class="artifacts-bar-label">Artefatos:</span>
@@ -1171,26 +1219,40 @@ function buildResumoSectionHtml(preTextuais) {
   }
 
   const ptKeywords = (preTextuais.palavrasChave || []).length > 0
-    ? `<ul class="chip-list" aria-label="Palavras-chave">\n            ${preTextuais.palavrasChave.map(kw => `<li class="chip">${escapeHtml(kw)}</li>`).join('\n            ')}\n          </ul>`
+    ? `<div class="chip-row"><span class="chip-label">Palavras-chave:</span><ul class="chip-list" role="list" aria-label="Palavras-chave">\n            ${preTextuais.palavrasChave.map(kw => `<li class="chip">${escapeHtml(kw)}</li>`).join('\n            ')}\n          </ul></div>`
     : '';
 
   const enKeywords = (preTextuais.keywords || []).length > 0
-    ? `<ul class="chip-list" aria-label="Keywords">\n              ${preTextuais.keywords.map(kw => `<li class="chip">${escapeHtml(kw)}</li>`).join('\n              ')}\n            </ul>`
+    ? `<div class="chip-row"><span class="chip-label">Keywords:</span><ul class="chip-list" role="list" aria-label="Keywords">\n              ${preTextuais.keywords.map(kw => `<li class="chip">${escapeHtml(kw)}</li>`).join('\n              ')}\n            </ul></div>`
     : '';
 
-  const enBlock = hasEn
-    ? `\n          <div class="abstract-en" lang="en">
-            <h3 class="subcard-title">Abstract</h3>
+  if (hasPt && hasEn) {
+    return `<section id="resumo" class="content-card" aria-labelledby="heading-resumo">
+          <div class="card-header">
+            <h2 class="card-title" id="heading-resumo">Resumo</h2>
+            <div class="doc-switcher" role="tablist" aria-label="Idioma do resumo">
+              <button type="button" class="doc-switch-btn active" id="tab-resumo-pt" role="tab" aria-selected="true" aria-controls="panel-resumo-pt" tabindex="0" data-abstract-tab="pt">Resumo (PT-BR)</button>
+              <button type="button" class="doc-switch-btn" id="tab-resumo-en" role="tab" aria-selected="false" aria-controls="panel-resumo-en" tabindex="-1" data-abstract-tab="en">Abstract (EN)</button>
+            </div>
+          </div>
+          <div id="panel-resumo-pt" class="abstract-panel" role="tabpanel" aria-labelledby="tab-resumo-pt">
+            <p class="abstract-prose">${escapeHtml(preTextuais.resumo)}</p>
+            ${ptKeywords}
+          </div>
+          <div id="panel-resumo-en" class="abstract-panel" role="tabpanel" aria-labelledby="tab-resumo-en" lang="en" hidden>
             <p class="abstract-prose">${escapeHtml(preTextuais.abstract)}</p>
             ${enKeywords}
-          </div>`
-    : '';
+          </div>
+        </section>`;
+  }
 
   return `<section id="resumo" class="content-card" aria-labelledby="heading-resumo">
           <div class="card-header">
-            <h2 class="card-title" id="heading-resumo">Resumo</h2>
+            <h2 class="card-title" id="heading-resumo">${hasPt ? 'Resumo' : 'Abstract'}</h2>
           </div>
-          ${hasPt ? `<p class="abstract-prose">${escapeHtml(preTextuais.resumo)}</p>\n          ${ptKeywords}` : ''}${enBlock}
+          ${hasPt
+            ? `<p class="abstract-prose">${escapeHtml(preTextuais.resumo)}</p>\n          ${ptKeywords}`
+            : `<div lang="en"><p class="abstract-prose">${escapeHtml(preTextuais.abstract)}</p>\n          ${enKeywords}</div>`}
         </section>`;
 }
 
@@ -1199,8 +1261,8 @@ function buildViewerSwitcherHtml(stats, slides) {
     return `<span class="count-badge">Monografia &bull; ${stats.pages} págs</span>`;
   }
   return `<div class="doc-switcher" role="tablist" aria-label="Alternar documento">
-                <button type="button" class="doc-switch-btn active" role="tab" aria-selected="true" data-doc-switch="mono">Monografia (${stats.pages})</button>
-                <button type="button" class="doc-switch-btn" role="tab" aria-selected="false" data-doc-switch="slides">Slides (${slides.pages})</button>
+                <button type="button" class="doc-switch-btn active" id="tab-doc-mono" role="tab" aria-selected="true" tabindex="0" data-doc-switch="mono">Monografia (${stats.pages})</button>
+                <button type="button" class="doc-switch-btn" id="tab-doc-slides" role="tab" aria-selected="false" tabindex="-1" data-doc-switch="slides">Slides (${slides.pages})</button>
               </div>`;
 }
 
@@ -1237,8 +1299,9 @@ function buildBancaSectionHtml(meta) {
   if (!meta.banca || meta.banca.length === 0) return '';
   const cards = meta.banca.map(m => {
     const links = [];
-    if (m.lattes) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.lattes)}" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de ${escapeHtmlAttr(m.nome)}">Lattes ↗</a>`);
-    if (m.orcid) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.orcid)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de ${escapeHtmlAttr(m.nome)}">ORCID ↗</a>`);
+    if (m.lattes) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.lattes)}" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de ${escapeHtmlAttr(m.nome)}">${ICONS.lattes}<span>Lattes ↗</span></a>`);
+    if (m.orcid) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.orcid)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de ${escapeHtmlAttr(m.nome)}">${ICONS.orcid}<span>ORCID ↗</span></a>`);
+    if (m.scholar) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.scholar)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil Google Scholar de ${escapeHtmlAttr(m.nome)}">${ICONS.scholar}<span>Google Scholar ↗</span></a>`);
     return `<div class="member-card">
             <div class="member-top">
               <span class="member-name">${escapeHtml(m.nome)}</span>
@@ -1289,6 +1352,7 @@ function writeDiscoveryFiles(outDir, repo, slides, ogResult) {
   fs.writeFileSync(path.join(outDir, '.nojekyll'), '', 'utf-8');
 
   const robotsTxt = [
+    '# Gerado por Template TCC IFS (LaTeX) — https://github.com/JGustavoCN/template-tcc-ifs-latex',
     'User-agent: *',
     'Allow: /',
     '',
@@ -1469,6 +1533,7 @@ function buildPortal() {
   const tocCountLabel = toc.length > 0 ? `${tocNavigableCount} tópico(s)` : 'Sem tópicos';
 
   const heroBadgesHtml = buildHeroBadgesHtml(meta);
+  const authorLinksHtml = buildAuthorLinksHtml(meta);
   const heroActionsHtml = buildHeroActionsHtml(meta, stats, slides, repo);
   const artifactsBarHtml = buildArtifactsBarHtml(meta);
   const resumoSectionHtml = buildResumoSectionHtml(preTextuais);
@@ -1483,6 +1548,7 @@ function buildPortal() {
     .replace('<!-- {{ACADEMIC_SEO_META}} -->', () => academicSeo)
     .replace('<!-- {{NAV_BANCA_LINK}} -->', () => navBancaLink)
     .replace('<!-- {{SSR_HERO_BADGES}} -->', () => heroBadgesHtml)
+    .replace('<!-- {{SSR_AUTHOR_LINKS}} -->', () => authorLinksHtml)
     .replace('<!-- {{COORIENTADOR_HTML}} -->', () => coorientadorHtml)
     .replace('<!-- {{SLIDES_METRIC_PILL}} -->', () => slidesMetricPill)
     .replace('<!-- {{SSR_HERO_ACTIONS}} -->', () => heroActionsHtml)
