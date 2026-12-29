@@ -49,7 +49,10 @@ function parseArgs() {
     campus: getFlagValue(args, 'campus'),
     curso: getFlagValue(args, 'curso'),
     local: getFlagValue(args, 'local'),
-    ano: getFlagValue(args, 'ano')
+    ano: getFlagValue(args, 'ano'),
+    lattes: getFlagValue(args, 'lattes'),
+    orcid: getFlagValue(args, 'orcid'),
+    site: getFlagValue(args, 'site')
   };
 }
 
@@ -97,6 +100,9 @@ Flags para execução direta (não-interativa):
   --curso="..."          Curso (ex.: "Bacharelado em Sistemas de Informação")
   --local="..."          Local (ex.: "Lagarto -- SE")
   --ano="2026"           Ano de entrega
+  --lattes="URL"         Link público do Currículo Lattes do(a) autor(a) (opcional)
+  --orcid="ID"           ORCID do(a) autor(a) (opcional, ex.: 0000-0000-0000-0000)
+  --site="URL"           Site pessoal ou demo pública do projeto (opcional)
   --gerar-readme         Gera README.md do aluno a partir de README.tcc-example.md
   --dry-run              Apenas exibe o que seria alterado
   --help, -h             Exibe esta ajuda
@@ -129,6 +135,9 @@ async function main() {
     curso: opts.curso || 'Bacharelado em Sistemas de Informação',
     local: opts.local || 'Lagarto -- SE',
     ano: opts.ano || String(new Date().getFullYear()),
+    lattes: opts.lattes || '',
+    orcid: opts.orcid || '',
+    site: opts.site || '',
     gerarReadme: opts.gerarReadme
   };
 
@@ -149,6 +158,9 @@ async function main() {
       cfg.curso = await ask(rl, 'Curso', cfg.curso);
       cfg.local = await ask(rl, 'Cidade -- UF', cfg.local);
       cfg.ano = await ask(rl, 'Ano', cfg.ano);
+      cfg.lattes = await ask(rl, 'Currículo Lattes do(a) autor(a) (opcional, Enter para pular)', cfg.lattes);
+      cfg.orcid = await ask(rl, 'ORCID do(a) autor(a) (opcional, Enter para pular)', cfg.orcid);
+      cfg.site = await ask(rl, 'Site pessoal ou demo pública (opcional, Enter para pular)', cfg.site);
       const rmAns = (await ask(rl, 'Substituir README.md do template pelo README do seu TCC? (s/N)', 'N')).toLowerCase();
       cfg.gerarReadme = rmAns === 's' || rmAns === 'sim';
     } finally {
@@ -161,6 +173,9 @@ async function main() {
   meta = setLatexMacro(meta, 'instituicaosigla', cfg.sigla);
   meta = setLatexMacro(meta, 'titulo', cfg.titulo);
   meta = setLatexMacro(meta, 'autor', cfg.autor);
+  if (cfg.lattes) meta = setLatexMacro(meta, 'autorlattes', cfg.lattes);
+  if (cfg.orcid) meta = setLatexMacro(meta, 'autororcid', cfg.orcid);
+  if (cfg.site) meta = setLatexMacro(meta, 'autorsite', cfg.site);
   meta = setLatexMacro(meta, 'local', cfg.local);
   meta = setLatexMacro(meta, 'data', cfg.ano);
   meta = setInstituicaoBlock(meta, cfg.instituicao, cfg.campus, cfg.curso);

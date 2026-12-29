@@ -193,11 +193,13 @@
     \renewcommand{\anexosname}{ANEXOS}
 }
 
-% Garante cabeçalho limpo ABNT NBR 14724 (apenas número da página),
-% rótulos em caixa alta após o \AtBeginDocument do abntex2 e numeração contínua de Código
+% Garante pré-textuais sem numeração visível, rótulos em caixa alta após o \AtBeginDocument
+% do abntex2 e numeração contínua de Código. O cabeçalho clássico (abntheadings) exibe
+% título do capítulo em itálico + linha horizontal + número da página; caso a Biblioteca
+% prefira apenas o número da página no canto superior direito, descomente a linha abaixo.
 \AtBeginDocument{%
-    \aliaspagestyle{abntheadings}{simple}%
-    \pagestyle{simple}%
+    % \aliaspagestyle{abntheadings}{simple}%
+    \pagestyle{empty}%
     \counterwithout{lstlisting}{chapter}%
     \renewcommand{\bibname}{REFERÊNCIAS}%
     \renewcommand{\contentsname}{SUMÁRIO}%
@@ -311,12 +313,21 @@
 \newcommand{\@rotulobancatres}{\ififs@bancatresfem Avaliadora\else Avaliador\fi}
 
 % --- Variáveis Acadêmicas Estendidas (Portal Web & Slides — preenchidas em src/metadados.tex) ---
+\newcommand{\@autorlattes}{}
+\newcommand{\autorlattes}[1]{\renewcommand{\@autorlattes}{#1}}
+\newcommand{\@autororcid}{}
+\newcommand{\autororcid}[1]{\renewcommand{\@autororcid}{#1}}
+\newcommand{\@autorsite}{}
+\newcommand{\autorsite}[1]{\renewcommand{\@autorsite}{#1}}
+
 \newcommand{\@orientadorinstituicao}{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
 \newcommand{\orientadorinstituicao}[1]{\renewcommand{\@orientadorinstituicao}{#1}}
 \newcommand{\@orientadorlattes}{}
 \newcommand{\orientadorlattes}[1]{\renewcommand{\@orientadorlattes}{#1}}
 \newcommand{\@orientadororcid}{}
 \newcommand{\orientadororcid}[1]{\renewcommand{\@orientadororcid}{#1}}
+\newcommand{\@orientadorscholar}{}
+\newcommand{\orientadorscholar}[1]{\renewcommand{\@orientadorscholar}{#1}}
 \newcommand{\@orientadorarea}{}
 \newcommand{\orientadorarea}[1]{\renewcommand{\@orientadorarea}{#1}}
 \newcommand{\@orientadorcargo}{}
@@ -328,6 +339,8 @@
 \newcommand{\coorientadorlattes}[1]{\renewcommand{\@coorientadorlattes}{#1}}
 \newcommand{\@coorientadororcid}{}
 \newcommand{\coorientadororcid}[1]{\renewcommand{\@coorientadororcid}{#1}}
+\newcommand{\@coorientadorscholar}{}
+\newcommand{\coorientadorscholar}[1]{\renewcommand{\@coorientadorscholar}{#1}}
 \newcommand{\@coorientadorarea}{}
 \newcommand{\coorientadorarea}[1]{\renewcommand{\@coorientadorarea}{#1}}
 
@@ -339,6 +352,8 @@
 \newcommand{\bancaumlattes}[1]{\renewcommand{\@bancaumlattes}{#1}}
 \newcommand{\@bancaumorcid}{}
 \newcommand{\bancaumorcid}[1]{\renewcommand{\@bancaumorcid}{#1}}
+\newcommand{\@bancaumscholar}{}
+\newcommand{\bancaumscholar}[1]{\renewcommand{\@bancaumscholar}{#1}}
 \newcommand{\@bancaumarea}{}
 \newcommand{\bancaumarea}[1]{\renewcommand{\@bancaumarea}{#1}}
 
@@ -350,6 +365,8 @@
 \newcommand{\bancadoislattes}[1]{\renewcommand{\@bancadoislattes}{#1}}
 \newcommand{\@bancadoisorcid}{}
 \newcommand{\bancadoisorcid}[1]{\renewcommand{\@bancadoisorcid}{#1}}
+\newcommand{\@bancadoisscholar}{}
+\newcommand{\bancadoisscholar}[1]{\renewcommand{\@bancadoisscholar}{#1}}
 \newcommand{\@bancadoisarea}{}
 \newcommand{\bancadoisarea}[1]{\renewcommand{\@bancadoisarea}{#1}}
 
@@ -361,6 +378,8 @@
 \newcommand{\bancatreslattes}[1]{\renewcommand{\@bancatreslattes}{#1}}
 \newcommand{\@bancatresorcid}{}
 \newcommand{\bancatresorcid}[1]{\renewcommand{\@bancatresorcid}{#1}}
+\newcommand{\@bancatresscholar}{}
+\newcommand{\bancatresscholar}[1]{\renewcommand{\@bancatresscholar}{#1}}
 \newcommand{\@bancatresarea}{}
 \newcommand{\bancatresarea}[1]{\renewcommand{\@bancatresarea}{#1}}
 

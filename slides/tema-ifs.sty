@@ -174,6 +174,9 @@
     \def\instituicaosigla##1{\gdef\ifs@meta@sigla{##1}}%
     \def\titulo##1{\gdef\ifs@meta@titulo{##1}}%
     \def\autor##1{\gdef\ifs@meta@autor{##1}}%
+    \def\autorlattes##1{}%
+    \def\autororcid##1{}%
+    \def\autorsite##1{}%
     \def\local##1{\gdef\ifs@meta@local{##1}}%
     \def\data##1{\gdef\ifs@meta@data{##1}}%
     \long\def\instituicao##1{\gdef\ifs@meta@instituicao{##1}}%
@@ -184,6 +187,7 @@
     \def\orientadorfeminino##1{\ifs@meta@setfem{ifs@meta@orientadorfem}{##1}}%
     \def\orientadorlattes##1{}%
     \def\orientadororcid##1{}%
+    \def\orientadorscholar##1{}%
     \def\orientadorarea##1{}%
     \def\orientadorcargo##1{}%
     \def\coorientador##1{\gdef\ifs@meta@coorientador{##1}}%
@@ -191,6 +195,7 @@
     \def\coorientadorfeminino##1{\ifs@meta@setfem{ifs@meta@coorientadorfem}{##1}}%
     \def\coorientadorlattes##1{}%
     \def\coorientadororcid##1{}%
+    \def\coorientadorscholar##1{}%
     \def\coorientadorarea##1{}%
     \def\defesastatus##1{\gdef\ifs@meta@defesastatus{##1}}%
     \def\localdefesa##1{\gdef\ifs@meta@localdefesa{##1}}%
@@ -200,18 +205,21 @@
     \def\bancaumfeminino##1{\ifs@meta@setfem{ifs@meta@bancaumfem}{##1}}%
     \def\bancaumlattes##1{}%
     \def\bancaumorcid##1{}%
+    \def\bancaumscholar##1{}%
     \def\bancaumarea##1{}%
     \def\bancadois##1{\gdef\ifs@meta@bancadois{##1}}%
     \def\bancadoisinstituicao##1{}%
     \def\bancadoisfeminino##1{\ifs@meta@setfem{ifs@meta@bancadoisfem}{##1}}%
     \def\bancadoislattes##1{}%
     \def\bancadoisorcid##1{}%
+    \def\bancadoisscholar##1{}%
     \def\bancadoisarea##1{}%
     \def\bancatres##1{\gdef\ifs@meta@bancatres{##1}}%
     \def\bancatresinstituicao##1{}%
     \def\bancatresfeminino##1{\ifs@meta@setfem{ifs@meta@bancatresfem}{##1}}%
     \def\bancatreslattes##1{}%
     \def\bancatresorcid##1{}%
+    \def\bancatresscholar##1{}%
     \def\bancatresarea##1{}%
     \newcommand{\linkartefato}[3][]{}%
     % Carrega o arquivo sem afetar macros globais fora do grupo

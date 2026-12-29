@@ -24,11 +24,12 @@
 % ------------------------------------------------------------------
 % ELEMENTOS PRÉ-TEXTUAIS (Ordem oficial ABNT NBR 14724 / IFS)
 % ------------------------------------------------------------------
+\pretextual
 \imprimircapa
 \imprimirfolhaderosto
 
-% Ficha Catalográfica (descomente quando receber o PDF da biblioteca do IFS)
-% \semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}
+% Ficha Catalográfica (ativa automaticamente quando figuras/ficha-catalografica.pdf existir)
+\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}
 
 % Omitida automaticamente quando \modotcc{projeto} (TCC 1) estiver ativo
 \imprimirfolhadeaprovacao
@@ -39,10 +40,12 @@
 \input{pre-textuais/epigrafe}
 \input{pre-textuais/resumo}
 
-% Declaração de Uso de IA (Resolução CNE/CP nº 1/2026 — opcional e modular):
-% Mantida visível no PDF de exemplo. Edite com seus dados reais, use o bloco de
-% declaração negativa interno, mova para Metodologia/Apêndice ou comente abaixo.
-\input{pre-textuais/declaracao-ia}
+% Declaração de Uso de IA (Resolução CNE/CP nº 1/2026 — opcional e adaptável):
+% Por padrão, a declaração enxuta (2 parágrafos) fica no final da Metodologia
+% (src/capitulos/03-metodologia.tex), alinhada à transparência metodológica (Art. 28).
+% Caso o orientador ou o PPC exija página pré-textual dedicada com tabela completa,
+% descomente a linha abaixo e remova/comente a seção equivalente na Metodologia.
+% \input{pre-textuais/declaracao-ia}
 
 \imprimirlistadesiglas
 
@@ -85,7 +88,9 @@
 \postextual
 
 \SingleSpacing
+{\setlength{\emergencystretch}{2em}
 \printbibliography[heading=bibintoc, title={REFERÊNCIAS}]
+}
 
 % ------------------------------------------------------------------
 % APÊNDICES (Documentos elaborados pelo próprio autor)
