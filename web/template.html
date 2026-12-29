@@ -1076,6 +1076,14 @@
       background: var(--bg-elevated);
     }
 
+    .viewer-card[data-doc-mode="slides"]:not(.is-fullscreen) .pdf-viewport {
+      aspect-ratio: 16 / 10;
+      height: auto;
+      max-height: 82vh;
+      max-height: 82dvh;
+      min-height: 420px;
+    }
+
     .viewer-card.is-fullscreen {
       position: fixed;
       inset: 0;
@@ -2042,7 +2050,10 @@
           t.setAttribute('tabindex', active ? '0' : '-1');
           const panelId = t.getAttribute('aria-controls');
           const panel = panelId ? document.getElementById(panelId) : null;
-          if (panel) panel.hidden = !active;
+          if (panel) {
+            if (active) panel.removeAttribute('hidden');
+            else panel.setAttribute('hidden', 'until-found');
+          }
         });
         if (abstractHeading) {
           abstractHeading.textContent = lang === 'en' ? 'Abstract' : 'Resumo';
@@ -2051,6 +2062,11 @@
 
       abstractTabs.forEach(tab => {
         tab.addEventListener('click', () => setActiveAbstractTab(tab));
+        const panelId = tab.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (panel) {
+          panel.addEventListener('beforematch', () => setActiveAbstractTab(tab));
+        }
       });
       wireTablistKeyboard(abstractTablist, setActiveAbstractTab);
 
@@ -2073,8 +2089,12 @@
           btn.setAttribute('tabindex', active ? '0' : '-1');
         });
 
+        if (viewerCard) {
+          viewerCard.dataset.docMode = isSlides ? 'slides' : 'mono';
+        }
+
         if (isSlides) {
-          pdfFrame.src = 'apresentacao.pdf#toolbar=1&navpanes=0&zoom=page-width';
+          pdfFrame.src = 'apresentacao.pdf#toolbar=1&navpanes=0&view=Fit';
           topbarDownloadBtn.href = 'apresentacao.pdf';
           viewerDownloadBtn.href = 'apresentacao.pdf';
           openNewTabBtn.href = 'apresentacao.pdf';

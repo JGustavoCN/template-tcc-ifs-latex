@@ -126,8 +126,8 @@
       \end{exampleblock}
     \end{column}
   \end{columns}
-  \vspace{0.25cm}
-  \caveatnote{\textbf{Pergunta norteadora:} formule aqui, em até duas linhas, a questão central que o experimento ou estudo de caso responde.}
+  \vspace{0.20cm}
+  \keytakeaway[Pergunta norteadora]{Formule aqui, em até duas linhas, a questão central que o experimento ou estudo de caso responde.}
   \note{[Tempo: 90s | Origem: Cap. 1 — Introdução] Contextualize o cenário prático, destaque a lacuna objetiva frente aos trabalhos relacionados e encerre lendo a pergunta norteadora.}
 \end{frame}
 
@@ -156,6 +156,7 @@
 \section{Fundamentação}
 
 \begin{frame}{Fundamentação Essencial}
+  \hypertarget{fundamentacao}{}%
   \framesubtitle{Apenas os conceitos mínimos necessários para compreender a solução e as métricas}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.31\textwidth}
@@ -177,8 +178,10 @@
       \end{block}
     \end{column}
   \end{columns}
-  \vspace{0.25cm}
+  \vspace{0.22cm}
   \caveatnote{\textbf{Dica de síntese:} evite transcrever definições longas de livros; cite apenas os pilares que reaparecerão nos slides de Metodologia e Resultados.}
+  \vspace{0.12cm}
+  \raggedleft\ifsnavbutton{b3}{Ver matriz de trabalhos relacionados (Backup B3)}
   \note{[Tempo: 90s | Origem: Cap. 2 — Referencial Teórico] Apresente apenas os três pilares conceituais indispensáveis para entender a solução e os critérios de avaliação; evite ler citações longas.}
 \end{frame}
 
@@ -206,9 +209,9 @@
     \end{column}
     \begin{column}{0.40\textwidth}
       \raggedright
-      {\footnotesize\textcolor{IFSVerde}{\textbf{Etapa 1 $\cdot$ Preparação}}\\Seleção da amostra e definição dos critérios de sucesso.\par\vspace{0.10cm}}
-      {\footnotesize\textcolor{IFSGrafite}{\textbf{Etapa 2 $\cdot$ Piloto}}\\Calibração dos instrumentos, roteiro e ambiente.\par\vspace{0.10cm}}
-      {\footnotesize\textcolor{IFSVermelho}{\textbf{Etapa 3 $\cdot$ Coleta}}\\Execução padronizada e consolidação das evidências.\par}
+      \stepitem{1}{Preparação}{Seleção da amostra e definição dos critérios de sucesso.}
+      \stepitem{2}{Piloto}{Calibração dos instrumentos, roteiro e ambiente.}
+      \stepitem{3}{Coleta e Análise}{Execução padronizada e consolidação das evidências.}
     \end{column}
   \end{columns}
   \vspace{0.10cm}
@@ -285,45 +288,56 @@
 % SLIDE 8 — RESULTADOS: ANÁLISE VISUAL
 % ==============================================================================
 \begin{frame}{Resultados — Análise Visual}
-  \framesubtitle{Espaço pronto para reaproveitar o gráfico original do TCC com legenda e fonte explícitas}
-  \centering
-  % Gráfico ilustrativo nativo em TikZ (substitua pelo PDF vetorial do seu TCC):
-  % \includegraphics[width=0.82\textwidth,height=0.48\textheight,keepaspectratio]{graficos/resultado-principal.pdf}
-  \begin{tikzpicture}[x=1.0cm, y=0.022cm]
-    % Eixos
-    \draw[IFSCinzaTexto, thick] (0,0) -- (10.2,0);
-    \draw[IFSCinzaTexto, thick] (0,0) -- (0,110);
-    \foreach \y in {0,25,50,75,100} {
-      \draw[IFSCinzaClaro] (0,\y) -- (10.2,\y);
-      \node[left, font=\tiny\color{IFSCinzaTexto}] at (-0.15,\y) {\y\%};
-    }
-    % Barras (Precisão vs Cobertura — valores ilustrativos)
-    \fill[IFSCinzaClaro] (1.0,0) rectangle (1.9,78.4);
-    \fill[IFSGrafite!65] (2.0,0) rectangle (2.9,81.0);
-    \node[above, font=\tiny] at (1.45,78.4) {78,4};
-    \node[above, font=\tiny] at (2.45,81.0) {81,0};
-    \node[below, font=\scriptsize] at (1.95,-6) {Linha de base};
+  \framesubtitle{Modelo Evidência (58\%) + Leitura Guiada (38\%) pronto para reaproveitar gráficos do TCC}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \centering
+      % Gráfico ilustrativo nativo em TikZ (substitua pelo PDF vetorial do seu TCC):
+      % \includegraphics[width=\linewidth,height=0.52\textheight,keepaspectratio]{graficos/resultado-principal.pdf}
+      \begin{tikzpicture}[x=0.68cm, y=0.022cm]
+        % Eixos
+        \draw[IFSBordaForte, thick] (0,0) -- (9.8,0);
+        \draw[IFSBordaForte, thick] (0,0) -- (0,108);
+        \foreach \y in {0,25,50,75,100} {
+          \draw[IFSCinzaClaro] (0,\y) -- (9.8,\y);
+          \node[left, font=\tiny\color{IFSCinzaTexto}] at (-0.12,\y) {\y\%};
+        }
+        % Barras (Precisão vs Cobertura — valores ilustrativos)
+        \fill[IFSCinzaClaro] (0.7,0) rectangle (1.6,78.4);
+        \fill[IFSBordaForte] (1.7,0) rectangle (2.6,81.0);
+        \node[above, font=\tiny\color{IFSCinzaTexto}] at (1.15,78.4) {78,4};
+        \node[above, font=\tiny\color{IFSCinzaTexto}] at (2.15,81.0) {81,0};
+        \node[below, font=\scriptsize\color{IFSCinzaTexto}] at (1.65,-6) {Linha de base};
 
-    \fill[IFSCinzaClaro] (4.2,0) rectangle (5.1,88.9);
-    \fill[IFSGrafite!65] (5.2,0) rectangle (6.1,92.5);
-    \node[above, font=\tiny] at (4.65,88.9) {88,9};
-    \node[above, font=\tiny] at (5.65,92.5) {92,5};
-    \node[below, font=\scriptsize] at (5.15,-6) {Intermediária};
+        \fill[IFSCinzaClaro] (3.9,0) rectangle (4.8,88.9);
+        \fill[IFSBordaForte] (4.9,0) rectangle (5.8,92.5);
+        \node[above, font=\tiny\color{IFSCinzaTexto}] at (4.35,88.9) {88,9};
+        \node[above, font=\tiny\color{IFSCinzaTexto}] at (5.35,92.5) {92,5};
+        \node[below, font=\scriptsize\color{IFSCinzaTexto}] at (4.85,-6) {Intermediária};
 
-    \fill[IFSVerdeClaro] (7.4,0) rectangle (8.3,94.2);
-    \fill[IFSVerde]      (8.4,0) rectangle (9.3,97.8);
-    \node[above, font=\tiny\bfseries, color=IFSVerde] at (7.85,94.2) {94,2};
-    \node[above, font=\tiny\bfseries, color=IFSVerde] at (8.85,97.8) {97,8};
-    \node[below, font=\scriptsize\bfseries, color=IFSVerde] at (8.35,-6) {Proposta};
+        \fill[IFSVerdeClaro] (7.1,0) rectangle (8.0,94.2);
+        \fill[IFSPrimaria]   (8.1,0) rectangle (9.0,97.8);
+        \node[above, font=\tiny\bfseries, color=IFSVerdeProfundo] at (7.55,94.2) {94,2};
+        \node[above, font=\tiny\bfseries, color=IFSVerdeProfundo] at (8.55,97.8) {97,8};
+        \node[below, font=\scriptsize\bfseries, color=IFSPrimaria] at (8.05,-6) {Proposta};
 
-    % Legenda compacta
-    \fill[IFSVerdeClaro] (3.0,118) rectangle (3.35,126);
-    \node[right, font=\tiny] at (3.4,122) {Precisão (\%)};
-    \fill[IFSVerde] (5.7,118) rectangle (6.05,126);
-    \node[right, font=\tiny] at (6.1,122) {Cobertura (\%)};
-  \end{tikzpicture}
-  \slidefonte{Dados ilustrativos do template; ao substituir por figura do TCC, informe o capítulo e a tabela de origem.}
-  \caveatnote{\textbf{Leitura guiada:} destaque em uma frase o principal padrão observado no gráfico e indique se houve variação ou caso atípico relevante.}
+        % Legenda compacta
+        \fill[IFSVerdeClaro] (2.1,117) rectangle (2.5,125);
+        \node[right, font=\tiny\color{IFSGrafite}] at (2.6,121) {Precisão (\%)};
+        \fill[IFSPrimaria] (5.3,117) rectangle (5.7,125);
+        \node[right, font=\tiny\color{IFSGrafite}] at (5.8,121) {Cobertura (\%)};
+      \end{tikzpicture}
+      \slidefonte{Dados ilustrativos do template; ao substituir por figura do TCC, informe o capítulo e a tabela de origem.}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \raggedright
+      \calloutitem{Ganho consistente}{Supera a linha de base em precisão (+15,8 p.p.) e cobertura (+16,8 p.p.) no cenário ilustrativo.}
+      \vspace{0.10cm}
+      \calloutitem{Equilíbrio entre métricas}{Mantém aderência simultânea sem sacrificar um indicador para elevar o outro.}
+      \vspace{0.10cm}
+      \calloutitem{Ponto de atenção}{Comente aqui qualquer variação, custo adicional ou caso atípico observado na coleta.}
+    \end{column}
+  \end{columns}
   \note{[Tempo: 120s | Origem: Cap. 5 — Resultados, Gráfico comparativo] Guie o olhar da banca pelos eixos, aponte a tendência principal entre cenários e comente qualquer variação relevante observada.}
 \end{frame}
 
@@ -358,6 +372,8 @@
 
 \begin{frame}{Contribuições, Limitações e Trabalhos Futuros}
   \framesubtitle{Feche a narrativa respondendo aos objetivos sem extrapolar a evidência}
+  \keytakeaway[Resposta central]{Sintetize em uma linha a resposta direta à pergunta norteadora dentro do recorte avaliado.}
+  \vspace{0.12cm}
   \begin{columns}[T, onlytextwidth]
     \begin{column}{0.47\textwidth}
       \raggedright
@@ -405,8 +421,8 @@
 % ==============================================================================
 % SLIDE 12 — ENCERRAMENTO PADRONIZADO (Consome metadados.tex)
 % ==============================================================================
-\ifsslideencerramento[\hyperlink{b1}{B1} $\cdot$ \hyperlink{b2}{B2} $\cdot$ \hyperlink{refs}{Referências}]
-\note{[Tempo: 20s | Origem: src/metadados.tex] Feche com síntese de uma frase, agradeça à banca e à orientação e coloque-se à disposição para perguntas usando os atalhos de apoio B1, B2 e Referências.}
+\ifsslideencerramento[\hyperlink{b1}{B1} $\cdot$ \hyperlink{b2}{B2} $\cdot$ \hyperlink{b3}{B3} $\cdot$ \hyperlink{refs}{Referências}]
+\note{[Tempo: 20s | Origem: src/metadados.tex] Feche com síntese de uma frase, agradeça à banca e à orientação e coloque-se à disposição para perguntas usando os atalhos de apoio B1, B2, B3 e Referências.}
 
 % ==============================================================================
 % BACKUPS (FORA DA CONTAGEM PRINCIPAL X/N — RESERVADOS PARA ARGUIÇÃO)
@@ -460,6 +476,29 @@
   \vspace{0.08cm}
   \raggedright\ifsreturnbutton{fim}{Voltar ao encerramento}
   \note{[Tempo: 60s | Origem: src/pre-textuais/declaracao-ia.tex] Uso exclusivo na arguição: apresente tag/versões de reprodutibilidade e confirme a conformidade ética da Declaração de Uso de IA (Resolução CNE/CP n\textordmasculine\ 1/2026).}
+\end{frame}
+
+\begin{frame}{Backup B3 — Comparativo com Trabalhos Relacionados}
+  \hypertarget{b3}{}%
+  \framesubtitle{Apoio visual compacto combinando rótulo textual e cor (WCAG 1.4.1 / DESIGN.md)}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.28}%
+  \begin{tabularx}{\textwidth}{@{}Lcccc@{}}
+    \toprule
+    \textbf{Trabalho / Solução} & \textbf{Critério A} & \textbf{Critério B} & \textbf{Critério C} & \textbf{Reprodutibilidade} \\
+    \midrule
+    Trabalho Relacionado 1 & \ifsbadge[verde]{Atende} & \ifsbadge[aviso]{Parcial} & \ifsbadge[neutro]{Não trata} & \ifsbadge[neutro]{Não trata} \\
+    Trabalho Relacionado 2 & \ifsbadge[verde]{Atende} & \ifsbadge[neutro]{Não trata} & \ifsbadge[aviso]{Parcial} & \ifsbadge[aviso]{Parcial} \\
+    Trabalho Relacionado 3 & \ifsbadge[aviso]{Parcial} & \ifsbadge[verde]{Atende} & \ifsbadge[aviso]{Parcial} & \ifsbadge[neutro]{Não trata} \\
+    \textbf{Este TCC (Proposta)} & \ifsbadge[verde]{Atende} & \ifsbadge[verde]{Atende} & \ifsbadge[verde]{Atende} & \ifsbadge[verde]{Atende} \\
+    \bottomrule
+  \end{tabularx}
+  \slidefonte{Matriz ilustrativa do template; substitua pelos trabalhos relacionados reais do Cap. 2 mantendo os mesmos critérios da monografia.}
+  \vspace{0.18cm}
+  \caveatnote{\textbf{Como ler esta matriz:} destaque apenas os diferenciais diretamente verificáveis pelo experimento ou artefato, sem desmerecer o escopo original dos demais estudos.}
+  \vspace{0.14cm}
+  \raggedright\ifsreturnbutton{fundamentacao}{Voltar à fundamentação (Slide 4)}
+  \note{[Tempo: 60s | Origem: Cap. 2 — Trabalhos Relacionados] Uso exclusivo na arguição: posicione este TCC frente aos trabalhos relacionados pelos critérios objetivos comparados na monografia, explicando o que cada abordagem atende ou deixa fora de escopo.}
 \end{frame}
 
 \backupend

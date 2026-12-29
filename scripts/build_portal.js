@@ -1239,7 +1239,7 @@ function buildResumoSectionHtml(preTextuais) {
             <p class="abstract-prose">${escapeHtml(preTextuais.resumo)}</p>
             ${ptKeywords}
           </div>
-          <div id="panel-resumo-en" class="abstract-panel" role="tabpanel" aria-labelledby="tab-resumo-en" lang="en" hidden>
+          <div id="panel-resumo-en" class="abstract-panel" role="tabpanel" aria-labelledby="tab-resumo-en" lang="en" hidden="until-found">
             <p class="abstract-prose">${escapeHtml(preTextuais.abstract)}</p>
             ${enKeywords}
           </div>

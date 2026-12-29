@@ -1,0 +1,117 @@
+---
+name: "Editorial Científico IFS"
+description: "Sistema de design unificado para o Portal Web Acadêmico (GitHub Pages) e as Apresentações Beamer 16:9 do Instituto Federal de Sergipe (IFS)."
+source: "Stitch — IFS Academic Thesis Portal Redesign (projects/8327597405199496143)"
+---
+
+# DESIGN.md — Sistema de Design Unificado (Portal Web + Slides Beamer 16:9)
+
+Este documento consolida a identidade visual **Editorial Científico IFS**, originada no projeto Stitch *IFS Academic Thesis Portal Redesign* (`projects/8327597405199496143`), servindo como fonte única de tokens, tipografia, geometria, componentes flexíveis e limites máximos de densidade tanto para o **Portal Web Acadêmico** ([`web/template.html`](./web/template.html)) quanto para os **Slides de Defesa em Beamer 16:9** ([`slides/tema-ifs.sty`](./slides/tema-ifs.sty)).
+
+---
+
+## 1. Visão Geral Editorial
+
+O sistema substitui convenções frias ou carregadas por uma estética editorial sóbria, confiável e legível, inspirada em periódicos científicos e editoras universitárias:
+
+- **Superfície quente de papel arquivístico** (`#FAFBF9` / `#F3F6F2`) no lugar de branco puro ofuscante, com camadas tonais discretas (`#EBF3EB`, `#E9F4E0`) e bordas *hairline* (`#C0C9C1`).
+- **Verde institucional do IFS (`#359830`) com sobriedade:** reservado a selos institucionais, filetes estruturais, barras de progresso e marcação de seção.
+- **Verdes acessíveis para texto e controles (`#006E0C` / `#005306`):** atendem aos critérios WCAG AA/AAA sobre superfícies claras, resolvendo o baixo contraste do `#359830` puro (~3,4:1) em textos pequenos e botões projetados.
+- **Modo escuro deliberado (Portal Web):** neutro ardósia-floresta (`#111613` / `#161D19`), nunca preto puro (`#000000`).
+
+---
+
+## 2. Tokens de Cor Unificados (Stitch / CSS ↔ LaTeX `tema-ifs.sty`)
+
+| Papel semântico | Token Stitch / CSS (Claro) | Hex Claro | Token CSS (Escuro) | Macro LaTeX (`tema-ifs.sty`) | Uso e contraste (sobre `#FAFBF9`) |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Acento institucional** | `--ifs-green` / `ifs-green` | `#359830` | `#359830` | `IFSVerde` | Barras, filetes, marcadores gráficos e capa *(~3,4:1 — **não** usar em texto pequeno)*. |
+| **Primária acessível** | `--primary` / `light.primary` | `#006E0C` | `#79DD6B` | `IFSPrimaria` | Links, numeração ativa, valores de `\metriccard`, botões e ícones *(≥ 6,3:1 — WCAG AA)*. |
+| **Primária profunda** | `--primary-hover` / `ifs-green-deep` | `#005306` | `#94EA87` | `IFSVerdeProfundo` | Texto sobre `IFSVerdeSuave`, títulos de `block`, `\keytakeaway` e botões *(≥ 9,2:1 — WCAG AAA)*. |
+| **Acento luminoso** | `dark.primary` | `#79DD6B` | `#79DD6B` | `IFSVerdeClaro` | Subtítulos/filetes sobre fundo escuro (capa e encerramento) e série primária de barras. |
+| **Verde secundário médio** | `light.secondary` | `#42673A` | `#A7D29B` | `IFSVerdeMedio` | Subitens de lista e traços discretos em fundo claro *(≥ 6,1:1)*. |
+| **Fundo suave verde** | `--primary-soft` / `ifs-green-tint` | `#E9F4E0` | `#005306` | `IFSVerdeSuave` | Títulos de `block`, `\metriccard`, `\keytakeaway`, badges `verde` e botões. |
+| **Superfície principal** | `--bg-surface` / `light.surface` | `#FAFBF9` | `#161D19` | `IFSFundo` | Fundo geral dos slides e cartões principais (papel editorial quente). |
+| **Superfície baixa** | `--bg-base` / `surface-container-low` | `#F3F6F2` | `#111613` | `IFSSuperficieBaixa` | Corpo de `block`, `\caveatnote`, `\calloutitem` e fundo da página do Portal. |
+| **Superfície média** | `--bg-subtle` / `surface-container` | `#EBF3EB` | `#1E2621` | `IFSSuperficie` | `exampleblock`, badge `neutro` e cabeçalhos sutis. |
+| **Tinta principal** | `--text-main` / `light.on-surface` | `#161D19` | `#EBF3EB` | `IFSGrafite` | Títulos, corpo principal e fundo escuro de capa/encerramento *(≥ 16:1)*. |
+| **Tinta secundária** | `--text-muted` / `on-surface-variant` | `#414943` | `#C0C9C1` | `IFSCinzaTexto` | Subtítulos, rodapé, `\slidefonte`, legendas e notas *(≥ 8,7:1)*. |
+| **Borda sutil** | `--border-subtle` / `outline-variant` | `#C0C9C1` | `#2F3832` | `IFSCinzaClaro` | Linhas divisórias, contornos de cartões e trilha da barra de progresso. |
+| **Borda forte / eixo** | `--border-control` / `outline` | `#717973` | `#8B938C` | `IFSBordaForte` | Controles de formulário, eixos de gráficos e série de linha de base *(≥ 3:1 — WCAG 1.4.11)*. |
+| **Aviso / parcial** | `--status-fg` | `#7A4500` | `#FDE68A` | `IFSAviso` | Texto de selo `Parcial` / ressalvas moderadas *(sobre `IFSAvisoSuave`)*. |
+| **Fundo de aviso** | `--status-bg` | `#FEF3C7` | `#451A03` | `IFSAvisoSuave` | Fundo do `\ifsbadge[aviso]`. |
+| **Alerta / erro** | `colors.error` | `#BA1A1A` | `#F87171` | `IFSVermelho` | Apenas `alertblock`, riscos, salvaguardas ou falhas reais *(nunca para etapas normais)*. |
+| **Fundo de alerta** | — | `#FCEEEE` | — | `IFSAlertaSuave` | Fundo suave de `alertblock` e `\ifsbadge[alerta]`. |
+
+### Regras de Uso Semântico de Cor (WCAG 1.4.1)
+
+1. **Nunca use cor sozinha para indicar status:** em matrizes comparativas, combine cor e rótulo textual (`\ifsbadge[verde]{Atende}`, `\ifsbadge[aviso]{Parcial}`, `\ifsbadge[neutro]{Não trata}`).
+2. **Sem vermelho decorativo:** não use `IFSVermelho` para numerar ou diferenciar etapas normais de metodologia ou cronograma; reserve-o para `alertblock`, falhas, exceções críticas ou riscos.
+3. **Respeite o piso de contraste em projeção:** sobre fundo claro (`IFSFundo`, `IFSSuperficieBaixa`, `IFSVerdeSuave`), textos `\scriptsize` ou menores devem usar `IFSGrafite`, `IFSCinzaTexto`, `IFSPrimaria`, `IFSVerdeProfundo`, `IFSAviso` ou `IFSVermelho`.
+
+---
+
+## 3. Tipografia e Piso de Legibilidade
+
+### Portal Web (`web/template.html`)
+- **Títulos e Resumo/Abstract (`--font-editorial`):** `Gelasio` (serifa transicional editorial, `400/600/700`).
+- **Interface, navegação e listas (`--font-body`):** `PT Sans` (`400/700`).
+- **BibTeX, commits, paginação e métricas (`--font-mono`):** `Red Hat Mono` (`400/500`) com `font-variant-numeric: tabular-nums`.
+
+### Slides Beamer 16:9 (`slides/tema-ifs.sty` — 100% `pdflatex`)
+- **Família base:** `Latin Modern Sans` (`lmodern` + `professionalfonts`), garantindo nitidez vetorial sem dependências de fontes externas no Overleaf.
+- **Escala recomendada e piso mínimo:**
+  - Título do slide (`frametitle`): `\Large\bfseries`
+  - Subtítulo (`framesubtitle`): `\small\mdseries` em `IFSCinzaTexto`
+  - Valor de destaque (`\metriccard`): `\LARGE\bfseries` *(ou `\Large` para rótulos longos)* em `IFSPrimaria`
+  - Corpo principal e `\keytakeaway`: `\normalsize` ou `\footnotesize`
+  - Legendas, `\caveatnote`, `\calloutitem`, rodapé e descrições de `\stepitem`: `\scriptsize`
+  - `\tiny`: **exclusivo** para `\slidefonte`, `\ifsbadge` e slide único de `Referências`.
+
+---
+
+## 4. Geometria Espacial
+
+### Portal Web
+- **Contêiner desktop:** até `1280px` centrado, grade espacial estrita de `4px / 8px`, cantos de `6px` (`--radius-sm`), `8px` (`--radius-md`) e `12px` (`--radius-lg`).
+- **Leitor `#leitor` adaptativo:**
+  - Modo **Monografia (A4):** `height: 88dvh` (`min-height: 680px`).
+  - Modo **Slides (16:9):** `aspect-ratio: 16 / 10` (`max-height: 82dvh`, `min-height: 420px`) com `#view=Fit` para exibir cada slide inteiro sem corte vertical.
+- **Busca acessível no conteúdo oculto:** abas `Resumo (PT-BR)` e `Abstract (EN)` usam `hidden="until-found"` e evento `beforematch` para preservar o `Ctrl+F` nativo.
+
+### Slides Beamer 16:9 (`16,0 × 9,0 cm`)
+- **Margens laterais unificadas:** `text margin left=1.0cm`, `text margin right=1.0cm` → **`14,0 cm` de área útil** (87,5% da largura), alinhando título, corpo, cartões e rodapé no mesmo eixo vertical.
+- **Cabeçalho (`frametitle`):** `\vspace*{0.30cm}` no topo, `\vspace*{0.15cm}` antes/depois do bloco de título e `3pt` entre título e subtítulo → libera **~0,75 cm** extras de altura útil.
+- **Rodapé (`footline`):** ancorado a **`\vspace*{0.20cm}`** da borda inferior, com 3 caixas **matematicamente simétricas** (`0.35 / 0.30 / 0.35` de `\paperwidth`) para centralizar o texto do meio exatamente em **50%** da largura.
+- **Largura adaptativa dos cartões:** `\caveatnote`, `\keytakeaway`, `\metriccard`, `\stepitem` e `\calloutitem` sempre calculam `text width` a partir de `\linewidth` (nunca apenas `\textwidth`), adaptando-se automaticamente tanto à largura cheia quanto ao interior de colunas.
+
+---
+
+## 5. Componentes Flexíveis e Limites Máximos Anti-Poluição
+
+### Componentes do Portal Web (Stitch)
+- **Badge:** selo institucional, fase do TCC e contadores (`tabular-nums`).
+- **Button:** ações claras com verbos concretos (`Ler Monografia`, `Baixar PDF`, `Copiar ABNT`).
+- **Card:** banca examinadora, citação (ABNT/BibTeX) e artefatos públicos clicáveis.
+- **Tabs:** `Resumo | Abstract`, `Monografia | Slides`, `ABNT | BibTeX` com navegação por teclado.
+
+### Componentes Nativos do Beamer (`slides/tema-ifs.sty`)
+| Macro | Função | Adaptação por volume de informação |
+| :--- | :--- | :--- |
+| `\keytakeaway[rótulo]{texto}` | Destaque de protagonismo (*Pergunta Norteadora*, *Hipótese*, *Resposta Central*) | Barra lateral `IFSVerde`; máximo de **2 linhas**. |
+| `\caveatnote{texto}` | Ressalva metodológica, reprodutibilidade ou nota de interpretação | Discreta em `IFSSuperficieBaixa`; máximo de **2 linhas**. |
+| `\metriccard[tam]{valor}{legenda}` | Cartão de indicador numérico de resultados | Padrão `[\LARGE]`; use `[\Large]` para valores extensos (ex.: `1,42×`, `p < 0,01`). |
+| `\stepitem[cor]{num}{título}{desc}` | Etapa numerada de metodologia ou cronograma (TCC 1) | Padrão `[IFSPrimaria]`; máximo de **4 etapas por coluna**. |
+| `\calloutitem{título}{desc}` | Leitura guiada ao lado de gráficos, diagramas ou prints | Ideal na coluna `0.38\textwidth` ao lado de mídia `0.58\textwidth` (**2–3 itens**). |
+| `\ifsbadge[variante]{texto}` | Chip inline para matrizes comparativas (`verde`, `neutro`, `aviso`, `alerta`) | Sempre combina texto + cor acessível em `tabularx`. |
+| `\slidefonte{texto}` | Rastreabilidade obrigatória de imagens, gráficos e tabelas | Exigido pelo `slides-check --strict` em todo frame com `\includegraphics`. |
+| `\ifsnavbutton` / `\ifsreturnbutton` | Navegação bidirecional entre slide principal e `Backup Bn` | Usa `IFSVerdeProfundo` sobre `IFSVerdeSuave`. |
+
+### Tetos Máximos por Slide Principal (Anti-Poluição)
+- **1** ideia central por slide.
+- **Máx. 3** colunas ou cartões `\metriccard` lado a lado.
+- **Máx. 35–40 palavras** por bloco/coluna e **~100 palavras** totais no slide.
+- **Máx. 4–5 linhas de dados** em tabelas principais (tabelas completas vão para `\backupbegin` com `\ifsnavbutton`).
+- **Máx. 4** itens `\stepitem` ou tópicos por lista/coluna.
+- **Zero** `Overfull`/`Underfull` em `.\make.bat slides-check --strict`.
+- Catálogo completo de 8 arquétipos copiáveis em [`.agents/skills/slide_deck_workflow/references/catalogo-layouts-slides.md`](./.agents/skills/slide_deck_workflow/references/catalogo-layouts-slides.md).

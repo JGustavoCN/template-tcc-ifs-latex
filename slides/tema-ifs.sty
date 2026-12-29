@@ -17,15 +17,24 @@
 \RequirePackage{booktabs}
 \RequirePackage{etoolbox}
 
-% Paleta Institucional do IFS (Verde + Grafite + Neutros Sóbrios)
-\definecolor{IFSVerde}{HTML}{359830}
-\definecolor{IFSVerdeClaro}{HTML}{72B96D}
-\definecolor{IFSVerdeSuave}{HTML}{EFF8EE}
-\definecolor{IFSGrafite}{HTML}{0F172A}
-\definecolor{IFSCinzaTexto}{HTML}{334155}
-\definecolor{IFSCinzaClaro}{HTML}{E2E8F0}
-\definecolor{IFSVermelho}{HTML}{C90C0F}
-\definecolor{IFSFundo}{HTML}{FFFFFF}
+% Paleta Editorial Científico IFS (consolidada em DESIGN.md / Stitch)
+\definecolor{IFSVerde}{HTML}{359830}           % Acento institucional/estrutural (filetes, barras, capa)
+\definecolor{IFSPrimaria}{HTML}{006E0C}        % Verde acessível WCAG AA (>= 6,3:1 sobre papel)
+\definecolor{IFSVerdeProfundo}{HTML}{005306}   % Verde profundo WCAG AAA (>= 9,2:1; texto sobre suave)
+\definecolor{IFSVerdeClaro}{HTML}{79DD6B}      % Acento luminoso (capa/encerramento e barras primárias)
+\definecolor{IFSVerdeMedio}{HTML}{42673A}      % Verde secundário médio (subitens/bordas)
+\definecolor{IFSVerdeSuave}{HTML}{E9F4E0}      % Fundo tonal verde suave (ifs-green-tint)
+\definecolor{IFSFundo}{HTML}{FAFBF9}           % Papel editorial quente (light.surface)
+\definecolor{IFSSuperficieBaixa}{HTML}{F3F6F2} % Camada tonal baixa (surface-container-low)
+\definecolor{IFSSuperficie}{HTML}{EBF3EB}      % Camada tonal média (surface-container)
+\definecolor{IFSGrafite}{HTML}{161D19}         % Tinta principal e fundo escuro editorial
+\definecolor{IFSCinzaTexto}{HTML}{414943}      % Tinta secundária (>= 8,7:1 sobre papel)
+\definecolor{IFSCinzaClaro}{HTML}{C0C9C1}      % Borda hairline sutil (outline-variant)
+\definecolor{IFSBordaForte}{HTML}{717973}      % Borda forte / eixos / linha de base (>= 3:1)
+\definecolor{IFSAviso}{HTML}{7A4500}           % Texto de aviso / status parcial
+\definecolor{IFSAvisoSuave}{HTML}{FEF3C7}      % Fundo de aviso / status parcial
+\definecolor{IFSVermelho}{HTML}{BA1A1A}        % Erro / alerta / risco (nunca etapas neutras)
+\definecolor{IFSAlertaSuave}{HTML}{FCEEEE}     % Fundo suave de alerta
 
 % Base limpa sem poluição visual
 \usetheme{default}
@@ -36,7 +45,7 @@
 
 % Cores globais
 \setbeamercolor{normal text}{fg=IFSGrafite, bg=IFSFundo}
-\setbeamercolor{structure}{fg=IFSVerde}
+\setbeamercolor{structure}{fg=IFSPrimaria}
 \setbeamercolor{frametitle}{fg=IFSGrafite, bg=IFSFundo}
 \setbeamercolor{title}{fg=IFSFundo}
 \setbeamercolor{subtitle}{fg=IFSVerdeSuave}
@@ -65,17 +74,17 @@
 
 % Listas limpas
 \setbeamertemplate{itemize item}{\raisebox{0.15ex}{\tikz\fill[IFSVerde] (0,0) circle (2pt);}}
-\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\draw[IFSVerdeClaro, thick] (0,0) circle (1.8pt);}}
-\setbeamertemplate{enumerate item}{\textbf{\color{IFSVerde}\insertenumlabel.}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.2ex}{\tikz\draw[IFSVerdeMedio, thick] (0,0) circle (1.8pt);}}
+\setbeamertemplate{enumerate item}{\textbf{\color{IFSPrimaria}\insertenumlabel.}}
 \setlength{\itemsep}{0.2em}
 
-% Blocos sóbrios (sem sombras 3D pesadas)
-\setbeamercolor{block title}{fg=IFSVerde, bg=IFSVerdeSuave}
-\setbeamercolor{block body}{fg=IFSGrafite, bg=IFSVerdeSuave!45!white}
-\setbeamercolor{block title alerted}{fg=IFSVermelho, bg=IFSVermelho!10!white}
-\setbeamercolor{block body alerted}{fg=IFSGrafite, bg=IFSVermelho!5!white}
-\setbeamercolor{block title example}{fg=IFSGrafite, bg=IFSCinzaClaro!60!white}
-\setbeamercolor{block body example}{fg=IFSGrafite, bg=IFSCinzaClaro!25!white}
+% Blocos sóbrios (camadas tonais editoriais, sem sombras 3D pesadas)
+\setbeamercolor{block title}{fg=IFSVerdeProfundo, bg=IFSVerdeSuave}
+\setbeamercolor{block body}{fg=IFSGrafite, bg=IFSSuperficieBaixa}
+\setbeamercolor{block title alerted}{fg=IFSVermelho, bg=IFSAlertaSuave}
+\setbeamercolor{block body alerted}{fg=IFSGrafite, bg=IFSAlertaSuave!50!IFSFundo}
+\setbeamercolor{block title example}{fg=IFSGrafite, bg=IFSSuperficie}
+\setbeamercolor{block body example}{fg=IFSGrafite, bg=IFSSuperficieBaixa}
 \setbeamertemplate{blocks}[rounded][shadow=false]
 
 % Margens confortáveis em 16:9 (14,0 cm de área útil horizontal)
@@ -347,7 +356,7 @@
         \hyperlink{fim}{\color{IFSCinzaTexto}$\leftarrow$\,Voltar ao encerramento}%
       \end{beamercolorbox}%
       \begin{beamercolorbox}[wd=0.35\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
-        \hfill\ififsrefs\textbf{\color{IFSVerde}Referências}\else\textbf{\color{IFSVerde}Backup~B\insertframenumber}\fi%
+        \hfill\ififsrefs\textbf{\color{IFSPrimaria}Referências}\else\textbf{\color{IFSPrimaria}Backup~B\insertframenumber}\fi%
       \end{beamercolorbox}%
     }%
     \vspace*{0.2cm}%
@@ -367,7 +376,7 @@
         \color{IFSCinzaTexto}\ifsfootlinecenter%
       \end{beamercolorbox}%
       \begin{beamercolorbox}[wd=0.35\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
-        \hfill\textbf{\color{IFSVerde}\insertframenumber}\color{IFSCinzaTexto}\,/\,\ifsmainframenumber%
+        \hfill\textbf{\color{IFSPrimaria}\insertframenumber}\color{IFSCinzaTexto}\,/\,\ifsmainframenumber%
       \end{beamercolorbox}%
     }%
     \vspace*{0.2cm}%
@@ -429,8 +438,8 @@
 }
 
 % Botões discretos de navegação entre slide principal e backups
-\setbeamercolor{button}{bg=IFSVerdeSuave, fg=IFSVerde}
-\setbeamercolor{button border}{fg=IFSVerdeClaro}
+\setbeamercolor{button}{bg=IFSVerdeSuave, fg=IFSVerdeProfundo}
+\setbeamercolor{button border}{fg=IFSPrimaria!55!IFSCinzaClaro}
 \setbeamerfont{button}{size=\tiny, series=\bfseries}
 \newcommand{\ifsnavbutton}[2]{\hyperlink{#1}{\beamergotobutton{#2}}}
 \newcommand{\ifsreturnbutton}[2]{\hyperlink{#1}{\beamerreturnbutton{#2}}}
@@ -441,38 +450,137 @@
   {\raggedright\tiny\color{IFSCinzaTexto}\textit{Fonte:} #1\par}%
 }
 
-% Faixa discreta de síntese/ressalva abaixo de gráficos ou tabelas
+% Faixa discreta de síntese/ressalva abaixo de gráficos ou tabelas (adaptável a \linewidth)
 \newcommand{\caveatnote}[1]{%
   \par\vspace{4pt}%
   \noindent\begin{tikzpicture}
     \node[
       draw=IFSCinzaClaro,
-      fill=IFSCinzaClaro!30!white,
+      fill=IFSSuperficieBaixa,
       rounded corners=3pt,
       inner xsep=7pt,
       inner ysep=4pt,
-      text width=\dimexpr\textwidth-14.4pt\relax,
+      text width=\dimexpr\linewidth-14.5pt\relax,
       align=left,
       font=\scriptsize\color{IFSCinzaTexto}
     ] {#1};
   \end{tikzpicture}\par%
 }
 
-% Cartão de destaque métrico para slides de Resultados
-\newcommand{\metriccard}[2]{%
-  \begin{tikzpicture}
+% Destaque editorial de protagonismo (Pergunta Norteadora, Hipótese, Resposta Central)
+\newcommand{\keytakeaway}[2][Síntese]{%
+  \par\vspace{4pt}%
+  \noindent\begin{tikzpicture}
+    \node[
+      draw=IFSPrimaria!35!IFSCinzaClaro,
+      fill=IFSVerdeSuave!65!IFSFundo,
+      rounded corners=3pt,
+      inner xsep=9.5pt,
+      inner ysep=5pt,
+      text width=\dimexpr\linewidth-19.5pt\relax,
+      align=left,
+      font=\footnotesize\color{IFSGrafite},
+      path picture={%
+        \fill[IFSVerde] (path picture bounding box.south west) rectangle ([xshift=3.2pt]path picture bounding box.north west);%
+      }
+    ] {\ifstrempty{#1}{}{\textbf{\color{IFSVerdeProfundo}#1:}~}#2};
+  \end{tikzpicture}\par%
+}
+
+% Cartão de destaque métrico flexível (\metriccard[tamanho]{valor}{legenda})
+\newcommand{\metriccard}[3][\LARGE]{%
+  \noindent\begin{tikzpicture}
     \node[
       draw=IFSCinzaClaro,
-      fill=IFSVerdeSuave!60!white,
-      rounded corners=5pt,
-      inner sep=8pt,
-      text width=\dimexpr\linewidth-16.4pt\relax,
+      fill=IFSVerdeSuave!55!IFSFundo,
+      rounded corners=4pt,
+      inner sep=7.5pt,
+      text width=\dimexpr\linewidth-15.5pt\relax,
       align=center
     ] {%
-      {\LARGE\bfseries\color{IFSVerde}#1}\\[4pt]
-      {\footnotesize\color{IFSCinzaTexto}#2}%
+      {#1\bfseries\color{IFSPrimaria}#2}\\[3pt]
+      {\scriptsize\color{IFSCinzaTexto}#3}%
     };
   \end{tikzpicture}%
+}
+
+% Etapa numerada para Metodologia ou Cronograma (\stepitem[cor]{num}{título}{descrição})
+\newcommand{\stepitem}[4][IFSPrimaria]{%
+  \par\vspace{3pt}\noindent%
+  \parbox[t]{0.58cm}{%
+    \vspace{0pt}%
+    \begin{tikzpicture}%
+      \node[
+        rounded corners=2.5pt,
+        fill=#1!14!IFSFundo,
+        draw=#1!45!IFSCinzaClaro,
+        text=#1,
+        font=\scriptsize\bfseries,
+        minimum width=0.52cm,
+        minimum height=0.46cm,
+        inner sep=2pt
+      ] {#2};%
+    \end{tikzpicture}%
+  }%
+  \hspace{0.14cm}%
+  \parbox[t]{\dimexpr\linewidth-0.75cm\relax}{%
+    \vspace{0pt}\raggedright%
+    {\footnotesize\bfseries\color{IFSGrafite}#3}\par\vspace{1pt}%
+    {\scriptsize\color{IFSCinzaTexto}#4}%
+  }\par\vspace{3pt}%
+}
+
+% Callout compacto de leitura guiada ao lado de gráficos, diagramas ou capturas
+\newcommand{\calloutitem}[2]{%
+  \par\vspace{2pt}\noindent\begin{tikzpicture}
+    \node[
+      draw=IFSCinzaClaro,
+      fill=IFSSuperficieBaixa,
+      rounded corners=3pt,
+      inner xsep=8.5pt,
+      inner ysep=4.5pt,
+      text width=\dimexpr\linewidth-17.5pt\relax,
+      align=left,
+      font=\scriptsize\color{IFSCinzaTexto},
+      path picture={%
+        \fill[IFSPrimaria] (path picture bounding box.south west) rectangle ([xshift=2.6pt]path picture bounding box.north west);%
+      }
+    ] {\textbf{\color{IFSGrafite}#1}\par\vspace{1pt}#2};
+  \end{tikzpicture}\par\vspace{2pt}%
+}
+
+% Selo inline semântico (inspirado em components/badge.html do DESIGN.md)
+% Uso: \ifsbadge[verde|neutro|aviso|alerta]{Texto}
+\newcommand{\ifsbadge}[2][verde]{%
+  \begingroup%
+  \def\ifsbadgefill{IFSVerdeSuave}%
+  \def\ifsbadgedraw{IFSPrimaria!40!IFSCinzaClaro}%
+  \def\ifsbadgetext{IFSVerdeProfundo}%
+  \ifstrequal{#1}{neutro}{%
+    \def\ifsbadgefill{IFSSuperficie}%
+    \def\ifsbadgedraw{IFSCinzaClaro}%
+    \def\ifsbadgetext{IFSCinzaTexto}%
+  }{}%
+  \ifstrequal{#1}{aviso}{%
+    \def\ifsbadgefill{IFSAvisoSuave}%
+    \def\ifsbadgedraw{IFSAviso!40!IFSCinzaClaro}%
+    \def\ifsbadgetext{IFSAviso}%
+  }{}%
+  \ifstrequal{#1}{alerta}{%
+    \def\ifsbadgefill{IFSAlertaSuave}%
+    \def\ifsbadgedraw{IFSVermelho!35!IFSCinzaClaro}%
+    \def\ifsbadgetext{IFSVermelho}%
+  }{}%
+  \tikz[baseline=(b.base)]\node[
+    rounded corners=2.5pt,
+    fill=\ifsbadgefill,
+    draw=\ifsbadgedraw,
+    text=\ifsbadgetext,
+    inner xsep=4.5pt,
+    inner ysep=1.5pt,
+    font=\tiny\bfseries
+  ](b){\strut #2};%
+  \endgroup%
 }
 
 \endinput
