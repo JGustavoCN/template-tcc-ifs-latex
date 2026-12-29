@@ -78,18 +78,18 @@
 \setbeamercolor{block body example}{fg=IFSGrafite, bg=IFSCinzaClaro!25!white}
 \setbeamertemplate{blocks}[rounded][shadow=false]
 
-% Margens confortáveis em 16:9
-\setbeamersize{text margin left=1.25cm, text margin right=1.25cm}
+% Margens confortáveis em 16:9 (14,0 cm de área útil horizontal)
+\setbeamersize{text margin left=1.0cm, text margin right=1.0cm}
 
 % Cabeçalho de cada slide (Frametitle com faixa institucional e linha divisória)
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.90cm}%
+  \vspace*{0.45cm}%
   \nointerlineskip%
-  \begin{beamercolorbox}[wd=\paperwidth, sep=0pt, leftskip=1.25cm, rightskip=1.25cm]{frametitle}%
-    \vspace*{0.22cm}%
+  \begin{beamercolorbox}[wd=\paperwidth, sep=0pt, leftskip=1.0cm, rightskip=1.0cm]{frametitle}%
+    \vspace*{0.15cm}%
     {\usebeamerfont{frametitle}\insertframetitle\par}%
     \ifx\insertframesubtitle\@empty\else%
-      \vspace{4pt}%
+      \vspace{1pt}%
       {\usebeamerfont{framesubtitle}\color{IFSCinzaTexto}\insertframesubtitle\par}%
     \fi%
     \vspace*{0.22cm}%
@@ -340,17 +340,17 @@
     \end{tikzpicture}}%
     \par\nointerlineskip%
     \hbox{%
-      \begin{beamercolorbox}[wd=0.38\paperwidth, ht=0.38cm, dp=0.14cm, leftskip=1.0cm]{footline}%
+      \begin{beamercolorbox}[wd=0.35\paperwidth, ht=0.38cm, dp=0.14cm, leftskip=1.0cm]{footline}%
         \color{IFSCinzaTexto}\insertshortauthor%
       \end{beamercolorbox}%
-      \begin{beamercolorbox}[wd=0.47\paperwidth, ht=0.38cm, dp=0.14cm, center]{footline}%
+      \begin{beamercolorbox}[wd=0.30\paperwidth, ht=0.38cm, dp=0.14cm, center]{footline}%
         \hyperlink{fim}{\color{IFSCinzaTexto}$\leftarrow$\,Voltar ao encerramento}%
       \end{beamercolorbox}%
-      \begin{beamercolorbox}[wd=0.15\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
+      \begin{beamercolorbox}[wd=0.35\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
         \hfill\ififsrefs\textbf{\color{IFSVerde}Referências}\else\textbf{\color{IFSVerde}Backup~B\insertframenumber}\fi%
       \end{beamercolorbox}%
     }%
-    \vspace*{0.8cm}%
+    \vspace*{0.2cm}%
   \else\ifnum\theframenumber>1\relax%
     \leavevmode%
     \hbox{\begin{tikzpicture}%
@@ -360,17 +360,17 @@
     \end{tikzpicture}}%
     \par\nointerlineskip%
     \hbox{%
-      \begin{beamercolorbox}[wd=0.38\paperwidth, ht=0.38cm, dp=0.14cm, leftskip=1.0cm]{footline}%
+      \begin{beamercolorbox}[wd=0.35\paperwidth, ht=0.38cm, dp=0.14cm, leftskip=1.0cm]{footline}%
         \color{IFSCinzaTexto}\insertshortauthor%
       \end{beamercolorbox}%
-      \begin{beamercolorbox}[wd=0.47\paperwidth, ht=0.38cm, dp=0.14cm, center]{footline}%
+      \begin{beamercolorbox}[wd=0.30\paperwidth, ht=0.38cm, dp=0.14cm, center]{footline}%
         \color{IFSCinzaTexto}\ifsfootlinecenter%
       \end{beamercolorbox}%
-      \begin{beamercolorbox}[wd=0.15\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
+      \begin{beamercolorbox}[wd=0.35\paperwidth, ht=0.38cm, dp=0.14cm, rightskip=1.0cm]{footline}%
         \hfill\textbf{\color{IFSVerde}\insertframenumber}\color{IFSCinzaTexto}\,/\,\ifsmainframenumber%
       \end{beamercolorbox}%
     }%
-    \vspace*{0.8cm}%
+    \vspace*{0.2cm}%
   \fi\fi%
 }
 
@@ -451,7 +451,7 @@
       rounded corners=3pt,
       inner xsep=7pt,
       inner ysep=4pt,
-      text width=\dimexpr\textwidth-16pt\relax,
+      text width=\dimexpr\textwidth-14.4pt\relax,
       align=left,
       font=\scriptsize\color{IFSCinzaTexto}
     ] {#1};
@@ -466,7 +466,7 @@
       fill=IFSVerdeSuave!60!white,
       rounded corners=5pt,
       inner sep=8pt,
-      text width=\dimexpr\linewidth-18pt\relax,
+      text width=\dimexpr\linewidth-16.4pt\relax,
       align=center
     ] {%
       {\LARGE\bfseries\color{IFSVerde}#1}\\[4pt]
