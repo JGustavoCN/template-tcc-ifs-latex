@@ -281,16 +281,16 @@
 
 % Helper para exibir o logotipo oficial com fallback automático
 \newcommand{\ifs@renderlogo}[1]{%
-  \IfFileExists{../resources/institucional/identidade-visual/IFS-horizontal-01.png}{%
+  \IfFileExists{../src/logo_horizontal.png}{%
     \begin{tikzpicture}
-      \node[fill=white, rounded corners=5pt, inner sep=6pt] {%
-        \includegraphics[width=#1]{../resources/institucional/identidade-visual/IFS-horizontal-01.png}%
+      \node[fill=IFSFundo, draw=IFSCinzaClaro, rounded corners=5pt, inner sep=6pt] {%
+        \includegraphics[width=#1]{../src/logo_horizontal.png}%
       };
     \end{tikzpicture}%
   }{%
     \IfFileExists{../src/logo_ifs.png}{%
       \begin{tikzpicture}
-        \node[fill=white, rounded corners=5pt, inner sep=6pt] {%
+        \node[fill=IFSFundo, draw=IFSCinzaClaro, rounded corners=5pt, inner sep=6pt] {%
           \includegraphics[width=#1]{../src/logo_ifs.png}%
         };
       \end{tikzpicture}%

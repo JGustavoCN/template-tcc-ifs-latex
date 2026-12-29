@@ -38,7 +38,7 @@ node scripts/init_project.js --modo=final --titulo="..." --autor="..." --orienta
 
 ### Passo 3 — Artefatos, Identidade Visual e GitHub Pages
 - **Links de subprodutos no Portal Web (`src/metadados.tex`):** descomente ou adicione `\linkartefato[software|demo|dataset|registro|docs|outro]{Rótulo}{https://...}` (ignorado no PDF LaTeX e exibido automaticamente no Hero do Portal).
-- **Logos:** substitua `assets/logo-template.svg` e/ou `src/logo_ifs.png` e regenere `web/favicon.png` + `assets/readme-banner.png`:
+- **Logos:** substitua `src/logo_ifs.png` (vertical/emblema `~1:1`), opcionalmente adicione `src/logo_horizontal.png` (`~3,5:1` para Hero do Portal e slides Beamer) e, para a identidade do template, `assets/logo-template.svg`. Regenere `assets/favicon.png`, `assets/readme-banner.png` e `assets/og-cover-default.png` com:
   ```bash
   node scripts/build_portal.js --sync-assets
   ```

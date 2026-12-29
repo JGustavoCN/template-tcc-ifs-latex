@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const { countProjectWords } = require('./lib/word_counter');
+const { parseBibFile, collectCitedKeys, normalizeDoi, extractArxivId } = require('./check_refs');
 
 const rootDir = path.resolve(__dirname, '..');
 const srcDir = path.join(rootDir, 'src');
@@ -30,8 +31,74 @@ const assetsDir = path.join(rootDir, 'assets');
 const outputDir = path.join(rootDir, 'public');
 
 /**
- * Regenera web/favicon.png (192x192) e assets/readme-banner.png (1200x260 @2x)
- * a partir de assets/logo-template.svg (fallback logo.svg) e src/logo_ifs.png via Python/PyMuPDF.
+ * Valida estritamente URLs externas (permite apenas http/https e bloqueia caracteres de controle).
+ */
+function sanitizeHttpUrl(raw) {
+  const cleaned = String(raw || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!cleaned) return '';
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+    return parsed.href;
+  } catch (e) {
+    return '';
+  }
+}
+
+/**
+ * Serializa JSON de forma segura para injeção dentro de tags <script> (anti-XSS/breakout).
+ */
+function safeJsonForScript(obj) {
+  return JSON.stringify(obj)
+    .replace(/<\//g, '<\\/')
+    .replace(/<!--/g, '<\\!--')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+/**
+ * Constrói a capa Open Graph padrão (1200x630) alinhada 100% ao DESIGN.md.
+ */
+function buildDefaultOgSvg(logoIfsPath) {
+  let logoBlock = '';
+  if (logoIfsPath && fs.existsSync(logoIfsPath)) {
+    try {
+      const b64 = fs.readFileSync(logoIfsPath).toString('base64');
+      logoBlock = `
+        <rect x="944" y="64" width="184" height="184" rx="12" fill="#fafbf9" stroke="#c0c9c1" stroke-width="1.5"/>
+        <image x="960" y="80" width="152" height="152" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${b64}"/>
+      `;
+    } catch (e) {}
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#161d19"/>
+  <rect x="0" y="0" width="26" height="630" fill="#359830"/>
+  <polygon points="840,0 1200,0 1200,360" fill="#359830" fill-opacity="0.20"/>
+  <polygon points="990,0 1200,0 1200,210" fill="#79dd6b" fill-opacity="0.12"/>
+  <rect x="0" y="618" width="1200" height="12" fill="#359830" fill-opacity="0.72"/>
+  ${logoBlock}
+  <rect x="86" y="68" width="320" height="38" rx="19" fill="#005306" stroke="#79dd6b" stroke-width="1.5"/>
+  <text x="246" y="93" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="0.8">TRABALHO DE CONCLUSÃO DE CURSO</text>
+
+  <text x="86" y="156" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="21">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe</text>
+
+  <text x="86" y="256" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="54" font-weight="bold">Monografia &amp; Slides</text>
+  <text x="86" y="320" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="54" font-weight="bold">em Padrão ABNT</text>
+
+  <rect x="86" y="362" width="160" height="5" rx="2.5" fill="#79dd6b"/>
+
+  <text x="86" y="422" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24">Portal Acadêmico com PDF, Resumo, Banca, Referências e Citação</text>
+
+  <line x1="86" y1="538" x2="1128" y2="538" stroke="#2f3832" stroke-width="1.5"/>
+  <text x="86" y="576" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="19">IFS · Campus Lagarto · Sistemas de Informação</text>
+  <text x="1128" y="576" text-anchor="end" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="bold">ABNT NBR 14724 · 6023 · 10520:2023</text>
+</svg>`;
+}
+
+/**
+ * Regenera assets/favicon.png (192x192), assets/readme-banner.png (1200x260)
+ * e assets/og-cover-default.png (1200x630 — paleta DESIGN.md) via Python/PyMuPDF.
  */
 function syncBrandAssets() {
   const logoTemplateSvg = path.join(assetsDir, 'logo-template.svg');
@@ -44,6 +111,8 @@ function syncBrandAssets() {
     process.exit(1);
   }
 
+  const defaultOgSvg = buildDefaultOgSvg(logoIfsPath);
+
   const pyScript = `
 import re, base64, sys, fitz
 from pathlib import Path
@@ -52,6 +121,8 @@ tpl_path = Path(sys.argv[1])
 ifs_path = Path(sys.argv[2])
 fav_out = Path(sys.argv[3])
 banner_out = Path(sys.argv[4])
+og_default_out = Path(sys.argv[5])
+og_svg_bytes = sys.stdin.buffer.read()
 
 svg_txt = tpl_path.read_text(encoding='utf-8')
 imgs = re.findall(r'data:image/png;base64,([A-Za-z0-9+/=]+)', svg_txt)
@@ -93,40 +164,52 @@ else:
 logo_b64 = base64.b64encode(out_pix.tobytes('png')).decode('ascii')
 
 fav_svg = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="192" height="192" viewBox="0 0 192 192">
-  <rect x="2" y="2" width="188" height="188" rx="34" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+  <rect x="2" y="2" width="188" height="188" rx="34" fill="#fafbf9" stroke="#c0c9c1" stroke-width="4"/>
   <image x="14" y="14" width="164" height="164" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{logo_b64}"/>
 </svg>'''
 fav_doc = fitz.open(stream=fav_svg.encode('utf-8'), filetype='svg')
-fav_doc[0].get_pixmap(alpha=True).save(str(fav_out))
+fav_mat = fitz.Matrix(192 / fav_doc[0].rect.width, 192 / fav_doc[0].rect.height)
+fav_out.parent.mkdir(parents=True, exist_ok=True)
+fav_doc[0].get_pixmap(matrix=fav_mat, alpha=True).save(str(fav_out))
 
 if ifs_path.exists():
     ifs_b64 = base64.b64encode(ifs_path.read_bytes()).decode('ascii')
     banner_svg = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="260" viewBox="0 0 1200 260">
-  <rect x="4" y="4" width="1192" height="252" rx="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="4" y="4" width="1192" height="252" rx="36" fill="#fafbf9" stroke="#c0c9c1" stroke-width="3"/>
   <image x="200" y="30" width="200" height="200" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{ifs_b64}"/>
-  <line x1="600" y1="48" x2="600" y2="212" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="600" y1="48" x2="600" y2="212" stroke="#c0c9c1" stroke-width="3" stroke-linecap="round"/>
   <image x="802" y="32" width="196" height="196" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{logo_b64}"/>
 </svg>'''
     banner_out.parent.mkdir(parents=True, exist_ok=True)
     bdoc = fitz.open(stream=banner_svg.encode('utf-8'), filetype='svg')
-    bdoc[0].get_pixmap(alpha=True).save(str(banner_out))
+    bmat = fitz.Matrix(1200 / bdoc[0].rect.width, 260 / bdoc[0].rect.height)
+    bdoc[0].get_pixmap(matrix=bmat, alpha=True).save(str(banner_out))
+
+if og_svg_bytes:
+    og_default_out.parent.mkdir(parents=True, exist_ok=True)
+    odoc = fitz.open(stream=og_svg_bytes, filetype='svg')
+    omat = fitz.Matrix(1200 / odoc[0].rect.width, 630 / odoc[0].rect.height)
+    odoc[0].get_pixmap(matrix=omat, alpha=False).save(str(og_default_out))
 `;
 
-  const favDest = path.join(webDir, 'favicon.png');
+  const favDest = path.join(assetsDir, 'favicon.png');
   const bannerDest = path.join(assetsDir, 'readme-banner.png');
+  const ogDefaultDest = path.join(assetsDir, 'og-cover-default.png');
   const oldBannerSvg = path.join(assetsDir, 'readme-banner.svg');
   for (const pyBin of ['python', 'python3']) {
-    const res = spawnSync(pyBin, ['-c', pyScript, resolvedTemplateLogo, logoIfsPath, favDest, bannerDest], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: 20000
+    const res = spawnSync(pyBin, ['-c', pyScript, resolvedTemplateLogo, logoIfsPath, favDest, bannerDest, ogDefaultDest], {
+      input: Buffer.from(defaultOgSvg, 'utf-8'),
+      stdio: ['pipe', 'pipe', 'pipe'],
+      timeout: 25000
     });
     if (!res.error && res.status === 0) {
       if (fs.existsSync(oldBannerSvg)) {
         try { fs.unlinkSync(oldBannerSvg); } catch (e) {}
       }
-      console.log(`[OK] Assets sincronizados via ${pyBin}/PyMuPDF:`);
-      console.log(`     • ${favDest}`);
-      if (fs.existsSync(logoIfsPath)) console.log(`     • ${bannerDest}`);
+      console.log(`[OK] Assets sincronizados via ${pyBin}/PyMuPDF (DESIGN.md):`);
+      console.log(`     • ${favDest} (192×192)`);
+      if (fs.existsSync(logoIfsPath)) console.log(`     • ${bannerDest} (1200×260)`);
+      console.log(`     • ${ogDefaultDest} (1200×630)`);
       return;
     }
   }
@@ -171,8 +254,20 @@ function decodeLatexAccents(str) {
       const map = { a:'ã', o:'õ', n:'ñ', A:'Ã', O:'Õ', N:'Ñ' };
       return map[p1] || p1;
     })
+    .replace(/\\"([aAeEiIoOuUyY])/g, (m, p1) => {
+      const map = { a:'ä', e:'ë', i:'ï', o:'ö', u:'ü', y:'ÿ', A:'Ä', E:'Ë', I:'Ï', O:'Ö', U:'Ü', Y:'Ÿ' };
+      return map[p1] || p1;
+    })
+    .replace(/\\"\{([aAeEiIoOuUyY])\}/g, (m, p1) => {
+      const map = { a:'ä', e:'ë', i:'ï', o:'ö', u:'ü', y:'ÿ', A:'Ä', E:'Ë', I:'Ï', O:'Ö', U:'Ü', Y:'Ÿ' };
+      return map[p1] || p1;
+    })
+    .replace(/\\c\s+([cC])/g, (m, p1) => p1 === 'C' ? 'Ç' : 'ç')
+    .replace(/\{\\L\}|\\L\b/g, 'Ł')
+    .replace(/\{\\l\}|\\l\b/g, 'ł')
     .replace(/\\\^/g, '')
     .replace(/\\'/g, '')
+    .replace(/\\"/g, '')
     .replace(/\\~/g, '')
     .replace(/\\`/g, '');
 }
@@ -260,6 +355,8 @@ function cleanLatex(raw, modoTcc = 'final') {
   const resolved = resolveModeMacros(stripLatexComments(raw), modoTcc);
   return decodeLatexAccents(resolved)
     .replace(/\\par\b/g, ' – ')
+    .replace(/\\url\{([^}]*)\}/g, (_, u) => u.replace(/\\([_&%#])/g, '$1').trim())
+    .replace(/\\hspace\*?\{0(?:pt|cm|mm|em|ex)?\}/g, '')
     .replace(/\\(?:textit|textbf|emph|textsc|texttt|underline)\{([^}]*)\}/g, '$1')
     .replace(/\\(?:noindent|vspace|hspace|onelineskip|centering)\*?(?:\{[^}]*\})?/g, ' ')
     .replace(/\\textordmasculine\b/g, 'º')
@@ -569,12 +666,197 @@ function parseConfigTex() {
 }
 
 /**
- * Extrai o sumário hierárquico com capítulos, seções, apêndices e anexos de main.toc.
+ * Coleta arquivos-fonte LaTeX ativos em src/ para verificação de frescor do build.
+ */
+function collectLatexSourceFiles() {
+  const files = [];
+  const fixed = ['main.tex', 'metadados.tex', 'config.tex', 'referencias.bib', 'pre-textuais.tex'];
+  for (const f of fixed) {
+    const full = path.join(srcDir, f);
+    if (fs.existsSync(full)) files.push(full);
+  }
+  const subdirs = ['capitulos', 'pre-textuais', 'projeto', 'apendices', 'anexos'];
+  for (const dir of subdirs) {
+    const fullDir = path.join(srcDir, dir);
+    if (!fs.existsSync(fullDir)) continue;
+    try {
+      for (const entry of fs.readdirSync(fullDir)) {
+        if (/\.tex$/i.test(entry)) files.push(path.join(fullDir, entry));
+      }
+    } catch (e) {}
+  }
+  return files;
+}
+
+/**
+ * Garante que main.pdf, main.toc e main.bbl existam e estejam atualizados.
+ * Se algum estiver ausente (ex.: após `make clean`/`make all`) ou desatualizado,
+ * dispara auto-build via latexmk (exceto quando --no-build for informado).
+ */
+function ensurePortalLatexArtifacts({ noBuild = false } = {}) {
+  const mainTexPath = path.join(srcDir, 'main.tex');
+  if (!fs.existsSync(mainTexPath)) return { autoBuilt: false, ok: false, reason: 'src/main.tex ausente' };
+
+  const pdfCandidates = [path.join(buildDir, 'main.pdf'), path.join(srcDir, 'main.pdf')];
+  const tocCandidates = [path.join(buildDir, 'main.toc'), path.join(srcDir, 'main.toc')];
+  const bblCandidates = [path.join(buildDir, 'main.bbl'), path.join(srcDir, 'main.bbl')];
+
+  const foundPdf = pdfCandidates.find(p => fs.existsSync(p) && fs.statSync(p).size > 0);
+  const foundToc = tocCandidates.find(p => fs.existsSync(p) && fs.statSync(p).size > 0);
+  const foundBbl = bblCandidates.find(p => fs.existsSync(p) && fs.statSync(p).size > 0);
+
+  const bibPath = path.join(srcDir, 'referencias.bib');
+  let bibHasEntries = false;
+  if (fs.existsSync(bibPath)) {
+    try { bibHasEntries = /@\w+\s*\{/.test(fs.readFileSync(bibPath, 'utf-8')); } catch (e) {}
+  }
+
+  let reason = null;
+  if (!foundPdf) reason = 'main.pdf ausente';
+  else if (!foundToc) reason = 'main.toc ausente (ex.: limpo por make clean/all)';
+  else if (bibHasEntries && !foundBbl) reason = 'main.bbl ausente (ex.: limpo por make clean/all)';
+  else {
+    const tocMtime = fs.statSync(foundToc).mtimeMs;
+    const sources = collectLatexSourceFiles();
+    for (const s of sources) {
+      try {
+        if (fs.statSync(s).mtimeMs > tocMtime + 1500) {
+          reason = `fonte atualizada após último build (${path.relative(rootDir, s).replace(/\\/g, '/')})`;
+          break;
+        }
+      } catch (e) {}
+    }
+  }
+
+  if (!reason) return { autoBuilt: false, ok: true, reason: null };
+  if (noBuild) {
+    console.log(`[AVISO] Artefatos LaTeX pendentes (${reason}), mas --no-build está ativo; usando fallbacks seguros.`);
+    return { autoBuilt: false, ok: false, reason };
+  }
+
+  console.log(`⚙️  Auto-build acionado para o portal: ${reason}`);
+  console.log('   Executando latexmk -pdf -silent -interaction=nonstopmode -outdir=build -cd src/main.tex...');
+  const res = spawnSync(
+    'latexmk',
+    ['-pdf', '-silent', '-interaction=nonstopmode', '-outdir=build', '-cd', path.join('src', 'main.tex')],
+    {
+      cwd: rootDir,
+      env: { ...process.env, max_print_line: '10000' },
+      stdio: 'pipe',
+      encoding: 'utf-8',
+      timeout: 180000
+    }
+  );
+
+  if (!res.error && res.status === 0) {
+    console.log('[OK] Auto-build LaTeX concluído (main.pdf, main.toc e main.bbl atualizados).');
+    return { autoBuilt: true, ok: true, reason };
+  }
+
+  console.warn(`[AVISO] Auto-build via latexmk falhou (${res.error ? res.error.message : `exit ${res.status}`}); aplicando fallback direto dos .tex.`);
+  return { autoBuilt: true, ok: false, reason };
+}
+
+/**
+ * Fallback resiliente: extrai capítulos e seções diretamente dos arquivos .tex ativos
+ * seguindo a ordem de \input{...} em src/main.tex (sem número de página fictício).
+ */
+function parseTocFallbackFromTex() {
+  const mainTexPath = path.join(srcDir, 'main.tex');
+  if (!fs.existsSync(mainTexPath)) return [];
+  const mainClean = stripLatexComments(fs.readFileSync(mainTexPath, 'utf-8'));
+  const docIdx = mainClean.indexOf('\\begin{document}');
+  const body = docIdx >= 0 ? mainClean.slice(docIdx) : mainClean;
+
+  const items = [];
+  let inApendices = false;
+  let inAnexos = false;
+  let chapNum = 0;
+  let secNum = 0;
+  let subsecNum = 0;
+  let appNum = 0;
+
+  const scanFile = (filePath) => {
+    if (!fs.existsSync(filePath)) return;
+    const raw = stripLatexComments(fs.readFileSync(filePath, 'utf-8'));
+    const re = /\\(chapter|section|subsection)\*?\s*(?:\[([^\]]*)\])?\s*\{/g;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+      const cmd = m[1];
+      const isStarred = raw.slice(m.index, m.index + cmd.length + 2).includes('*');
+      const grp = readBalancedGroup(raw, m.index + m[0].length - 1);
+      if (!grp) continue;
+      const title = cleanLatex(m[2] || grp.content);
+      if (!title || /^\\/.test(title)) continue;
+      if (isStarred) {
+        if (cmd === 'chapter') {
+          items.push({ type: 'chapter', number: null, title, page: null });
+        }
+        continue;
+      }
+      if (cmd === 'chapter') {
+        if (inApendices || inAnexos) {
+          appNum++;
+          const letter = String.fromCharCode(64 + ((appNum - 1) % 26) + 1);
+          const prefix = inAnexos ? 'Anexo' : 'Apêndice';
+          items.push({ type: 'appendix', number: `${prefix} ${letter}`, title, page: null });
+        } else {
+          chapNum++;
+          secNum = 0;
+          subsecNum = 0;
+          items.push({ type: 'chapter', number: String(chapNum), title, page: null });
+        }
+      } else if (cmd === 'section' && chapNum > 0 && !inApendices && !inAnexos) {
+        secNum++;
+        subsecNum = 0;
+        items.push({ type: 'section', number: `${chapNum}.${secNum}`, title, page: null });
+      } else if (cmd === 'subsection' && chapNum > 0 && secNum > 0 && !inApendices && !inAnexos) {
+        subsecNum++;
+        items.push({ type: 'subsection', number: `${chapNum}.${secNum}.${subsecNum}`, title, page: null });
+      }
+    }
+  };
+
+  const tokenRe = /\\(input|include)\s*\{([^}]+)\}|\\(apendices|anexos)\b|\\printbibliography\b/g;
+  let tm;
+  while ((tm = tokenRe.exec(body)) !== null) {
+    if (tm[3] === 'apendices') {
+      inApendices = true;
+      inAnexos = false;
+      appNum = 0;
+      items.push({ type: 'part', number: null, title: 'APÊNDICES', page: null });
+      continue;
+    }
+    if (tm[3] === 'anexos') {
+      inAnexos = true;
+      inApendices = false;
+      appNum = 0;
+      items.push({ type: 'part', number: null, title: 'ANEXOS', page: null });
+      continue;
+    }
+    if (tm[0].startsWith('\\printbibliography')) {
+      items.push({ type: 'chapter', number: null, title: 'Referências', page: null });
+      continue;
+    }
+    if (tm[2]) {
+      const rel = tm[2].trim();
+      if (/^pre-textuais|^projeto\/cronograma/i.test(rel)) continue;
+      const candidate = rel.endsWith('.tex') ? path.join(srcDir, rel) : path.join(srcDir, `${rel}.tex`);
+      scanFile(candidate);
+    }
+  }
+
+  return items;
+}
+
+/**
+ * Extrai o sumário hierárquico com capítulos, seções, apêndices e anexos de main.toc
+ * (com fallback automático a partir dos .tex quando main.toc não estiver disponível).
  */
 function parseToc() {
   let tocPath = path.join(buildDir, 'main.toc');
   if (!fs.existsSync(tocPath)) tocPath = path.join(srcDir, 'main.toc');
-  if (!fs.existsSync(tocPath)) return [];
+  if (!fs.existsSync(tocPath)) return parseTocFallbackFromTex();
 
   const content = fs.readFileSync(tocPath, 'utf-8');
   const lines = content.split(/\r?\n/);
@@ -628,7 +910,7 @@ function parseToc() {
     }
   }
 
-  return items;
+  return items.length > 0 ? items : parseTocFallbackFromTex();
 }
 
 function readPdfMetrics(pdfPath) {
@@ -711,30 +993,285 @@ function parseSlidesStats() {
   return { hasSlides: false, slidesPath: null, pages: 0, sizeBytes: 0, sizeFormatted: '' };
 }
 
-/**
- * Contabiliza referências do arquivo .bib e citações compiladas no .bbl.
- */
-function parseReferencesStats() {
-  let totalBibEntries = 0;
-  let totalCitedEntries = 0;
+const REF_TYPE_META = {
+  article: { cat: 'artigo', label: 'Artigo', filterLabel: 'Artigos', schemaType: 'ScholarlyArticle' },
+  inproceedings: { cat: 'evento', label: 'Artigo em Evento', filterLabel: 'Eventos', schemaType: 'ScholarlyArticle' },
+  conference: { cat: 'evento', label: 'Artigo em Evento', filterLabel: 'Eventos', schemaType: 'ScholarlyArticle' },
+  book: { cat: 'livro', label: 'Livro', filterLabel: 'Livros / Capítulos', schemaType: 'Book' },
+  inbook: { cat: 'livro', label: 'Capítulo', filterLabel: 'Livros / Capítulos', schemaType: 'Chapter' },
+  incollection: { cat: 'livro', label: 'Capítulo', filterLabel: 'Livros / Capítulos', schemaType: 'Chapter' },
+  legislation: { cat: 'norma', label: 'Legislação / Norma', filterLabel: 'Normas', schemaType: 'Legislation' },
+  manual: { cat: 'manual', label: 'Manual / Doc', filterLabel: 'Manuais / Docs', schemaType: 'TechArticle' },
+  techreport: { cat: 'manual', label: 'Relatório Técnico', filterLabel: 'Manuais / Docs', schemaType: 'Report' },
+  report: { cat: 'manual', label: 'Relatório', filterLabel: 'Manuais / Docs', schemaType: 'Report' },
+  phdthesis: { cat: 'tese', label: 'Dissertação / Tese', filterLabel: 'Teses / TCCs', schemaType: 'Thesis' },
+  mastersthesis: { cat: 'tese', label: 'Dissertação / Tese', filterLabel: 'Teses / TCCs', schemaType: 'Thesis' },
+  thesis: { cat: 'tese', label: 'Tese / TCC', filterLabel: 'Teses / TCCs', schemaType: 'Thesis' },
+  monography: { cat: 'tese', label: 'Monografia / TCC', filterLabel: 'Teses / TCCs', schemaType: 'Thesis' },
+  online: { cat: 'online', label: 'Recurso Online', filterLabel: 'Online', schemaType: 'WebPage' },
+  misc: { cat: 'online', label: 'Recurso Online', filterLabel: 'Online', schemaType: 'CreativeWork' }
+};
 
-  const bibPath = path.join(srcDir, 'referencias.bib');
-  if (fs.existsSync(bibPath)) {
-    const bibContent = fs.readFileSync(bibPath, 'utf-8');
-    const matches = bibContent.match(/@\w+\s*\{/g);
-    totalBibEntries = matches ? matches.length : 0;
+const BIB_MONTH_PT = {
+  jan: 'jan.', '1': 'jan.', '01': 'jan.',
+  feb: 'fev.', '2': 'fev.', '02': 'fev.',
+  mar: 'mar.', '3': 'mar.', '03': 'mar.',
+  apr: 'abr.', '4': 'abr.', '04': 'abr.',
+  may: 'maio', '5': 'maio', '05': 'maio',
+  jun: 'jun.', '6': 'jun.', '06': 'jun.',
+  jul: 'jul.', '7': 'jul.', '07': 'jul.',
+  aug: 'ago.', '8': 'ago.', '08': 'ago.',
+  sep: 'set.', '9': 'set.', '09': 'set.',
+  oct: 'out.', '10': 'out.',
+  nov: 'nov.', '11': 'nov.',
+  dec: 'dez.', '12': 'dez.'
+};
+
+function formatBibMonthPt(rawMonth) {
+  const s = cleanLatex(rawMonth || '').toLowerCase();
+  return BIB_MONTH_PT[s] || cleanLatex(rawMonth || '');
+}
+
+function splitBibAuthors(rawAuthor, modoTcc) {
+  const s = String(rawAuthor || '').trim();
+  if (!s) return [];
+  const parts = [];
+  let depth = 0;
+  let cur = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length) { cur += ch + s[i + 1]; i++; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}' && depth > 0) depth--;
+    if (depth === 0 && s.slice(i, i + 5).toLowerCase() === ' and ') {
+      const cleaned = cleanLatex(cur, modoTcc);
+      if (cleaned) parts.push(cleaned);
+      cur = '';
+      i += 4;
+      continue;
+    }
+    cur += ch;
   }
+  if (cur.trim()) {
+    const cleaned = cleanLatex(cur, modoTcc);
+    if (cleaned) parts.push(cleaned);
+  }
+  return parts;
+}
 
+function formatBibAuthorsForDisplay(rawAuthor, modoTcc) {
+  return splitBibAuthors(rawAuthor, modoTcc).join('; ');
+}
+
+function formatBibDatePtBr(rawDate) {
+  const s = String(rawDate || '').trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+  return cleanLatex(s);
+}
+
+function reconstructBibtexEntry(entry) {
+  const preferredOrder = [
+    'author', 'shortauthor', 'editor', 'title', 'subtitle', 'journal', 'journaltitle',
+    'booktitle', 'organization', 'institution', 'publisher', 'school', 'address', 'location',
+    'edition', 'volume', 'number', 'pages', 'year', 'date', 'isbn', 'issn', 'doi',
+    'eprint', 'archiveprefix', 'note', 'url', 'urldate', 'keywords', 'abstract'
+  ];
+  const keys = Object.keys(entry.fields || {});
+  const ordered = [
+    ...preferredOrder.filter(k => keys.includes(k)),
+    ...keys.filter(k => !preferredOrder.includes(k))
+  ];
+  const lines = [`@${entry.type}{${entry.key},`];
+  for (const k of ordered) {
+    const val = String(entry.fields[k] || '').trim();
+    if (!val) continue;
+    lines.push(`    ${k} = {${val}},`);
+  }
+  if (lines.length > 1) {
+    lines[lines.length - 1] = lines[lines.length - 1].replace(/,$/, '');
+  }
+  lines.push('}');
+  return lines.join('\n');
+}
+
+/**
+ * Extrai EXCLUSIVAMENTE as referências efetivamente citadas (via main.bbl ou fallback .tex),
+ * trazendo todos os metadados disponíveis no .bib (incluindo abstract/resumo, note, keywords e DOI).
+ */
+function extractCitedReferences(modotcc = 'final') {
+  const bibPath = path.join(srcDir, 'referencias.bib');
+  if (!fs.existsSync(bibPath)) return { totalBibEntries: 0, citedRefs: [] };
+
+  const bibContent = fs.readFileSync(bibPath, 'utf-8');
+  const allEntries = parseBibFile(bibContent);
+  const entryMap = new Map(allEntries.map(e => [e.key.toLowerCase(), e]));
+
+  let citedOrder = [];
   const candidateBblPaths = [path.join(buildDir, 'main.bbl'), path.join(srcDir, 'main.bbl')];
   for (const bblPath of candidateBblPaths) {
-    if (fs.existsSync(bblPath)) {
+    if (!fs.existsSync(bblPath)) continue;
+    try {
       const bblContent = fs.readFileSync(bblPath, 'utf-8');
-      const matches = bblContent.match(/\\entry\{/g);
-      if (matches) { totalCitedEntries = matches.length; break; }
-    }
+      const seen = new Set();
+      const re = /\\entry\{([^}]+)\}/g;
+      let m;
+      while ((m = re.exec(bblContent)) !== null) {
+        const k = m[1].trim();
+        if (k && !seen.has(k.toLowerCase())) {
+          seen.add(k.toLowerCase());
+          citedOrder.push(k);
+        }
+      }
+      if (citedOrder.length > 0) break;
+    } catch (e) {}
   }
 
-  return { totalBibEntries, totalCitedEntries };
+  if (citedOrder.length === 0) {
+    try {
+      const citedMap = collectCitedKeys(rootDir);
+      if (citedMap && citedMap instanceof Map) {
+        citedOrder = Array.from(citedMap.keys());
+      } else if (citedMap && citedMap instanceof Set) {
+        citedOrder = Array.from(citedMap);
+      } else if (Array.isArray(citedMap)) {
+        citedOrder = citedMap;
+      }
+    } catch (e) {}
+  }
+
+  const citedRefs = [];
+  for (const key of citedOrder) {
+    const entry = entryMap.get(String(key).toLowerCase());
+    if (!entry) continue;
+    const f = entry.fields || {};
+    const typeInfo = REF_TYPE_META[entry.type] || { cat: 'online', label: 'Referência', schemaType: 'CreativeWork' };
+
+    const titleMain = cleanLatex(f.title || '', modotcc);
+    const subtitle = cleanLatex(f.subtitle || '', modotcc);
+    const title = subtitle ? `${titleMain}: ${subtitle}` : (titleMain || entry.key);
+    const authorsList = splitBibAuthors(f.author || f.editor || '', modotcc);
+    const authors = authorsList.join('; ');
+    const authorsPreview = authorsList.length > 3
+      ? `${authorsList.slice(0, 3).join('; ')} et al. (${authorsList.length} autores)`
+      : authors;
+    const shortAuthor = cleanLatex(f.shortauthor || '', modotcc);
+    const rawYear = String(f.year || f.date || '').match(/(\d{4})/);
+    const year = rawYear ? rawYear[1] : cleanLatex(f.year || f.date || '', modotcc);
+    const month = f.month ? formatBibMonthPt(f.month) : '';
+
+    const venue = cleanLatex(f.journaltitle || f.journal || f.booktitle || '', modotcc);
+    const organization = cleanLatex(f.organization || f.institution || '', modotcc);
+    const publisher = cleanLatex(f.publisher || '', modotcc);
+    const school = cleanLatex(f.school || '', modotcc);
+    const degreeType = cleanLatex(f.type || '', modotcc);
+    const edition = cleanLatex(f.edition || '', modotcc);
+    const volume = cleanLatex(f.volume || '', modotcc);
+    const number = cleanLatex(f.number || '', modotcc);
+    const articleno = cleanLatex(f.articleno || '', modotcc);
+    const pages = cleanLatex(f.pages || '', modotcc).replace(/--+/g, '–');
+    const address = cleanLatex(f.address || f.location || '', modotcc);
+    const isbn = cleanLatex(f.isbn || '', modotcc);
+    const issn = cleanLatex(f.issn || '', modotcc);
+
+    const detailParts = [];
+    if (edition) detailParts.push(`${edition} ed.`);
+    if (volume) detailParts.push(`v. ${volume}`);
+    if (number) detailParts.push(`n. ${number}`);
+    if (articleno) detailParts.push(`art. ${articleno}`);
+    if (pages) detailParts.push(`p. ${pages}`);
+    if (address) detailParts.push(address);
+    const details = detailParts.join(' · ');
+
+    const doi = entry.doi || normalizeDoi(f.doi || '');
+    const doiUrl = doi ? sanitizeHttpUrl(`https://doi.org/${encodeURI(doi)}`) : '';
+    const arxivId = entry.arxivId || extractArxivId(entry);
+    const arxivUrl = arxivId ? sanitizeHttpUrl(`https://arxiv.org/abs/${encodeURI(arxivId)}`) : '';
+    const rawUrl = sanitizeHttpUrl(f.url || '');
+    const url = rawUrl && rawUrl !== doiUrl ? rawUrl : '';
+    const urldate = f.urldate ? formatBibDatePtBr(f.urldate) : '';
+
+    const note = cleanLatex(f.note || '', modotcc);
+    const abstract = cleanLatex(f.abstract || f.resumo || '', modotcc);
+    const keywordsRaw = cleanLatex(f.keywords || '', modotcc);
+    const keywords = keywordsRaw
+      ? keywordsRaw.split(/[;,]\s*/).map(s => s.trim()).filter(Boolean).slice(0, 8)
+      : [];
+
+    citedRefs.push({
+      key: entry.key,
+      type: entry.type,
+      cat: typeInfo.cat,
+      label: typeInfo.label,
+      filterLabel: typeInfo.filterLabel || typeInfo.label,
+      schemaType: typeInfo.schemaType,
+      title,
+      authors,
+      authorsList,
+      authorsPreview,
+      shortAuthor,
+      year,
+      month,
+      venue,
+      organization,
+      publisher,
+      school,
+      degreeType,
+      edition,
+      volume,
+      number,
+      articleno,
+      pages,
+      address,
+      isbn,
+      issn,
+      details,
+      doi: doi || '',
+      doiUrl,
+      arxivId: arxivId || '',
+      arxivUrl,
+      url,
+      urldate,
+      note,
+      abstract,
+      keywords,
+      bibtex: reconstructBibtexEntry(entry)
+    });
+  }
+
+  return { totalBibEntries: allEntries.length, citedRefs };
+}
+
+/**
+ * Resolve qual logo institucional usar na Topbar, Hero e slides (suporta troca de instituição).
+ */
+function resolveInstitutionalLogos(meta) {
+  const verticalSrc = path.join(srcDir, 'logo_ifs.png');
+  const hasVertical = fs.existsSync(verticalSrc);
+
+  const customHorizSrc = path.join(srcDir, 'logo_horizontal.png');
+  const defaultHorizSrc = path.join(assetsDir, 'logo-instituicao-horizontal.png');
+  const isIfs = String(meta.instituicaoSigla || '').trim().toUpperCase() === 'IFS';
+
+  let horizSrc = null;
+  let horizOutName = '';
+  if (fs.existsSync(customHorizSrc)) {
+    horizSrc = customHorizSrc;
+    horizOutName = 'logo-instituicao-horizontal.png';
+  } else if (isIfs && fs.existsSync(defaultHorizSrc)) {
+    horizSrc = defaultHorizSrc;
+    horizOutName = 'logo-instituicao-horizontal.png';
+  }
+
+  return {
+    hasVertical,
+    verticalSrc: hasVertical ? verticalSrc : null,
+    verticalOutName: 'logo_ifs.png',
+    hasHorizontal: Boolean(horizSrc),
+    horizSrc,
+    horizOutName,
+    heroLogoFile: horizSrc ? horizOutName : (hasVertical ? 'logo_ifs.png' : '')
+  };
 }
 
 const CNAME_HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
@@ -946,15 +1483,15 @@ function wrapTextLines(text, maxCharsPerLine, maxLines) {
 }
 
 /**
- * Constrói SVG 1200x630 institucional personalizado com os metadados reais do TCC.
+ * Constrói SVG 1200x630 institucional personalizado (100% alinhado aos tokens do DESIGN.md).
  */
 function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
   let logoBlock = '';
-  if (fs.existsSync(logoIfsPath)) {
+  if (logoIfsPath && fs.existsSync(logoIfsPath)) {
     try {
       const b64 = fs.readFileSync(logoIfsPath).toString('base64');
       logoBlock = `
-        <rect x="944" y="60" width="184" height="184" rx="18" fill="#ffffff"/>
+        <rect x="944" y="60" width="184" height="184" rx="12" fill="#fafbf9" stroke="#c0c9c1" stroke-width="1.5"/>
         <image x="960" y="76" width="152" height="152" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${b64}"/>
       `;
     } catch (e) {}
@@ -963,20 +1500,20 @@ function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
   const badgeText = meta.modotcc === 'projeto'
     ? 'PROJETO DE PESQUISA · TCC 1'
     : 'TRABALHO DE CONCLUSÃO DE CURSO · TCC 2';
-  const badgeW = Math.round(badgeText.length * 11.2 + 46);
+  const badgeW = Math.round(badgeText.length * 10.6 + 46);
 
   const titleRaw = meta.titulo || 'Trabalho de Conclusão de Curso';
   let fontSize = 48;
-  let maxChars = 30;
-  if (titleRaw.length > 100) { fontSize = 36; maxChars = 40; }
-  else if (titleRaw.length > 72) { fontSize = 40; maxChars = 36; }
-  else if (titleRaw.length > 52) { fontSize = 44; maxChars = 32; }
+  let maxChars = 28;
+  if (titleRaw.length > 100) { fontSize = 35; maxChars = 39; }
+  else if (titleRaw.length > 72) { fontSize = 40; maxChars = 35; }
+  else if (titleRaw.length > 52) { fontSize = 44; maxChars = 31; }
 
   const titleLines = wrapTextLines(titleRaw, maxChars, 4);
   const lineHeight = Math.round(fontSize * 1.18);
   const startY = titleLines.length <= 2 ? 248 : 222;
   const titleSvg = titleLines
-    .map((line, i) => `<text x="86" y="${startY + i * lineHeight}" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
+    .map((line, i) => `<text x="86" y="${startY + i * lineHeight}" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
     .join('\n  ');
 
   const dividerY = Math.min(430, startY + (titleLines.length - 1) * lineHeight + 34);
@@ -992,33 +1529,33 @@ function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#161d19"/>
   <rect x="0" y="0" width="26" height="630" fill="#359830"/>
-  <polygon points="840,0 1200,0 1200,360" fill="#359830" fill-opacity="0.22"/>
-  <polygon points="990,0 1200,0 1200,210" fill="#79dd6b" fill-opacity="0.14"/>
+  <polygon points="840,0 1200,0 1200,360" fill="#359830" fill-opacity="0.20"/>
+  <polygon points="990,0 1200,0 1200,210" fill="#79dd6b" fill-opacity="0.12"/>
   <rect x="0" y="618" width="1200" height="12" fill="#359830" fill-opacity="0.72"/>
   ${logoBlock}
   <rect x="86" y="64" width="${badgeW}" height="38" rx="19" fill="#005306" stroke="#79dd6b" stroke-width="1.5"/>
-  <text x="${(86 + badgeW / 2).toFixed(1)}" y="89" text-anchor="middle" fill="#caffbb" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="bold">${escapeXml(badgeText)}</text>
+  <text x="${(86 + badgeW / 2).toFixed(1)}" y="89" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="bold">${escapeXml(badgeText)}</text>
 
-  <text x="86" y="148" fill="#c0c9c1" font-family="DejaVu Sans, Arial, sans-serif" font-size="21">${escapeXml(instLine)}</text>
+  <text x="86" y="148" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="21">${escapeXml(instLine)}</text>
 
   ${titleSvg}
 
   <rect x="86" y="${dividerY}" width="160" height="5" rx="2.5" fill="#79dd6b"/>
 
-  <text x="86" y="${authorY}" fill="#fafbf9" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="bold">${escapeXml(meta.autor)}</text>
-  <text x="86" y="${advisorY}" fill="#c0c9c1" font-family="DejaVu Sans, Arial, sans-serif" font-size="19">${escapeXml(`${meta.rotuloOrientador}: ${meta.orientador}`)}</text>
+  <text x="86" y="${authorY}" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24" font-weight="bold">${escapeXml(meta.autor)}</text>
+  <text x="86" y="${advisorY}" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="19">${escapeXml(`${meta.rotuloOrientador}: ${meta.orientador}`)}</text>
 
-  <line x1="86" y1="538" x2="1128" y2="538" stroke="#414943" stroke-width="1.5"/>
-  <text x="86" y="576" fill="#c0c9c1" font-family="DejaVu Sans, Arial, sans-serif" font-size="19">${escapeXml(footerLeft)}</text>
-  <text x="1128" y="576" text-anchor="end" fill="#79dd6b" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" font-weight="bold">${escapeXml(metricsRight)}</text>
+  <line x1="86" y1="538" x2="1128" y2="538" stroke="#2f3832" stroke-width="1.5"/>
+  <text x="86" y="576" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="19">${escapeXml(footerLeft)}</text>
+  <text x="1128" y="576" text-anchor="end" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="18" font-weight="bold">${escapeXml(metricsRight)}</text>
 </svg>`;
 }
 
 /**
- * Gera public/og-cover.png (1200x630):
+ * Gera public/og-cover.png (1200x630 exatos):
  *   1. Respeita override manual em web/og-cover.png;
  *   2. Renderiza SVG dinâmico via PyMuPDF (fitz), rsvg-convert ou ImageMagick;
- *   3. Cai em fallback limpo para web/og-cover-default.png (ou logo_ifs.png).
+ *   3. Cai em fallback limpo para assets/og-cover-default.png (ou logo_ifs.png).
  */
 function generateOgCover(outDir, meta, stats, slides) {
   const destPath = path.join(outDir, 'og-cover.png');
@@ -1034,12 +1571,13 @@ function generateOgCover(outDir, meta, stats, slides) {
   const svgContent = buildDynamicOgSvg(meta, stats, slides, logoIfsPath);
   const svgBuf = Buffer.from(svgContent, 'utf-8');
 
-  // 1. Tentativa via Python + PyMuPDF (fitz) — sem criar arquivos temporários
+  // 1. Tentativa via Python + PyMuPDF (fitz) — dimensões exatas 1200x630
   const pyCode = [
     'import sys, fitz',
     'data = sys.stdin.buffer.read()',
     'doc = fitz.open(stream=data, filetype="svg")',
-    'pix = doc[0].get_pixmap(alpha=False)',
+    'mat = fitz.Matrix(1200 / doc[0].rect.width, 630 / doc[0].rect.height)',
+    'pix = doc[0].get_pixmap(matrix=mat, alpha=False)',
     'pix.save(sys.argv[1])'
   ].join('; ');
 
@@ -1082,12 +1620,12 @@ function generateOgCover(outDir, meta, stats, slides) {
     } catch (e) {}
   }
 
-  // 4. Fallback estático versionado em web/og-cover-default.png
-  const defaultOgPath = path.join(webDir, 'og-cover-default.png');
+  // 4. Fallback estático versionado em assets/og-cover-default.png
+  const defaultOgPath = path.join(assetsDir, 'og-cover-default.png');
   if (fs.existsSync(defaultOgPath)) {
     try {
       fs.copyFileSync(defaultOgPath, destPath);
-      return { file: 'og-cover.png', source: 'fallback (web/og-cover-default.png)' };
+      return { file: 'og-cover.png', source: 'fallback (assets/og-cover-default.png)' };
     } catch (e) {}
   }
 
@@ -1095,9 +1633,9 @@ function generateOgCover(outDir, meta, stats, slides) {
 }
 
 /**
- * Gera metatags Google Scholar / HighWire Press e JSON-LD Thesis (estritamente autoria do TCC).
+ * Gera metatags Google Scholar / HighWire Press e JSON-LD Thesis enriquecido (SEO + AEO + GEO).
  */
-function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl) {
+function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null, words = null, slides = null, citedRefs = []) {
   const tags = [
     `<meta name="citation_title" content="${escapeHtmlAttr(meta.titulo)}">`,
     `<meta name="citation_author" content="${escapeHtmlAttr(meta.autor)}">`,
@@ -1107,11 +1645,76 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl) {
     `<meta name="citation_abstract_html_url" content="${escapeHtmlAttr(repo.pagesUrl)}">`,
     `<meta name="citation_language" content="pt-BR">`
   ];
-  if (preTextuais.palavrasChave.length > 0) {
-    tags.push(`<meta name="citation_keywords" content="${escapeHtmlAttr(preTextuais.palavrasChave.join('; '))}">`);
+  if (meta.orientador) {
+    tags.push(`<meta name="citation_advisor" content="${escapeHtmlAttr(meta.orientador)}">`);
+  }
+  const seenKw = new Set();
+  const combinedKeywords = [
+    ...(preTextuais.palavrasChave || []),
+    ...(preTextuais.keywords || [])
+  ].filter(kw => {
+    const norm = String(kw || '').trim().toLowerCase();
+    if (!norm || seenKw.has(norm)) return false;
+    seenKw.add(norm);
+    return true;
+  });
+  if (combinedKeywords.length > 0) {
+    tags.push(`<meta name="citation_keywords" content="${escapeHtmlAttr(combinedKeywords.join('; '))}">`);
+  }
+  for (const ref of citedRefs || []) {
+    const refParts = [
+      ref.authors ? `citation_author=${ref.authors}` : '',
+      ref.title ? `citation_title=${ref.title}` : '',
+      ref.venue ? `citation_journal_title=${ref.venue}` : '',
+      ref.year ? `citation_publication_date=${ref.year}` : '',
+      ref.doi ? `citation_doi=${ref.doi}` : ''
+    ].filter(Boolean);
+    if (refParts.length > 0) {
+      tags.push(`<meta name="citation_reference" content="${escapeHtmlAttr(refParts.join('; '))}">`);
+    }
   }
 
-  const authorSameAs = [meta.autorLattes, meta.autorOrcid, meta.autorSite].filter(Boolean);
+  const authorSameAs = [meta.autorLattes, meta.autorOrcid, meta.autorSite].map(sanitizeHttpUrl).filter(Boolean);
+  const advisorMember = (meta.banca || []).find(m => m.papel === 'orientador');
+  const advisorSameAs = advisorMember
+    ? [advisorMember.lattes, advisorMember.orcid, advisorMember.scholar].map(sanitizeHttpUrl).filter(Boolean)
+    : [];
+  const otherMembers = (meta.banca || []).filter(m => m.papel !== 'orientador');
+
+  const hasPart = [];
+  if (slides && slides.hasSlides) {
+    hasPart.push({
+      '@type': 'PresentationDigitalDocument',
+      name: `Slides da Defesa — ${meta.titulo}`,
+      encodingFormat: 'application/pdf',
+      contentUrl: `${repo.pagesUrl}apresentacao.pdf`,
+      numberOfPages: slides.pages
+    });
+  }
+  for (const art of meta.artefatos || []) {
+    const safeUrl = sanitizeHttpUrl(art.url);
+    if (!safeUrl) continue;
+    const typeMap = { software: 'SoftwareSourceCode', dataset: 'Dataset' };
+    hasPart.push({
+      '@type': typeMap[art.tipo] || 'CreativeWork',
+      name: art.rotulo,
+      url: safeUrl
+    });
+  }
+
+  const citationItems = (citedRefs || []).map(ref => {
+    const sameAs = [ref.doiUrl, ref.arxivUrl, ref.url].filter(Boolean);
+    return {
+      '@type': ref.schemaType || 'CreativeWork',
+      name: ref.title,
+      ...(ref.authors ? { author: ref.authors } : {}),
+      ...(ref.year ? { datePublished: ref.year } : {}),
+      ...(ref.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: ref.doi } } : {}),
+      ...(sameAs.length > 0 ? { sameAs: sameAs.length === 1 ? sameAs[0] : sameAs } : {}),
+      ...(ref.abstract ? { abstract: ref.abstract } : {})
+    };
+  });
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Thesis',
@@ -1126,14 +1729,35 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl) {
       name: meta.autor,
       ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {})
     },
-    ...(meta.orientador ? { advisor: { '@type': 'Person', name: meta.orientador } } : {}),
-    ...(meta.coorientador ? { contributor: { '@type': 'Person', name: meta.coorientador } } : {}),
+    ...(meta.orientador ? {
+      advisor: {
+        '@type': 'Person',
+        name: meta.orientador,
+        ...(advisorSameAs.length > 0 ? { sameAs: advisorSameAs } : {})
+      }
+    } : {}),
+    ...(otherMembers.length > 0 ? {
+      contributor: otherMembers.map(m => {
+        const sameAs = [m.lattes, m.orcid, m.scholar].map(sanitizeHttpUrl).filter(Boolean);
+        return {
+          '@type': 'Person',
+          name: m.nome,
+          jobTitle: m.rotuloPapel,
+          ...(sameAs.length > 0 ? { sameAs } : {})
+        };
+      })
+    } : {}),
     sourceOrganization: {
       '@type': 'CollegeOrUniversity',
-      name: `${meta.instituicaoNome} – ${meta.campusNome}`
+      name: `${meta.instituicaoNome} – ${meta.campusNome}`,
+      logo: `${repo.pagesUrl}logo_ifs.png`
     },
+    ...(stats && stats.pages > 0 ? { numberOfPages: stats.pages } : {}),
+    ...(words && words.textualWords > 0 ? { wordCount: words.textualWords } : {}),
     ...(preTextuais.resumo ? { abstract: preTextuais.resumo } : {}),
-    ...(preTextuais.palavrasChave.length > 0 ? { keywords: preTextuais.palavrasChave.join(', ') } : {}),
+    ...(combinedKeywords.length > 0 ? { keywords: combinedKeywords.join(', ') } : {}),
+    ...(hasPart.length > 0 ? { hasPart } : {}),
+    ...(citationItems.length > 0 ? { citation: citationItems } : {}),
     image: ogImageUrl,
     url: repo.pagesUrl,
     encoding: {
@@ -1143,8 +1767,7 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl) {
     }
   };
 
-  const safeJsonLd = JSON.stringify(jsonLd).replace(/<\//g, '<\\/');
-  tags.push(`<script type="application/ld+json">${safeJsonLd}</script>`);
+  tags.push(`<script type="application/ld+json">${safeJsonForScript(jsonLd)}</script>`);
   return tags.join('\n  ');
 }
 
@@ -1289,7 +1912,7 @@ function buildCitationSectionHtml(citation) {
                 <span class="cite-block-label">BibTeX (LaTeX)</span>
                 <button type="button" class="btn btn-secondary btn-sm" data-copy-cite="bibtex">Copiar BibTeX</button>
               </div>
-              <pre class="cite-box mono"><code>${escapeHtml(citation.bibtex)}</code></pre>
+              <pre class="cite-box mono" role="region" aria-label="Entrada BibTeX deste trabalho" tabindex="0"><code>${escapeHtml(citation.bibtex)}</code></pre>
             </div>
           </div>
         </section>`;
@@ -1299,10 +1922,13 @@ function buildBancaSectionHtml(meta) {
   if (!meta.banca || meta.banca.length === 0) return '';
   const cards = meta.banca.map(m => {
     const links = [];
-    if (m.lattes) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.lattes)}" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de ${escapeHtmlAttr(m.nome)}">${ICONS.lattes}<span>Lattes ↗</span></a>`);
-    if (m.orcid) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.orcid)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de ${escapeHtmlAttr(m.nome)}">${ICONS.orcid}<span>ORCID ↗</span></a>`);
-    if (m.scholar) links.push(`<a class="mini-link" href="${escapeHtmlAttr(m.scholar)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil Google Scholar de ${escapeHtmlAttr(m.nome)}">${ICONS.scholar}<span>Google Scholar ↗</span></a>`);
-    return `<div class="member-card">
+    const safeLattes = sanitizeHttpUrl(m.lattes);
+    const safeOrcid = sanitizeHttpUrl(m.orcid);
+    const safeScholar = sanitizeHttpUrl(m.scholar);
+    if (safeLattes) links.push(`<a class="mini-link" href="${escapeHtmlAttr(safeLattes)}" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de ${escapeHtmlAttr(m.nome)}">${ICONS.lattes}<span>Lattes ↗</span></a>`);
+    if (safeOrcid) links.push(`<a class="mini-link" href="${escapeHtmlAttr(safeOrcid)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de ${escapeHtmlAttr(m.nome)}">${ICONS.orcid}<span>ORCID ↗</span></a>`);
+    if (safeScholar) links.push(`<a class="mini-link" href="${escapeHtmlAttr(safeScholar)}" target="_blank" rel="noopener noreferrer" aria-label="Perfil Google Scholar de ${escapeHtmlAttr(m.nome)}">${ICONS.scholar}<span>Google Scholar ↗</span></a>`);
+    return `<article class="member-card">
             <div class="member-top">
               <span class="member-name">${escapeHtml(m.nome)}</span>
               <span class="member-role">${escapeHtml(m.rotuloPapel)}</span>
@@ -1310,7 +1936,7 @@ function buildBancaSectionHtml(meta) {
             ${m.instituicao ? `<span class="member-meta">${escapeHtml(m.instituicao)}</span>` : ''}
             ${m.area ? `<span class="member-area">${escapeHtml(m.area)}</span>` : ''}
             ${links.length > 0 ? `<div class="member-links">${links.join('')}</div>` : ''}
-          </div>`;
+          </article>`;
   }).join('\n          ');
 
   return `<section id="banca" class="sidebar-card" aria-labelledby="heading-banca">
@@ -1318,13 +1944,102 @@ function buildBancaSectionHtml(meta) {
             <h2 class="sidebar-title" id="heading-banca">Banca Examinadora</h2>
             <span class="count-badge">${meta.banca.length} membro(s)</span>
           </div>
-          ${cards}
+          <div class="banca-grid" data-member-count="${meta.banca.length}">
+            ${cards}
+          </div>
+        </section>`;
+}
+
+function buildReferencesSectionHtml(citedRefs) {
+  if (!citedRefs || citedRefs.length === 0) return '';
+  const catCounts = new Map();
+  let doiCount = 0;
+  for (const r of citedRefs) {
+    if (!catCounts.has(r.cat)) catCounts.set(r.cat, { label: r.filterLabel || r.label, count: 0 });
+    catCounts.get(r.cat).count++;
+    if (r.doiUrl) doiCount++;
+  }
+
+  const filterBtns = [
+    `<button type="button" class="filter-chip" data-ref-filter="all" aria-pressed="true">Todas (${citedRefs.length})</button>`
+  ];
+  for (const [cat, info] of catCounts.entries()) {
+    filterBtns.push(`<button type="button" class="filter-chip" data-ref-filter="${escapeHtmlAttr(cat)}" aria-pressed="false">${escapeHtml(`${info.label} (${info.count})`)}</button>`);
+  }
+  if (doiCount > 0) {
+    filterBtns.push(`<button type="button" class="filter-chip" data-ref-filter="doi" aria-pressed="false">${escapeHtml(`Com DOI (${doiCount})`)}</button>`);
+  }
+
+  const cards = citedRefs.map(ref => {
+    const links = [];
+    if (ref.doiUrl) {
+      links.push(`<a class="mini-link" href="${escapeHtmlAttr(ref.doiUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir DOI de ${escapeHtmlAttr(ref.title)}"><span>DOI ↗</span></a>`);
+    }
+    if (ref.arxivUrl) {
+      links.push(`<a class="mini-link" href="${escapeHtmlAttr(ref.arxivUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir arXiv de ${escapeHtmlAttr(ref.title)}"><span>arXiv ↗</span></a>`);
+    }
+    if (ref.url) {
+      links.push(`<a class="mini-link" href="${escapeHtmlAttr(ref.url)}" target="_blank" rel="noopener noreferrer" aria-label="Acessar fonte de ${escapeHtmlAttr(ref.title)}"><span>Fonte ↗</span></a>`);
+    }
+    links.push(`<button type="button" class="mini-link ref-detail-btn" data-open-ref="${escapeHtmlAttr(ref.key)}" aria-haspopup="dialog">Detalhes</button>`);
+
+    const searchHay = escapeHtmlAttr([
+      ref.key, ref.type, ref.label, ref.title, ref.authors, ref.shortAuthor, ref.year,
+      ref.month, ref.venue, ref.organization, ref.publisher, ref.school, ref.degreeType,
+      ref.details, ref.isbn, ref.issn, ref.doi, ref.note, ref.abstract, ref.keywords.join(' ')
+    ].filter(Boolean).join(' '));
+
+    const venuePrimary = ref.venue || ref.school || ref.organization || ref.publisher || '';
+    const venueLine = [venuePrimary, ref.details].filter(Boolean).join(' — ');
+    const abstractPill = ref.abstract ? `<span class="ref-hint-pill">Resumo</span>` : '';
+    const notePill = ref.note ? `<span class="ref-hint-pill">Nota</span>` : '';
+
+    return `<li class="ref-card" data-ref-cat="${escapeHtmlAttr(ref.cat)}" data-has-doi="${ref.doiUrl ? '1' : '0'}" data-ref-key="${escapeHtmlAttr(ref.key)}" data-search="${searchHay}">
+            <div class="ref-card-top">
+              <div class="ref-badges">
+                <span class="ref-type-badge">${escapeHtml(ref.label)}</span>
+                ${ref.year ? `<span class="ref-year">${escapeHtml(ref.year)}</span>` : ''}
+                <span class="ref-key-chip">${escapeHtml(`@${ref.type} · ${ref.key}`)}</span>
+                ${abstractPill}${notePill}
+              </div>
+              <div class="ref-links">${links.join('')}</div>
+            </div>
+            <h3 class="ref-title"><cite>${escapeHtml(ref.title)}</cite></h3>
+            ${ref.authorsPreview ? `<p class="ref-authors">${escapeHtml(ref.authorsPreview)}</p>` : ''}
+            ${venueLine ? `<p class="ref-venue">${escapeHtml(venueLine)}</p>` : ''}
+          </li>`;
+  }).join('\n          ');
+
+  return `<section id="referencias" class="content-card" aria-labelledby="heading-referencias">
+          <div class="card-header">
+            <h2 class="card-title" id="heading-referencias">Referências Utilizadas</h2>
+            <span class="count-badge" id="refsCountBadge">${citedRefs.length} obra(s) citada(s)</span>
+          </div>
+          <search class="refs-toolbar" aria-label="Pesquisar e filtrar referências utilizadas">
+            <div class="refs-search-wrap">
+              <label for="refsSearchInput" class="visually-hidden">Filtrar referências utilizadas</label>
+              <svg class="toc-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="refsSearchInput" class="toc-search-input" placeholder="Filtrar por autor, título, ano, DOI, veículo ou resumo..." autocomplete="off">
+              <button type="button" id="refsSearchClear" class="toc-search-clear" aria-label="Limpar busca de referências">&times;</button>
+            </div>
+            <div class="refs-filter-chips" role="toolbar" aria-label="Filtrar referências por tipo">
+              ${filterBtns.join('\n              ')}
+            </div>
+          </search>
+          <div class="refs-scroll-shell" id="refsScrollShell">
+            <ol class="refs-list" id="refsList" role="list">
+              ${cards}
+            </ol>
+          </div>
         </section>`;
 }
 
 function buildTocListHtml(toc) {
   if (!toc || toc.length === 0) {
-    return `<li class="toc-empty">Sumário indisponível (compile o PDF para extrair <code>main.toc</code>).</li>`;
+    return `<li class="toc-empty">Nenhum capítulo ou seção encontrado em <code>src/</code>.</li>`;
   }
   return toc.map(item => {
     if (item.type === 'part') {
@@ -1332,8 +2047,12 @@ function buildTocListHtml(toc) {
     }
     const prefix = item.number ? `${item.number} ` : '';
     const fullLabel = `${prefix}${item.title}`;
-    const searchAttr = escapeHtmlAttr(`${fullLabel} p. ${item.page}`);
-    return `<li data-toc-type="${escapeHtmlAttr(item.type)}" data-search="${searchAttr}"><a class="toc-item ${escapeHtmlAttr(item.type)}" href="main.pdf#page=${item.page}" data-page="${item.page}"><span>${escapeHtml(fullLabel)}</span><span class="toc-page">p. ${item.page}</span></a></li>`;
+    const hasPage = Number.isFinite(item.page) && item.page > 0;
+    const searchAttr = escapeHtmlAttr(hasPage ? `${fullLabel} p. ${item.page}` : fullLabel);
+    const href = hasPage ? `main.pdf#page=${item.page}` : '#leitor';
+    const dataPageAttr = hasPage ? ` data-page="${item.page}"` : '';
+    const pageSpan = hasPage ? `<span class="toc-page">p. ${item.page}</span>` : '';
+    return `<li data-toc-type="${escapeHtmlAttr(item.type)}" data-search="${searchAttr}"><a class="toc-item ${escapeHtmlAttr(item.type)}" href="${href}"${dataPageAttr}><span>${escapeHtml(fullLabel)}</span>${pageSpan}</a></li>`;
   }).join('\n            ');
 }
 
@@ -1346,20 +2065,133 @@ function formatIsoDate(filePath) {
 }
 
 /**
- * Emite .nojekyll, robots.txt e sitemap.xml em public/ (compatíveis com force_orphan: true no gh-pages).
+ * Gera public/llms.txt em Markdown limpo para GEO/AEO (motores de resposta e IAs).
+ * Estritamente público: nunca lê docs/banca/privado/ nem docs/banca/lattes/.
  */
-function writeDiscoveryFiles(outDir, repo, slides, ogResult) {
+function buildLlmsTxt({ meta, preTextuais, toc, stats, words, slides, repo, citation, citedRefs }) {
+  const lines = [];
+  lines.push(`# ${meta.titulo}`);
+  lines.push('');
+  lines.push(`> ${meta.modotcc === 'projeto' ? 'Projeto de Pesquisa (TCC 1)' : 'Trabalho de Conclusão de Curso (TCC 2)'} de **${meta.autor}**, sob orientação de **${meta.orientador}** (${meta.instituicaoNome} – ${meta.campusNome}, ${meta.cursoNome}, ${meta.data}).`);
+  lines.push('');
+  lines.push('## Acesso Direto');
+  lines.push('');
+  lines.push(`- Portal Web: ${repo.pagesUrl}`);
+  lines.push(`- Monografia (PDF, ${stats.pages} págs, ${stats.sizeFormatted}): ${repo.pagesUrl}main.pdf`);
+  if (slides && slides.hasSlides) {
+    lines.push(`- Slides da Defesa (PDF, ${slides.pages} slides, ${slides.sizeFormatted}): ${repo.pagesUrl}apresentacao.pdf`);
+  }
+  lines.push(`- Repositório: ${repo.repoUrl}`);
+  if (words && words.textualWords > 0) {
+    lines.push(`- Extensão: ${words.textualWords.toLocaleString('pt-BR')} palavras textuais (${words.readingTimeFormatted})`);
+  }
+  lines.push('');
+  if (preTextuais.resumo) {
+    lines.push('## Resumo (PT-BR)');
+    lines.push('');
+    lines.push(preTextuais.resumo);
+    if ((preTextuais.palavrasChave || []).length > 0) {
+      lines.push('');
+      lines.push(`**Palavras-chave:** ${preTextuais.palavrasChave.join('; ')}.`);
+    }
+    lines.push('');
+  }
+  if (preTextuais.abstract) {
+    lines.push('## Abstract (EN)');
+    lines.push('');
+    lines.push(preTextuais.abstract);
+    if ((preTextuais.keywords || []).length > 0) {
+      lines.push('');
+      lines.push(`**Keywords:** ${preTextuais.keywords.join('; ')}.`);
+    }
+    lines.push('');
+  }
+  if (toc && toc.length > 0) {
+    lines.push('## Sumário');
+    lines.push('');
+    for (const item of toc) {
+      if (item.type === 'part') {
+        lines.push(`- **${item.title}**`);
+      } else {
+        const indent = item.type === 'subsection' ? '    ' : (item.type === 'section' ? '  ' : '');
+        const prefix = item.number ? `${item.number} ` : '';
+        const pg = Number.isFinite(item.page) && item.page > 0 ? ` (p. ${item.page})` : '';
+        lines.push(`${indent}- ${prefix}${item.title}${pg}`);
+      }
+    }
+    lines.push('');
+  }
+  if ((meta.banca || []).length > 0) {
+    lines.push('## Banca Examinadora');
+    lines.push('');
+    for (const m of meta.banca) {
+      const parts = [m.nome, m.rotuloPapel, m.instituicao].filter(Boolean);
+      const links = [m.lattes, m.orcid, m.scholar].map(sanitizeHttpUrl).filter(Boolean);
+      lines.push(`- ${parts.join(' — ')}${links.length > 0 ? ` (${links.join(' · ')})` : ''}`);
+    }
+    lines.push('');
+  }
+  if ((meta.artefatos || []).length > 0) {
+    lines.push('## Artefatos Públicos');
+    lines.push('');
+    for (const art of meta.artefatos) {
+      const safe = sanitizeHttpUrl(art.url);
+      if (safe) lines.push(`- [${art.rotulo}](${safe}) (${art.tipo})`);
+    }
+    lines.push('');
+  }
+  lines.push('## Como Citar (ABNT NBR 6023)');
+  lines.push('');
+  lines.push(citation.abnt);
+  lines.push('');
+  lines.push('```bibtex');
+  lines.push(citation.bibtex);
+  lines.push('```');
+  lines.push('');
+  if (citedRefs && citedRefs.length > 0) {
+    lines.push(`## Referências Utilizadas (${citedRefs.length})`);
+    lines.push('');
+    for (const ref of citedRefs) {
+      const link = ref.doiUrl || ref.arxivUrl || ref.url;
+      const metaLine = [ref.authors, ref.year ? `(${ref.year})` : '', ref.venue].filter(Boolean).join(' ');
+      lines.push(`- **${ref.title}** — ${metaLine}${link ? ` · ${link}` : ''}`);
+      if (ref.abstract) {
+        lines.push(`  - *Resumo:* ${ref.abstract}`);
+      }
+    }
+    lines.push('');
+  }
+  // Crédito ESTÁTICO do criador do template (separado do autor/pesquisador do TCC)
+  lines.push('## Sobre o Template');
+  lines.push('');
+  lines.push('- Estrutura gerada com o **Template TCC IFS em LaTeX (ABNT)**: https://github.com/JGustavoCN/template-tcc-ifs-latex');
+  lines.push('- Desenvolvido por **José Gustavo** (GitHub: https://github.com/JGustavoCN · LinkedIn: https://www.linkedin.com/in/jgustavocn/ · Lattes: http://lattes.cnpq.br/8772961299363602)');
+  lines.push('');
+  return lines.join('\n');
+}
+
+/**
+ * Emite .nojekyll, robots.txt, llms.txt e sitemap.xml em public/ (compatíveis com force_orphan: true no gh-pages).
+ */
+function writeDiscoveryFiles(outDir, repo, slides, ogResult, extra = null) {
   fs.writeFileSync(path.join(outDir, '.nojekyll'), '', 'utf-8');
 
   const robotsTxt = [
     '# Gerado por Template TCC IFS (LaTeX) — https://github.com/JGustavoCN/template-tcc-ifs-latex',
     'User-agent: *',
     'Allow: /',
+    'Allow: /llms.txt',
     '',
     `Sitemap: ${repo.pagesUrl}sitemap.xml`,
+    `# Sumário estruturado para IAs / AEO / GEO: ${repo.pagesUrl}llms.txt`,
     ''
   ].join('\n');
   fs.writeFileSync(path.join(outDir, 'robots.txt'), robotsTxt, 'utf-8');
+
+  if (extra && extra.meta) {
+    const llmsContent = buildLlmsTxt({ ...extra, repo, slides });
+    fs.writeFileSync(path.join(outDir, 'llms.txt'), llmsContent, 'utf-8');
+  }
 
   const today = new Date().toISOString().slice(0, 10);
   const ogFile = ogResult && ogResult.file ? String(ogResult.file).trim() : '';
@@ -1384,6 +2216,7 @@ function writeDiscoveryFiles(outDir, repo, slides, ogResult) {
 
   const sitemapXml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!-- Gerado por Template TCC IFS (LaTeX) — https://github.com/JGustavoCN/template-tcc-ifs-latex -->',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls.map(u => {
       const imageBlock = u.imageLoc
@@ -1396,12 +2229,13 @@ function writeDiscoveryFiles(outDir, repo, slides, ogResult) {
   ].join('\n');
   fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
-  return { robots: 'public/robots.txt', sitemap: 'public/sitemap.xml', urlsCount: urls.length };
+  return { robots: 'public/robots.txt', sitemap: 'public/sitemap.xml', llms: 'public/llms.txt', urlsCount: urls.length };
 }
 
-function buildPortal() {
+function buildPortal(options = {}) {
+  const noBuild = Boolean(options.noBuild || process.argv.includes('--no-build'));
   console.log('----------------------------------------------------');
-  console.log('🚀 Iniciando Geração do Portal Web Acadêmico (v3.0)');
+  console.log('🚀 Iniciando Geração do Portal Web Acadêmico (v3.1)');
   console.log('----------------------------------------------------');
 
   const templatePath = path.join(webDir, 'template.html');
@@ -1410,17 +2244,27 @@ function buildPortal() {
     process.exit(1);
   }
 
-  // 1. Extração 100% real a partir de src/metadados.tex + pre-textuais.tex + build/
+  // 0. Garante main.pdf, main.toc e main.bbl atualizados (auto-build se necessário)
+  ensurePortalLatexArtifacts({ noBuild });
+
+  // 1. Extração 100% real a partir de src/metadados.tex + pre-textuais + referencias.bib + build/
   const meta = parseMainTex();
   const preTextuais = parsePreTextuais(meta.modotcc);
   const config = parseConfigTex();
   const toc = parseToc();
   const stats = parsePdfStats();
   const slides = parseSlidesStats();
-  const refs = parseReferencesStats();
+  const { totalBibEntries, citedRefs } = extractCitedReferences(meta.modotcc);
+  const refs = { totalBibEntries, totalCitedEntries: citedRefs.length };
   const words = countProjectWords(rootDir);
   const repo = getRepoMetadata();
   const citation = generateCitationData(meta, stats, repo);
+  const logos = resolveInstitutionalLogos(meta);
+
+  const citedRefsMap = {};
+  for (const r of citedRefs) {
+    citedRefsMap[r.key] = r.bibtex;
+  }
 
   const portalData = {
     meta,
@@ -1439,6 +2283,8 @@ function buildPortal() {
       sizeFormatted: slides.sizeFormatted
     },
     refs,
+    citedRefs,
+    citedRefsMap,
     words,
     repo,
     citation
@@ -1447,19 +2293,25 @@ function buildPortal() {
   // 2. Preparação do diretório de saída (public/)
   if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
 
-  const logoTemplatePath = path.join(assetsDir, 'logo-template.svg');
-  const legacyLogoSvgPath = path.join(rootDir, 'logo.svg');
-  const resolvedLogoSvg = fs.existsSync(logoTemplatePath) ? logoTemplatePath : legacyLogoSvgPath;
-  if (fs.existsSync(resolvedLogoSvg)) {
-    try { fs.copyFileSync(resolvedLogoSvg, path.join(outputDir, 'logo.svg')); } catch (e) {}
+  // Remove logo.svg legado de public/ (órfão: o portal usa favicon.png e logo-instituicao-horizontal.png)
+  const staleLogoSvg = path.join(outputDir, 'logo.svg');
+  if (fs.existsSync(staleLogoSvg)) {
+    try { fs.unlinkSync(staleLogoSvg); } catch (e) {}
   }
 
-  const logoIfsPath = path.join(srcDir, 'logo_ifs.png');
-  if (fs.existsSync(logoIfsPath)) {
-    try { fs.copyFileSync(logoIfsPath, path.join(outputDir, 'logo_ifs.png')); } catch (e) {}
+  if (logos.hasVertical && logos.verticalSrc) {
+    try { fs.copyFileSync(logos.verticalSrc, path.join(outputDir, logos.verticalOutName)); } catch (e) {}
+  }
+  if (logos.hasHorizontal && logos.horizSrc) {
+    try { fs.copyFileSync(logos.horizSrc, path.join(outputDir, logos.horizOutName)); } catch (e) {}
+  } else {
+    const staleHoriz = path.join(outputDir, 'logo-instituicao-horizontal.png');
+    if (fs.existsSync(staleHoriz)) {
+      try { fs.unlinkSync(staleHoriz); } catch (e) {}
+    }
   }
 
-  const faviconPath = path.join(webDir, 'favicon.png');
+  const faviconPath = path.join(assetsDir, 'favicon.png');
   if (fs.existsSync(faviconPath)) {
     try { fs.copyFileSync(faviconPath, path.join(outputDir, 'favicon.png')); } catch (e) {}
   }
@@ -1512,21 +2364,34 @@ function buildPortal() {
     } catch (e) {}
   }
 
-  // 3. Emissão dos arquivos de descoberta técnica (robots.txt, sitemap.xml, .nojekyll)
-  const discovery = writeDiscoveryFiles(outputDir, repo, slides, ogResult);
+  // 3. Emissão dos arquivos de descoberta técnica (robots.txt, llms.txt, sitemap.xml, .nojekyll)
+  const discovery = writeDiscoveryFiles(outputDir, repo, slides, ogResult, {
+    meta,
+    preTextuais,
+    toc,
+    stats,
+    words,
+    citation,
+    citedRefs
+  });
 
-  // 4. Renderização do HTML estático (SSR completo + dados estruturados)
+  // 4. Renderização do HTML estático (SSR completo + dados estruturados + anti-XSS)
   let templateHtml = fs.readFileSync(templatePath, 'utf-8');
-  const academicSeo = buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl);
+  const academicSeo = buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats, words, slides, citedRefs);
 
   const badgeLabel = `${meta.instituicaoSigla} • ${meta.campusBadge}`;
   const faseLabel = meta.modotcc === 'projeto' ? 'Projeto (TCC 1)' : 'Trabalho Final (TCC 2)';
   const navBancaLink = meta.banca.length > 0 ? '<a href="#banca">Banca</a>' : '';
+  const navRefsLink = citedRefs.length > 0 ? '<a href="#referencias">Referências</a>' : '';
   const coorientadorHtml = meta.coorientador
     ? `<span><strong>${escapeHtml(meta.rotuloCoorientador)}:</strong> ${escapeHtml(meta.coorientador)}</span>`
     : '';
   const slidesMetricPill = slides.hasSlides
     ? `<li class="metric-pill"><strong>${slides.pages}</strong> slides de defesa</li>`
+    : '';
+
+  const heroInstitutionLogoHtml = logos.heroLogoFile
+    ? `<span class="hero-inst-logo-wrap"><img src="${escapeHtmlAttr(logos.heroLogoFile)}" alt="Identidade visual ${escapeHtmlAttr(meta.instituicaoNome)}" class="hero-inst-logo${logos.hasHorizontal ? ' is-horizontal' : ''}" loading="eager"></span>`
     : '';
 
   const tocNavigableCount = toc.filter(it => it.type !== 'part').length;
@@ -1541,12 +2406,15 @@ function buildPortal() {
   const mobileSlidesBtnHtml = buildMobileSlidesBtnHtml(slides);
   const citationSectionHtml = buildCitationSectionHtml(citation);
   const bancaSectionHtml = buildBancaSectionHtml(meta);
+  const referencesSectionHtml = buildReferencesSectionHtml(citedRefs);
   const tocListHtml = buildTocListHtml(toc);
   const citeAbntHtml = escapeHtml(citation.abnt);
 
   templateHtml = templateHtml
     .replace('<!-- {{ACADEMIC_SEO_META}} -->', () => academicSeo)
+    .replace('<!-- {{SSR_HERO_INSTITUTION_LOGO}} -->', () => heroInstitutionLogoHtml)
     .replace('<!-- {{NAV_BANCA_LINK}} -->', () => navBancaLink)
+    .replace('<!-- {{NAV_REFS_LINK}} -->', () => navRefsLink)
     .replace('<!-- {{SSR_HERO_BADGES}} -->', () => heroBadgesHtml)
     .replace('<!-- {{SSR_AUTHOR_LINKS}} -->', () => authorLinksHtml)
     .replace('<!-- {{COORIENTADOR_HTML}} -->', () => coorientadorHtml)
@@ -1558,6 +2426,7 @@ function buildPortal() {
     .replace('<!-- {{SSR_MOBILE_SLIDES_BTN}} -->', () => mobileSlidesBtnHtml)
     .replace('<!-- {{SSR_CITATION_SECTION}} -->', () => citationSectionHtml)
     .replace('<!-- {{SSR_BANCA_SECTION}} -->', () => bancaSectionHtml)
+    .replace('<!-- {{SSR_REFERENCES_SECTION}} -->', () => referencesSectionHtml)
     .replace('<!-- {{SSR_TOC_LIST}} -->', () => tocListHtml)
     .replace('<!-- {{SSR_CITE_ABNT}} -->', () => citeAbntHtml)
     .replace(/\{\{SSR_TOC_COUNT\}\}/g, () => escapeHtml(tocCountLabel))
@@ -1588,8 +2457,7 @@ function buildPortal() {
     .replace(/\{\{PALAVRAS_TEXTUAIS\}\}/g, () => words.textualWords.toLocaleString('pt-BR'))
     .replace(/\{\{TEMPO_LEITURA\}\}/g, () => escapeHtml(words.readingTimeFormatted));
 
-  const safePayload = JSON.stringify(portalData).replace(/<\//g, '<\\/');
-  const jsonPayload = `<script id="tcc-portal-data" type="application/json">${safePayload}</script>`;
+  const jsonPayload = `<script id="tcc-portal-data" type="application/json">${safeJsonForScript(portalData)}</script>`;
   templateHtml = templateHtml.replace('<!-- {{PORTAL_DATA_INJECTION}} -->', () => jsonPayload);
 
   const outHtmlPath = path.join(outputDir, 'index.html');
@@ -1603,7 +2471,7 @@ function buildPortal() {
   console.log(`     👥 Banca:        ${meta.banca.length} membro(s) extraído(s) de src/metadados.tex`);
   console.log(`     🔗 Artefatos:    ${meta.artefatos.length} link(s) público(s)`);
   console.log(`     🖼️  OG Cover:     ${ogResult.file} (${ogResult.source})`);
-  console.log(`     🕷️  Descoberta:   robots.txt + sitemap.xml (${discovery.urlsCount} URLs) + .nojekyll`);
+  console.log(`     🕷️  Descoberta:   robots.txt + llms.txt + sitemap.xml (${discovery.urlsCount} URLs) + .nojekyll`);
   console.log(`     🖥️  Slides:       ${slides.hasSlides ? `${slides.pages} slides (${slides.sizeFormatted})` : 'não compilados'}`);
   console.log(`     📑 Páginas:      ${stats.pages} (${stats.sizeFormatted})`);
   console.log(`     ✍️  Extensão:     ${words.textualWords.toLocaleString('pt-BR')} palavras textuais (${words.readingTimeFormatted})`);
@@ -1621,11 +2489,20 @@ if (require.main === module) {
 }
 
 module.exports = {
+  sanitizeHttpUrl,
+  safeJsonForScript,
   wrapTextLines,
   resolveCnameInfo,
+  resolveInstitutionalLogos,
+  buildDefaultOgSvg,
+  buildDynamicOgSvg,
   buildAcademicSeoBlock,
+  buildLlmsTxt,
   writeDiscoveryFiles,
   buildViewerSwitcherHtml,
+  parseTocFallbackFromTex,
+  extractCitedReferences,
+  cleanLatex,
   parseSlidesStats,
   getRepoMetadata,
   buildPortal

@@ -265,6 +265,10 @@
       padding: 0;
     }
 
+    :where([hidden]:not([hidden="until-found"])) {
+      display: none !important;
+    }
+
     html {
       scroll-behavior: smooth;
       scroll-padding-top: calc(var(--topbar-height) + 20px);
@@ -331,12 +335,28 @@
       padding: 0;
     }
 
+    /* Scrollbar padrão (Modern Web Guidance: customize-scrollbar-color-and-thickness) */
+    .toc-list,
+    .refs-scroll-shell,
+    .modal-body {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
     /* Scrollbar fallback WebKit antigo */
     @supports not (scrollbar-color: auto) {
-      .toc-list { scrollbar-width: auto; }
-      .toc-list::-webkit-scrollbar { width: 10px; height: 10px; }
-      .toc-list::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
-      .toc-list::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+      .toc-list,
+      .refs-scroll-shell,
+      .modal-body { scrollbar-width: auto; }
+      .toc-list::-webkit-scrollbar,
+      .refs-scroll-shell::-webkit-scrollbar,
+      .modal-body::-webkit-scrollbar { width: 10px; height: 10px; }
+      .toc-list::-webkit-scrollbar-thumb,
+      .refs-scroll-shell::-webkit-scrollbar-thumb,
+      .modal-body::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+      .toc-list::-webkit-scrollbar-track,
+      .refs-scroll-shell::-webkit-scrollbar-track,
+      .modal-body::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     }
 
     /* Topbar Institucional Sticky */
@@ -384,6 +404,8 @@
       display: block;
       flex-shrink: 0;
       aspect-ratio: 1 / 1;
+      object-fit: contain;
+      padding: 2px;
       border: 1px solid var(--border-subtle);
       background: #FFFFFF;
     }
@@ -550,6 +572,8 @@
 
     /* Container Principal */
     .portal-main {
+      inline-size: 100%;
+      min-inline-size: 0;
       max-width: var(--container-max);
       margin: 0 auto;
       padding: 2rem 1.25rem 3.5rem;
@@ -561,6 +585,7 @@
     /* Superfícies editoriais (tonal layering + hairline border) */
     .content-card,
     .sidebar-card {
+      min-inline-size: 0;
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
@@ -588,6 +613,37 @@
       flex-direction: column;
       gap: 0.9rem;
       min-width: 0;
+    }
+
+    .hero-brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+    }
+
+    .hero-inst-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.36rem 0.65rem;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .hero-inst-logo {
+      display: block;
+      height: 44px;
+      width: auto;
+      max-width: 110px;
+      object-fit: contain;
+    }
+
+    .hero-inst-logo.is-horizontal {
+      height: 38px;
+      max-width: 185px;
     }
 
     .hero-badges {
@@ -694,6 +750,25 @@
       color: var(--text-main);
     }
 
+    .metric-pill-anchor {
+      display: flex;
+      flex-direction: column;
+      gap: 0.1rem;
+      color: inherit;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+    .metric-pill:has(.metric-pill-anchor) {
+      transition: border-color var(--motion-fast), background-color var(--motion-fast);
+    }
+    .metric-pill:has(.metric-pill-anchor):hover {
+      border-color: var(--primary);
+      background: var(--bg-subtle);
+    }
+    .metric-pill:has(.metric-pill-anchor):hover strong {
+      color: var(--primary);
+    }
+
     .artifacts-bar {
       display: flex;
       flex-direction: column;
@@ -765,6 +840,7 @@
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
+      min-inline-size: 0;
       margin-bottom: 1rem;
     }
 
@@ -1145,19 +1221,22 @@
     }
     .mobile-pdf-actions .btn { width: 100%; }
 
-    /* Seção 4: Banca Examinadora (grade horizontal 3 colunas no desktop) */
+    /* Seção 4: Banca Examinadora (grade inteligente sem coluna fantasma) */
     #banca.sidebar-card {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 1rem;
       padding: 1.5rem 1.6rem;
     }
-    #banca .card-header {
-      grid-column: 1 / -1;
-      margin-bottom: 0.15rem;
+
+    .banca-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 1.15rem;
+      align-items: stretch;
     }
-    #banca .member-card + .member-card {
-      margin-top: 0;
+
+    @media (min-width: 680px) and (max-width: 1220px) {
+      .banca-grid[data-member-count="4"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .member-card {
@@ -1165,10 +1244,11 @@
       border: 1px solid var(--border-subtle);
       border-left: 3px solid var(--ifs-green);
       border-radius: var(--radius-sm);
-      padding: 0.95rem 1.05rem;
+      padding: 1.1rem 1.2rem;
       display: flex;
       flex-direction: column;
-      gap: 0.3rem;
+      gap: 0.38rem;
+      min-width: 0;
     }
 
     .member-top {
@@ -1235,6 +1315,226 @@
       color: var(--on-primary-soft);
     }
 
+    /* Seção 4.5: Referências Utilizadas (editorial, filtrável e anti-poluição) */
+    .refs-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .refs-search-wrap {
+      position: relative;
+    }
+
+    .refs-filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+    }
+
+    .filter-chip {
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      border: 1px solid var(--border-control);
+      border-radius: 9999px;
+      min-block-size: 30px;
+      padding: 0.22rem 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+    }
+    .filter-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-subtle);
+    }
+    .filter-chip[aria-pressed="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--on-primary-soft);
+    }
+
+    .refs-scroll-shell {
+      position: relative;
+      max-height: min(64vh, 560px);
+      max-height: min(64dvh, 560px);
+      overflow-y: auto;
+      padding-right: 0.35rem;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-block: 0.65rem;
+      container-type: scroll-state;
+    }
+
+    .refs-scroll-shell::before,
+    .refs-scroll-shell::after {
+      content: '';
+      display: block;
+      position: sticky;
+      block-size: 0.75rem;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .refs-scroll-shell::before {
+      inset-block-start: -0.65rem;
+      margin-block-end: -0.75rem;
+      background: radial-gradient(farthest-side at 50% 0, rgba(22, 29, 25, 0.16), transparent);
+    }
+
+    .refs-scroll-shell::after {
+      inset-block-end: -0.65rem;
+      margin-block-start: -0.75rem;
+      background: radial-gradient(farthest-side at 50% 100%, rgba(22, 29, 25, 0.16), transparent);
+    }
+
+    @container scroll-state(scrollable: block-start) {
+      .refs-scroll-shell::before { opacity: 1; }
+    }
+    @container scroll-state(scrollable: block-end) {
+      .refs-scroll-shell::after { opacity: 1; }
+    }
+
+    @supports not (container-type: scroll-state) {
+      .refs-scroll-shell::before,
+      .refs-scroll-shell::after {
+        animation: refs-show-shadow linear both;
+        animation-timeline: scroll();
+      }
+      .refs-scroll-shell::before { animation-range: 0 2rem; }
+      .refs-scroll-shell::after {
+        animation-direction: reverse;
+        animation-range: calc(100% - 2rem) 100%;
+      }
+    }
+
+    @keyframes refs-show-shadow {
+      to { opacity: 1; }
+    }
+
+    .refs-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .ref-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      cursor: pointer;
+      transition: border-color var(--motion-fast), background-color var(--motion-fast);
+    }
+    .ref-card:hover,
+    .ref-card:focus-within {
+      border-color: var(--primary);
+      background: var(--bg-subtle);
+    }
+
+    .ref-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .ref-badges {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.36rem;
+    }
+
+    .ref-type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.14rem 0.52rem;
+      border-radius: 9999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border-subtle);
+      color: var(--on-primary-soft);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .ref-year {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ref-key-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0.08rem 0.4rem;
+    }
+
+    .ref-hint-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border-radius: 4px;
+      padding: 0.08rem 0.38rem;
+    }
+
+    .ref-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.34rem;
+    }
+
+    .ref-detail-btn {
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .ref-title {
+      font-family: var(--font-editorial);
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text-main);
+    }
+    .ref-title cite {
+      font-style: normal;
+    }
+
+    .ref-authors {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.38;
+    }
+
+    .ref-venue {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
     /* Seção 5: Como Citar (7/12) + Ficha Técnica (5/12) */
     .reference-grid {
       display: grid;
@@ -1247,12 +1547,18 @@
       display: flex;
       flex-direction: column;
       gap: 1.1rem;
+      min-inline-size: 0;
+    }
+
+    .cite-grid > * {
+      min-inline-size: 0;
     }
 
     .cite-block-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 0.5rem;
       margin-bottom: 0.45rem;
     }
@@ -1266,6 +1572,8 @@
     }
 
     .cite-box {
+      max-inline-size: 100%;
+      min-inline-size: 0;
       background: var(--bg-base);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
@@ -1274,6 +1582,7 @@
       line-height: 1.6;
       color: var(--text-main);
       word-break: break-word;
+      overflow-wrap: anywhere;
       overflow-x: auto;
     }
 
@@ -1282,17 +1591,21 @@
       font-size: 0.78rem;
       line-height: 1.55;
       white-space: pre;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
     }
 
     /* Ficha Técnica semântica (<dl>) sem colar rótulo e valor */
     .ficha-dl {
+      min-inline-size: 0;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       background: var(--bg-base);
-      overflow: hidden;
+      overflow: clip;
     }
 
     .ficha-item {
+      min-inline-size: 0;
       display: grid;
       grid-template-columns: minmax(108px, 34%) minmax(0, 1fr);
       gap: 0.85rem;
@@ -1313,12 +1626,14 @@
     }
 
     .ficha-value {
+      min-inline-size: 0;
       font-size: 0.86rem;
       font-weight: 700;
       color: var(--text-main);
       line-height: 1.4;
       text-align: right;
       word-break: break-word;
+      overflow-wrap: anywhere;
       font-variant-numeric: tabular-nums;
     }
     .ficha-value.mono {
@@ -1388,6 +1703,16 @@
       flex-shrink: 0;
     }
 
+    .template-credit-logo {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      border-radius: 5px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
     .template-credit a {
       display: inline-flex;
       align-items: center;
@@ -1435,10 +1760,12 @@
       gap: 0.75rem;
       background: var(--bg-subtle);
     }
+    .modal-header h1,
     .modal-header h2 {
       font-family: var(--font-editorial);
       font-size: 1.15rem;
       font-weight: 700;
+      line-height: 1.32;
       color: var(--text-main);
     }
 
@@ -1448,6 +1775,93 @@
       flex-direction: column;
       gap: 0.9rem;
       overflow-y: auto;
+    }
+
+    dialog.ref-dialog {
+      width: min(740px, calc(100vw - 2rem));
+    }
+
+    .ref-modal-body {
+      max-height: min(72vh, 620px);
+      max-height: min(72dvh, 620px);
+    }
+
+    .ref-modal-authors {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .ref-modal-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    .ref-modal-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .ref-modal-note {
+      background: var(--status-bg);
+      border: 1px solid var(--status-border);
+      color: var(--status-fg);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .ref-modal-abstract {
+      font-family: var(--font-editorial);
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.95rem;
+    }
+
+    .ref-modal-keywords {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .ref-detail-dl .ficha-value {
+      text-align: left;
+    }
+
+    .ref-bib-details summary {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      width: fit-content;
+      margin-bottom: 0.45rem;
+    }
+    .ref-bib-details summary:hover {
+      text-decoration: underline;
+    }
+
+    .ref-modal-footer {
+      padding: 0.9rem 1.25rem;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+    }
+
+    .ref-modal-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
     }
 
     .cite-tabs {
@@ -1519,7 +1933,7 @@
       .hero-grid,
       .overview-grid,
       .reference-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .toc-scroll-shell {
         position: static;
@@ -1559,7 +1973,7 @@
       .mobile-pdf-card { display: flex; }
       .btn-fullscreen-toggle { display: none; }
       .ficha-item {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.18rem;
       }
       .ficha-value {
@@ -1572,7 +1986,9 @@
       .header-actions .btn-text-hide-sm { display: none; }
       .header-actions .btn { padding: 0.4rem 0.55rem; }
       .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cite-box { padding: 0.75rem 0.85rem; }
       .cite-box.mono { font-size: 0.72rem; }
+      .ficha-item { padding: 0.6rem 0.8rem; }
     }
 
     /* Forced Colors (Windows High Contrast) */
@@ -1580,6 +1996,7 @@
       .topbar::before { background: Highlight; }
       .doc-switch-btn[aria-selected="true"]::after,
       .cite-tab[aria-selected="true"]::after { border-block-end-color: Highlight; }
+      .filter-chip[aria-pressed="true"] { border-color: Highlight; }
       .btn-primary { border: 1px solid ButtonText; }
     }
 
@@ -1600,8 +2017,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#conteudo-principal" class="brand-link" aria-label="Início do portal acadêmico">
-        <img src="favicon.png" alt="Ícone do Portal Acadêmico {{INSTITUICAO_SIGLA}} – {{CAMPUS_NOME}}" class="brand-logo" width="34" height="34">
-        <span class="brand-badge">{{BADGE_INSTITUCIONAL}}</span>
+        <img src="favicon.png" alt="Logo do Template TCC IFS LaTeX" class="brand-logo" width="34" height="34">
       </a>
 
       <nav class="section-nav" aria-label="Seções do portal">
@@ -1609,6 +2025,7 @@
         <a href="#sumario">Sumário</a>
         <a href="#leitor">Documento</a>
         <!-- {{NAV_BANCA_LINK}} -->
+        <!-- {{NAV_REFS_LINK}} -->
         <a href="#citacao">Como Citar</a>
         <a href="#ficha">Ficha Técnica</a>
       </nav>
@@ -1675,8 +2092,11 @@
     <section class="hero-section" aria-labelledby="titulo-trabalho">
       <div class="hero-grid">
         <div class="hero-main">
-          <div class="hero-badges">
-            <!-- {{SSR_HERO_BADGES}} -->
+          <div class="hero-brand-row">
+            <!-- {{SSR_HERO_INSTITUTION_LOGO}} -->
+            <div class="hero-badges">
+              <!-- {{SSR_HERO_BADGES}} -->
+            </div>
           </div>
 
           <h1 class="thesis-title" id="titulo-trabalho" tabindex="-1">{{TITULO}}</h1>
@@ -1701,7 +2121,7 @@
           <ul class="hero-metrics" role="list" aria-label="Métricas do documento">
             <li class="metric-pill"><strong>{{PAGINAS}}</strong> páginas ({{TAMANHO}})</li>
             <li class="metric-pill"><strong>{{PALAVRAS_TEXTUAIS}}</strong> palavras ({{TEMPO_LEITURA}})</li>
-            <li class="metric-pill"><strong>{{TOTAL_REFS_CITADAS}}</strong> referências citadas</li>
+            <li class="metric-pill"><a href="#referencias" class="metric-pill-anchor"><strong>{{TOTAL_REFS_CITADAS}}</strong><span>referências citadas</span></a></li>
             <!-- {{SLIDES_METRIC_PILL}} -->
           </ul>
 
@@ -1719,7 +2139,7 @@
           <h2 class="sidebar-title" id="heading-sumario">Sumário</h2>
           <span class="count-badge" id="tocBadge">{{SSR_TOC_COUNT}}</span>
         </div>
-        <div class="toc-search-wrap">
+        <search class="toc-search-wrap" aria-label="Filtrar sumário">
           <label for="tocSearchInput" class="visually-hidden">Filtrar capítulos ou seções do sumário</label>
           <svg class="toc-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
@@ -1727,7 +2147,7 @@
           </svg>
           <input type="search" id="tocSearchInput" class="toc-search-input" placeholder="Filtrar capítulo ou seção..." autocomplete="off">
           <button type="button" id="tocSearchClear" class="toc-search-clear" aria-label="Limpar filtro do sumário">&times;</button>
-        </div>
+        </search>
         <div class="toc-scroll-shell">
           <ol class="toc-list" id="tocList" role="list">
             <!-- {{SSR_TOC_LIST}} -->
@@ -1773,8 +2193,11 @@
       <iframe class="pdf-viewport" id="pdfFrame" src="main.pdf#toolbar=1&navpanes=0&zoom=page-width" title="Documento em PDF: {{TITULO}}" loading="lazy"></iframe>
     </section>
 
-    <!-- Seção 4: Banca Examinadora (3 colunas responsivas no desktop) -->
+    <!-- Seção 4: Banca Examinadora (grade inteligente sem sobras) -->
     <!-- {{SSR_BANCA_SECTION}} -->
+
+    <!-- Seção 4.5: Referências Utilizadas (apenas obras citadas) -->
+    <!-- {{SSR_REFERENCES_SECTION}} -->
 
     <!-- Seção 5: Como Citar (7/12) e Ficha Técnica (5/12) -->
     <div class="reference-grid">
@@ -1839,6 +2262,7 @@
 
       <!-- Crédito ESTÁTICO do template (isolado com data-nosnippet e fora de citation_author / Thesis.author) -->
       <div class="template-credit" data-nosnippet>
+        <img src="favicon.png" alt="Logo do Template TCC IFS LaTeX" class="template-credit-logo" width="22" height="22" loading="lazy">
         <span>Estrutura gerada com o <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer">Template TCC IFS em LaTeX (ABNT)</a></span>
         <span aria-hidden="true">&bull;</span>
         <span>Desenvolvido por José Gustavo (<a href="https://github.com/JGustavoCN" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a> &middot; <a href="https://www.linkedin.com/in/jgustavocn/" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a> &middot; <a href="http://lattes.cnpq.br/8772961299363602" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Lattes</a>)</span>
@@ -1849,13 +2273,15 @@
   <!-- Modal Nativo: Citar este Trabalho -->
   <dialog class="cite-dialog" id="citeDialog" closedby="any" aria-labelledby="citeModalTitle">
     <div class="modal-header">
-      <h2 id="citeModalTitle">Citar este Trabalho</h2>
-      <button type="button" class="btn-icon" id="closeCiteModalBtn" aria-label="Fechar modal de citação">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
-      </button>
+      <h1 id="citeModalTitle">Citar este Trabalho</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Fechar modal de citação">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
     </div>
     <div class="modal-body">
       <div class="cite-tabs" role="tablist" aria-label="Formato de citação">
@@ -1867,6 +2293,49 @@
         <span class="cite-hint" id="citeModalHint">Formatado conforme a ABNT NBR 6023.</span>
         <button type="button" class="btn btn-primary btn-sm btn-copy" id="copyCiteModalBtn">Copiar Citação</button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Nativo: Detalhes Completos da Referência Citada -->
+  <dialog class="cite-dialog ref-dialog" id="refDetailDialog" closedby="any" aria-labelledby="refModalTitle">
+    <div class="modal-header">
+      <h1 id="refModalTitle">Detalhes da Referência</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Fechar detalhes da referência">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="modal-body ref-modal-body">
+      <div class="ref-badges" id="refModalBadges"></div>
+      <p class="ref-modal-authors" id="refModalAuthors" hidden></p>
+      <div class="ref-modal-note" id="refModalNoteBox" hidden></div>
+      <div class="ref-modal-section" id="refModalAbstractBox" hidden>
+        <span class="ref-modal-label">Resumo da obra</span>
+        <p class="ref-modal-abstract" id="refModalAbstractText"></p>
+      </div>
+      <div class="ref-modal-section" id="refModalKeywordsBox" hidden>
+        <span class="ref-modal-label">Palavras-chave</span>
+        <ul class="ref-modal-keywords" id="refModalKeywordsList" role="list"></ul>
+      </div>
+      <dl class="ficha-dl ref-detail-dl" id="refModalDl"></dl>
+      <details class="ref-bib-details" id="refModalBibDetails">
+        <summary>Ver entrada BibTeX completa</summary>
+        <pre class="cite-box mono" role="region" aria-label="Código BibTeX da referência" tabindex="0"><code id="refModalBibCode"></code></pre>
+      </details>
+    </div>
+    <div class="modal-footer ref-modal-footer">
+      <div class="ref-modal-footer-links">
+        <a class="btn btn-secondary btn-sm" id="refModalDoiLink" target="_blank" rel="noopener noreferrer" hidden>Abrir DOI ↗</a>
+        <a class="btn btn-secondary btn-sm" id="refModalUrlLink" target="_blank" rel="noopener noreferrer" hidden>Acessar fonte ↗</a>
+        <button type="button" class="btn btn-primary btn-sm btn-copy" id="refModalCopyBibBtn">Copiar BibTeX</button>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary btn-sm">Fechar</button>
+      </form>
     </div>
   </dialog>
 
@@ -2270,16 +2739,19 @@
       if (heroCiteBtn) heroCiteBtn.addEventListener('click', openCiteModal);
       if (closeCiteModalBtn) closeCiteModalBtn.addEventListener('click', closeCiteModal);
 
-      if (citeDialog && !('closedBy' in HTMLDialogElement.prototype)) {
-        const isOutside = (e) => {
-          const r = citeDialog.getBoundingClientRect();
+      // Fallback light-dismiss generalizado para todos os <dialog closedby="any">
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
           return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
         };
-        let pressedOutside = false;
-        citeDialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
-        citeDialog.addEventListener('pointerup', (e) => {
-          if (pressedOutside && isOutside(e)) closeCiteModal();
-          pressedOutside = false;
+        document.querySelectorAll('dialog[closedby="any"]').forEach(dlg => {
+          let pressedOutside = false;
+          dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dlg); });
+          dlg.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e, dlg) && typeof dlg.close === 'function') dlg.close();
+            pressedOutside = false;
+          });
         });
       }
 
@@ -2297,6 +2769,231 @@
           );
         });
       }
+
+      // Filtro, scrollbox e modal de detalhes das Referências Utilizadas (100% DOM seguro, zero innerHTML)
+      const refsSearchInput = document.getElementById('refsSearchInput');
+      const refsSearchClear = document.getElementById('refsSearchClear');
+      const refsCountBadge = document.getElementById('refsCountBadge');
+      const refsScrollShell = document.getElementById('refsScrollShell');
+      const refsList = document.getElementById('refsList');
+      const refsFilterChips = Array.from(document.querySelectorAll('[data-ref-filter]'));
+      const refsCards = Array.from(document.querySelectorAll('#refsList .ref-card'));
+      const defaultRefsBadge = refsCountBadge ? refsCountBadge.textContent : '';
+      let activeRefFilter = 'all';
+      let refsEmptyNotice = null;
+
+      function applyRefsFilter() {
+        const rawQuery = refsSearchInput ? refsSearchInput.value : '';
+        const q = normalize(rawQuery.trim());
+        if (refsSearchClear) refsSearchClear.classList.toggle('visible', rawQuery.length > 0);
+        const filtering = Boolean(q || activeRefFilter !== 'all');
+        let visible = 0;
+
+        refsCards.forEach(card => {
+          const catMatch = activeRefFilter === 'all'
+            || (activeRefFilter === 'doi' ? card.dataset.hasDoi === '1' : card.dataset.refCat === activeRefFilter);
+          const textMatch = !q || normalize(card.dataset.search || card.textContent).includes(q);
+          const match = catMatch && textMatch;
+          card.hidden = !match;
+          if (match) visible++;
+        });
+
+        if (refsScrollShell) refsScrollShell.scrollTop = 0;
+
+        if (refsCountBadge) {
+          refsCountBadge.textContent = filtering
+            ? (visible + ' de ' + refsCards.length + ' obra(s)')
+            : defaultRefsBadge;
+        }
+
+        if (filtering && visible === 0 && refsList) {
+          if (!refsEmptyNotice) {
+            refsEmptyNotice = document.createElement('li');
+            refsEmptyNotice.className = 'toc-empty';
+            refsList.appendChild(refsEmptyNotice);
+          }
+          refsEmptyNotice.textContent = 'Nenhuma referência encontrada para os filtros selecionados.';
+          refsEmptyNotice.hidden = false;
+        } else if (refsEmptyNotice) {
+          refsEmptyNotice.hidden = true;
+        }
+      }
+
+      if (refsSearchInput) {
+        refsSearchInput.addEventListener('input', applyRefsFilter);
+      }
+      if (refsSearchClear && refsSearchInput) {
+        refsSearchClear.addEventListener('click', () => {
+          refsSearchInput.value = '';
+          applyRefsFilter();
+          refsSearchInput.focus();
+        });
+      }
+      refsFilterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          activeRefFilter = chip.dataset.refFilter || 'all';
+          refsFilterChips.forEach(c => {
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+          applyRefsFilter();
+        });
+      });
+
+      const refDetailDialog = document.getElementById('refDetailDialog');
+      const refModalTitle = document.getElementById('refModalTitle');
+      const refModalBadges = document.getElementById('refModalBadges');
+      const refModalAuthors = document.getElementById('refModalAuthors');
+      const refModalNoteBox = document.getElementById('refModalNoteBox');
+      const refModalAbstractBox = document.getElementById('refModalAbstractBox');
+      const refModalAbstractText = document.getElementById('refModalAbstractText');
+      const refModalKeywordsBox = document.getElementById('refModalKeywordsBox');
+      const refModalKeywordsList = document.getElementById('refModalKeywordsList');
+      const refModalDl = document.getElementById('refModalDl');
+      const refModalBibDetails = document.getElementById('refModalBibDetails');
+      const refModalBibCode = document.getElementById('refModalBibCode');
+      const refModalDoiLink = document.getElementById('refModalDoiLink');
+      const refModalUrlLink = document.getElementById('refModalUrlLink');
+      const refModalCopyBibBtn = document.getElementById('refModalCopyBibBtn');
+
+      const citedRefsArr = Array.isArray(portalData.citedRefs) ? portalData.citedRefs : [];
+      const citedRefsByKey = new Map(citedRefsArr.map(r => [r.key, r]));
+      const citedRefsMap = portalData.citedRefsMap || {};
+      let activeRefBibtex = '';
+
+      function addDetailRow(dl, label, value, isMono) {
+        if (!value || !dl) return;
+        const row = document.createElement('div');
+        row.className = 'ficha-item';
+        const dt = document.createElement('dt');
+        dt.className = 'ficha-label';
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.className = isMono ? 'ficha-value mono' : 'ficha-value muted';
+        dd.textContent = value;
+        row.appendChild(dt);
+        row.appendChild(dd);
+        dl.appendChild(row);
+      }
+
+      function makeBadgeSpan(cls, txt) {
+        const s = document.createElement('span');
+        s.className = cls;
+        s.textContent = txt;
+        return s;
+      }
+
+      function openRefDetailModal(key) {
+        const ref = citedRefsByKey.get(key);
+        if (!ref || !refDetailDialog) return;
+
+        if (refModalTitle) refModalTitle.textContent = ref.title || ref.key;
+
+        if (refModalBadges) {
+          refModalBadges.textContent = '';
+          if (ref.label) refModalBadges.appendChild(makeBadgeSpan('ref-type-badge', ref.label));
+          if (ref.year) refModalBadges.appendChild(makeBadgeSpan('ref-year', ref.month ? ref.month + ' ' + ref.year : ref.year));
+          refModalBadges.appendChild(makeBadgeSpan('ref-key-chip', '@' + ref.type + '{' + ref.key + '}'));
+          if (ref.shortAuthor) refModalBadges.appendChild(makeBadgeSpan('ref-key-chip', ref.shortAuthor));
+        }
+
+        if (refModalAuthors) {
+          refModalAuthors.textContent = ref.authors || '';
+          refModalAuthors.hidden = !ref.authors;
+        }
+
+        if (refModalNoteBox) {
+          refModalNoteBox.textContent = ref.note || '';
+          refModalNoteBox.hidden = !ref.note;
+        }
+
+        if (refModalAbstractBox && refModalAbstractText) {
+          refModalAbstractText.textContent = ref.abstract || '';
+          refModalAbstractBox.hidden = !ref.abstract;
+        }
+
+        if (refModalKeywordsBox && refModalKeywordsList) {
+          refModalKeywordsList.textContent = '';
+          const kws = Array.isArray(ref.keywords) ? ref.keywords : [];
+          kws.forEach(kw => {
+            const li = document.createElement('li');
+            li.className = 'chip';
+            li.textContent = kw;
+            refModalKeywordsList.appendChild(li);
+          });
+          refModalKeywordsBox.hidden = kws.length === 0;
+        }
+
+        if (refModalDl) {
+          refModalDl.textContent = '';
+          addDetailRow(refModalDl, 'Periódico / Evento', ref.venue, false);
+          addDetailRow(refModalDl, 'Natureza / Tipo', ref.degreeType, false);
+          addDetailRow(refModalDl, 'Instituição', ref.school || ref.organization, false);
+          addDetailRow(refModalDl, 'Organização', ref.school && ref.organization ? ref.organization : '', false);
+          addDetailRow(refModalDl, 'Editora', ref.publisher, false);
+          addDetailRow(refModalDl, 'Edição', ref.edition ? ref.edition + ' ed.' : '', false);
+          const volParts = [
+            ref.volume ? 'v. ' + ref.volume : '',
+            ref.number ? 'n. ' + ref.number : '',
+            ref.articleno ? 'art. ' + ref.articleno : '',
+            ref.pages ? 'p. ' + ref.pages : ''
+          ].filter(Boolean).join(' · ');
+          addDetailRow(refModalDl, 'Localização', volParts, false);
+          addDetailRow(refModalDl, 'Local', ref.address, false);
+          addDetailRow(refModalDl, 'Data', [ref.month, ref.year].filter(Boolean).join(' '), false);
+          addDetailRow(refModalDl, 'DOI', ref.doi, true);
+          addDetailRow(refModalDl, 'arXiv', ref.arxivId, true);
+          addDetailRow(refModalDl, 'ISBN / ISSN', [ref.isbn ? 'ISBN ' + ref.isbn : '', ref.issn ? 'ISSN ' + ref.issn : ''].filter(Boolean).join(' · '), true);
+          addDetailRow(refModalDl, 'Acesso em', ref.urldate, false);
+          refModalDl.hidden = refModalDl.children.length === 0;
+        }
+
+        activeRefBibtex = ref.bibtex || citedRefsMap[key] || '';
+        if (refModalBibCode) refModalBibCode.textContent = activeRefBibtex;
+        if (refModalBibDetails) refModalBibDetails.open = false;
+
+        if (refModalDoiLink) {
+          if (ref.doiUrl) {
+            refModalDoiLink.href = ref.doiUrl;
+            refModalDoiLink.hidden = false;
+          } else if (ref.arxivUrl) {
+            refModalDoiLink.href = ref.arxivUrl;
+            refModalDoiLink.textContent = 'Abrir arXiv ↗';
+            refModalDoiLink.hidden = false;
+          } else {
+            refModalDoiLink.hidden = true;
+          }
+          if (ref.doiUrl) refModalDoiLink.textContent = 'Abrir DOI ↗';
+        }
+        if (refModalUrlLink) {
+          if (ref.url) {
+            refModalUrlLink.href = ref.url;
+            refModalUrlLink.hidden = false;
+          } else {
+            refModalUrlLink.hidden = true;
+          }
+        }
+
+        if (typeof refDetailDialog.showModal === 'function') {
+          if (!refDetailDialog.open) refDetailDialog.showModal();
+        } else {
+          refDetailDialog.setAttribute('open', '');
+        }
+      }
+
+      if (refModalCopyBibBtn) {
+        refModalCopyBibBtn.addEventListener('click', () => {
+          copyText(activeRefBibtex, 'BibTeX da referência copiado!', refModalCopyBibBtn);
+        });
+      }
+
+      refsCards.forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a[href]') || e.target.closest('button:not([data-open-ref])')) return;
+          const sel = window.getSelection ? String(window.getSelection()) : '';
+          if (sel.length > 0 && !e.target.closest('[data-open-ref]')) return;
+          openRefDetailModal(card.dataset.refKey);
+        });
+      });
 
       // Botões de cópia da seção inline #citacao
       document.querySelectorAll('[data-copy-cite]').forEach(btn => {
@@ -2329,7 +3026,7 @@
       // Tecla ESC sai da tela cheia do leitor quando o modal não está aberto
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if (citeDialog && citeDialog.open) return;
+        if ((citeDialog && citeDialog.open) || (refDetailDialog && refDetailDialog.open)) return;
         if (viewerCard && viewerCard.classList.contains('is-fullscreen')) {
           viewerCard.classList.remove('is-fullscreen');
           if (fullscreenBtn) fullscreenBtn.textContent = 'Tela cheia';

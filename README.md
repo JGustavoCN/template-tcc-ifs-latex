@@ -36,8 +36,8 @@ Além do suporte à compilação local ou conteinerizada, o grande diferencial d
 | **Fase (TCC 1/2), título, autor, Lattes, ORCID e site** | [`src/metadados.tex`](./src/metadados.tex) | Rode `.\make.bat init` (ou peça à IA via skill **`setup_tcc`**). Campos vazios ficam ocultos no Portal. |
 | **Banca (Lattes, ORCID, Google Scholar e áreas)** | [`src/metadados.tex`](./src/metadados.tex) / `docs/banca/banca.json` | `.\make.bat banca init`, `fetch` / `import-lattes` e `sync`. Notas privadas ficam só em `docs/banca/privado/`. |
 | **Links de artefatos públicos no Portal** | `\linkartefato[tipo]{Rótulo}{URL}` em [`src/metadados.tex`](./src/metadados.tex) | Tipos: `software`, `demo`, `dataset`, `registro`, `docs`, `outro` (ignorados no PDF LaTeX). |
-| **Logos e Favicon** | [`assets/logo-template.svg`](./assets/logo-template.svg) e `src/logo_ifs.png` | `node scripts/build_portal.js --sync-assets` regenera `web/favicon.png` e `assets/readme-banner.png`. |
-| **Capa Open Graph (`1200×630`)** | Automática ou `web/og-cover.png` | Gerada no `.\make.bat portal` com título/autor/campus (ou salve override manual em `web/og-cover.png`). |
+| **Logos e Favicon** | [`src/logo_ifs.png`](./src/logo_ifs.png), [`assets/logo-instituicao-horizontal.png`](./assets/logo-instituicao-horizontal.png) e [`assets/logo-template.svg`](./assets/logo-template.svg) | `node scripts/build_portal.js --sync-assets` regenera `assets/favicon.png`, `assets/readme-banner.png` e `assets/og-cover-default.png`. |
+| **Capa Open Graph (`1200×630`)** | Automática (`DESIGN.md`) ou `web/og-cover.png` | Gerada no `.\make.bat portal` com título/autor/campus (ou salve override manual em `web/og-cover.png`). |
 | **URL canônica / Domínio próprio** | `web/CNAME` ou variável `PAGES_URL` | `robots.txt` e `sitemap.xml` usam automaticamente a URL definida no GitHub Actions ou em `web/CNAME`. |
 | **Declaração de Uso de IA (CNE/CP nº 1/2026)** | [`src/capitulos/03-metodologia.tex`](./src/capitulos/03-metodologia.tex) *(padrão)* ou [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex) | Padrão enxuto de 2 parágrafos na Metodologia; descomente `\input{pre-textuais/declaracao-ia}` em `src/main.tex` se precisar de tabela dedicada. |
 | **Cabeçalho das páginas textuais** | [`src/config.tex`](./src/config.tex) | Padrão clássico `abntheadings` (itálico + linha + número). Para modo minimalista (só número), descomente `\aliaspagestyle{abntheadings}{simple}`. |
@@ -264,8 +264,8 @@ O template foi projetado com separação estrita entre o conteúdo autoral do al
   - `src/figuras/` (Seus diagramas e ilustrações)
 - **Área de Infraestrutura do Template (Atualizada — Zona 1):**
   - `scripts/` (Linter ABNT `check.js`, gerador de portal `build_portal.js`, `banca.js`, `init_project.js`, etc.)
-  - `web/` (Visualizador web SSR/SEO, `favicon.png`, `og-cover-default.png` e layout responsivo do GitHub Pages)
-  - `assets/` (`logo-template.svg` e `README.md` de identidade visual)
+  - `web/` (`template.html` — visualizador web SSR/SEO/AEO/GEO e layout responsivo do GitHub Pages)
+  - `assets/` (`logo-template.svg`, `logo-instituicao-horizontal.png`, `favicon.png`, `og-cover-default.png`, `readme-banner.png` e `README.md`)
   - `slides/tema-ifs.sty` (Tema institucional Beamer 16:9)
   - `.github/workflows/`, `.devcontainer/`, `.vscode/{extensions,tasks}.json` e `.agents/`
   - `Makefile`, `make.bat`, `update.ps1`, `update.sh`, `setup-windows.ps1` e `src/config.tex` (Regras tipográficas institucionais do IFS)

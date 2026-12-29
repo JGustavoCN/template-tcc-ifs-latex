@@ -74,6 +74,9 @@ O sistema substitui convenções frias ou carregadas por uma estética editorial
 
 ### Portal Web
 - **Contêiner desktop:** até `1280px` centrado, grade espacial estrita de `4px / 8px`, cantos de `6px` (`--radius-sm`), `8px` (`--radius-md`) e `12px` (`--radius-lg`).
+- **Identidade institucional e autoria do template:** o header (`.topbar`) exibe exclusivamente a logo oficial do template (`favicon.png`, sem badge `IFS • LAGARTO` repetido); a marca institucional (`src/logo_ifs.png` e opcional `src/logo_horizontal.png` ou `assets/logo-instituicao-horizontal.png` para o IFS) fica concentrada no Hero, Ficha Técnica, `og-cover.png` (`1200×630` na paleta editorial) e JSON-LD (`Organization.logo`). O favicon e o rodapé `.template-credit` (`data-nosnippet`) preservam a logo do template (`assets/logo-template.svg`).
+- **Banca Examinadora (`.banca-grid`):** grade separada de `.card-header` (`repeat(auto-fit, minmax(min(100%, 280px), 1fr))`), garantindo distribuição simétrica em 100% da largura interna sem coluna vazia; 4 membros usam `2×2` em larguras intermediárias.
+- **Referências Utilizadas (`#referencias`):** posicionada após `#banca` e antes de `#citacao`/`#ficha`, exibindo **somente obras citadas** (`.bbl` / fallback `.tex`) dentro de `.refs-scroll-shell` com altura máxima (`min(64dvh, 560px)`), scrollbar estilizada e sombras de rolagem. Cards compactos exibem até 3 autores (`et al. (N autores)`) e abrem o modal nativo `<dialog id="refDetailDialog">` com 100% dos metadados do `.bib` (todos os autores, ficha `<dl>`, nota, resumo, palavras-chave e BibTeX copiável), busca `<search>` e chips de filtro (garantidos via `:where([hidden]:not([hidden="until-found"])) { display: none !important; }`).
 - **Leitor `#leitor` adaptativo:**
   - Modo **Monografia (A4):** `height: 88dvh` (`min-height: 680px`).
   - Modo **Slides (16:9):** `aspect-ratio: 16 / 10` (`max-height: 82dvh`, `min-height: 420px`) com `#view=Fit` para exibir cada slide inteiro sem corte vertical.
@@ -90,10 +93,10 @@ O sistema substitui convenções frias ou carregadas por uma estética editorial
 ## 5. Componentes Flexíveis e Limites Máximos Anti-Poluição
 
 ### Componentes do Portal Web (Stitch)
-- **Badge:** selo institucional, fase do TCC e contadores (`tabular-nums`).
-- **Button:** ações claras com verbos concretos (`Ler Monografia`, `Baixar PDF`, `Copiar ABNT`).
-- **Card:** banca examinadora, citação (ABNT/BibTeX) e artefatos públicos clicáveis.
-- **Tabs:** `Resumo | Abstract`, `Monografia | Slides`, `ABNT | BibTeX` com navegação por teclado.
+- **Badge:** selo institucional, fase do TCC, tipos de referência e contadores (`tabular-nums`).
+- **Button:** ações claras com verbos concretos (`Ler Monografia`, `Baixar PDF`, `Copiar ABNT`, `Copiar BibTeX`).
+- **Card:** banca examinadora (`.banca-grid`), referências citadas (`#referencias`), citação (ABNT/BibTeX) e artefatos públicos clicáveis.
+- **Tabs & Disclosure:** `Resumo | Abstract`, `Monografia | Slides`, `ABNT | BibTeX` com navegação por teclado e `<details>` para resumo das referências.
 
 ### Componentes Nativos do Beamer (`slides/tema-ifs.sty`)
 | Macro | Função | Adaptação por volume de informação |
