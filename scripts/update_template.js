@@ -507,8 +507,18 @@ function inspectAssistedAndSacred(repoDir, manifest) {
     if (!/\\imprimirfolhadeaprovacao/.test(mainTxt)) optionalFeatures.push('\\imprimirfolhadeaprovacao');
     if (!/\\listofquadros|\\imprimirlistascondicionais/.test(mainTxt)) optionalFeatures.push('\\imprimirlistascondicionais');
     if (!/\\inserirfichacatalografica/.test(mainTxt)) optionalFeatures.push('\\inserirfichacatalografica');
-    if (!/declaracao-ia/.test(mainTxt) && !fs.existsSync(path.join(repoDir, 'src', 'pre-textuais', 'declaracao-ia.tex'))) {
-      optionalFeatures.push('Declaração de Uso de IA (src/pre-textuais/declaracao-ia.tex — Resolução CNE/CP nº 1/2026)');
+    const hasAiPreTextual = /declaracao-ia/.test(mainTxt) || fs.existsSync(path.join(repoDir, 'src', 'pre-textuais', 'declaracao-ia.tex'));
+    let hasAiInChapters = false;
+    const capsDir = path.join(repoDir, 'src', 'capitulos');
+    if (fs.existsSync(capsDir)) {
+      const aiRe = /brasil2026cne1|CNE\/CP\s*n[\s\S]{0,16}1\/2026|Declara[çc][aã]o de Uso de IA|ferramentas de Intelig[eê]ncia Artificial/i;
+      for (const f of fs.readdirSync(capsDir).filter(x => x.endsWith('.tex'))) {
+        const capTxt = fs.readFileSync(path.join(capsDir, f), 'utf-8');
+        if (aiRe.test(capTxt)) { hasAiInChapters = true; break; }
+      }
+    }
+    if (!hasAiPreTextual && !hasAiInChapters) {
+      optionalFeatures.push('Declaração de Uso de IA (no final de 03-metodologia.tex ou src/pre-textuais/declaracao-ia.tex — Resolução CNE/CP nº 1/2026)');
     }
     if (optionalFeatures.length > 0) {
       assistedFindings.push({
@@ -548,8 +558,8 @@ function inspectAssistedAndSacred(repoDir, manifest) {
 
   const agentsPath = path.join(repoDir, 'AGENTS.md');
   const geminiPath = path.join(repoDir, 'GEMINI.md');
-  const agentsOutdated = fs.existsSync(agentsPath) && !/v3\.0\.0/.test(fs.readFileSync(agentsPath, 'utf-8'));
-  const geminiOutdated = fs.existsSync(geminiPath) && !/v3\.0\.0/.test(fs.readFileSync(geminiPath, 'utf-8'));
+  const agentsOutdated = fs.existsSync(agentsPath) && !/v3\.\d+\.\d+/.test(fs.readFileSync(agentsPath, 'utf-8'));
+  const geminiOutdated = fs.existsSync(geminiPath) && !/v3\.\d+\.\d+/.test(fs.readFileSync(geminiPath, 'utf-8'));
   if (agentsOutdated || geminiOutdated) {
     const filesLabel = [agentsOutdated ? 'AGENTS.md' : null, geminiOutdated ? 'GEMINI.md' : null].filter(Boolean).join(' / ');
     assistedFindings.push({
@@ -565,6 +575,75 @@ function inspectAssistedAndSacred(repoDir, manifest) {
       severity: 'OPTIONAL',
       message: 'A logo oficial do template agora fica em assets/logo-template.svg (build_portal.js prioriza assets/logo-template.svg automaticamente). Se logo.svg na raiz for apenas resíduo de versão anterior, você pode removê-lo opcionalmente.'
     });
+  }
+
+  // [UX-03] 1. .vscode/settings.json sem "**/public/**" no watch.files.ignore
+  const vscodeSettingsPath = path.join(repoDir, '.vscode', 'settings.json');
+  if (fs.existsSync(vscodeSettingsPath)) {
+    const vsTxt = fs.readFileSync(vscodeSettingsPath, 'utf-8');
+    if (!vsTxt.includes('**/public/**')) {
+      assistedFindings.push({
+        file: '.vscode/settings.json',
+        severity: 'OPTIONAL',
+        message: 'Adicione "**/public/**" em "latex-workshop.latex.watch.files.ignore" para evitar recompilações em loop ao gerar o Portal Web (make portal).'
+      });
+    }
+  }
+
+  // [UX-03] 2. src/README.md desatualizado ou com mojibake (acentuação corrompida)
+  const srcReadmePath = path.join(repoDir, 'src', 'README.md');
+  if (fs.existsSync(srcReadmePath)) {
+    const srTxt = fs.readFileSync(srcReadmePath, 'utf-8');
+    const hasMojibake = /Ã§|Ã£|Ã©|Ãª|Ã³|Ãº|â€”|â€“|ðŸ/.test(srTxt);
+    const isOldSrcReadme = !/pre-textuais\/|v3\./i.test(srTxt);
+    if (hasMojibake || isOldSrcReadme) {
+      assistedFindings.push({
+        file: 'src/README.md',
+        severity: 'OPTIONAL',
+        message: hasMojibake
+          ? 'Possível acentuação corrompida (mojibake) detectada em src/README.md. Considere atualizar para a versão UTF-8 limpa do template.'
+          : 'src/README.md parece anterior à estrutura v3 (sem referência a src/pre-textuais/). Atualização opcional recomendada.'
+      });
+    }
+  }
+
+  // [UX-03] 3. Script legado scripts/verify_abnt.js
+  if (fs.existsSync(path.join(repoDir, 'scripts', 'verify_abnt.js'))) {
+    assistedFindings.push({
+      file: 'scripts/verify_abnt.js',
+      severity: 'OPTIONAL',
+      message: 'Script legado detectado. Toda a auditoria ABNT agora é centralizada em scripts/check.js (make check). Remoção opcional.'
+    });
+  }
+
+  // [UX-03] 4. Duplicidade entre resources/guias/guia-*.md e docs/guias/
+  const resGuiasDir = path.join(repoDir, 'resources', 'guias');
+  const docsGuiasDir = path.join(repoDir, 'docs', 'guias');
+  if (fs.existsSync(resGuiasDir) && fs.existsSync(docsGuiasDir)) {
+    const docsGuiasSet = new Set(fs.readdirSync(docsGuiasDir).filter(f => /^guia-.*\.md$/i.test(f)));
+    const dupGuias = fs.readdirSync(resGuiasDir).filter(f => docsGuiasSet.has(f));
+    if (dupGuias.length > 0) {
+      assistedFindings.push({
+        file: 'resources/guias/',
+        severity: 'OPTIONAL',
+        message: `Duplicidade detectada: ${dupGuias.length} guia(s) existem simultaneamente em resources/guias/ e docs/guias/. Decida qual pasta manter como referência.`
+      });
+    }
+  }
+
+  // [UX-03] 5. Arquivo legado src/pre-textuais.tex remanescente após modularização
+  const legacyPrePath = path.join(repoDir, 'src', 'pre-textuais.tex');
+  if (fs.existsSync(legacyPrePath) && fs.existsSync(mainPath)) {
+    const mainClean = fs.readFileSync(mainPath, 'utf-8').replace(/%.*$/gm, '');
+    const usesModularPre = /\\input\{pre-textuais\/[^}]+\}/.test(mainClean);
+    const usesLegacyPre = /\\input\{pre-textuais\}/.test(mainClean);
+    if (usesModularPre && !usesLegacyPre) {
+      assistedFindings.push({
+        file: 'src/pre-textuais.tex',
+        severity: 'OPTIONAL',
+        message: 'Arquivo legado remanescente detectado: src/main.tex já usa os módulos em src/pre-textuais/*.tex. Você pode removê-lo opcionalmente após revisar o conteúdo.'
+      });
+    }
   }
 
   const gitignorePath = path.join(repoDir, '.gitignore');
@@ -1222,6 +1301,103 @@ function compareBaselineWithCheck(baseline, checkReport) {
 }
 
 /**
+ * [UX-05] Gera recomendações contextuais "O que revisar agora no seu TCC" apenas
+ * quando houver pendências reais (omitido integralmente se tudo estiver preenchido).
+ */
+function collectContextualNextSteps(repoDir) {
+  const items = [];
+  const metaPath = path.join(repoDir, 'src', 'metadados.tex');
+  const slidesPath = path.join(repoDir, 'slides', 'apresentacao.tex');
+  const mainPath = path.join(repoDir, 'src', 'main.tex');
+  const bancaPath = path.join(repoDir, 'docs', 'banca', 'banca.json');
+
+  if (fs.existsSync(metaPath)) {
+    const rawMeta = fs.readFileSync(metaPath, 'utf-8');
+    const cleanMeta = rawMeta.replace(/%.*$/gm, '');
+    const getVal = (cmd) => {
+      const m = new RegExp(`\\\\${cmd}\\s*\\{([^}]*)\\}`).exec(cleanMeta);
+      return m ? m[1].trim() : '';
+    };
+    const status = getVal('defesastatus');
+    const localDef = getVal('localdefesa');
+    const dataAprov = getVal('dataaprovacao');
+    const autorOrcid = getVal('autororcid');
+    const dataAno = getVal('data');
+    const hasActiveArtifact = /\\linkartefato(?:\[[^\]]*\])?\{/.test(cleanMeta);
+
+    const metaGaps = [];
+    if (/aprovad/i.test(status) && (!dataAprov || /\\underline|\\hspace/.test(dataAprov))) {
+      metaGaps.push('\\dataaprovacao ainda com placeholder (\\underline)');
+    }
+    if (/agendad/i.test(status) && !localDef) {
+      metaGaps.push('\\localdefesa vazio');
+    }
+    if (!autorOrcid) metaGaps.push('\\autororcid{} vazio (opcional)');
+    if (!hasActiveArtifact) metaGaps.push('nenhum \\linkartefato ativo (opcional para o Portal Web)');
+    if (metaGaps.length > 0) {
+      items.push({
+        area: 'src/metadados.tex',
+        message: `Campos pendentes ou opcionais detectados: ${metaGaps.join('; ')}. Edite diretamente ou use a skill setup_tcc.`
+      });
+    }
+
+    if (fs.existsSync(slidesPath) && /^\d{4}$/.test(dataAno)) {
+      const slidesClean = fs.readFileSync(slidesPath, 'utf-8').replace(/%.*$/gm, '');
+      const dateMatch = /\\date(?:\[[^\]]*\])?\{([^}]*)\}/.exec(slidesClean);
+      if (dateMatch && !/\\carregarmetadadostcc/.test(slidesClean)) {
+        const yearMatch = dateMatch[1].match(/\b(20\d{2})\b/);
+        if (yearMatch && yearMatch[1] !== dataAno) {
+          items.push({
+            area: 'slides/apresentacao.tex',
+            message: `Divergência de ano: src/metadados.tex usa ${dataAno}, mas \\date nos slides usa ${yearMatch[1]}.`
+          });
+        }
+      }
+    }
+  }
+
+  if (!fs.existsSync(bancaPath)) {
+    items.push({
+      area: 'docs/banca/banca.json',
+      message: 'Ecossistema da banca ainda não inicializado. Fluxo curto: make banca init → make banca fetch → (opcional) import-lattes → make banca sync.'
+    });
+  } else {
+    try {
+      const bData = JSON.parse(fs.readFileSync(bancaPath, 'utf-8'));
+      const membros = Array.isArray(bData.membros) ? bData.membros : [];
+      const hasPubs = membros.some(m => Array.isArray(m.publicacoesChave) && m.publicacoesChave.length > 0);
+      if (membros.length > 0 && !hasPubs) {
+        items.push({
+          area: 'docs/banca/banca.json',
+          message: 'Nenhuma publicação pública coletada ainda para a banca. Rode: make banca fetch → (opcional) import-lattes → make banca sync.'
+        });
+      }
+    } catch (_) {}
+  }
+
+  const legacyPrePath = path.join(repoDir, 'src', 'pre-textuais.tex');
+  if (fs.existsSync(legacyPrePath) && fs.existsSync(mainPath)) {
+    const mainClean = fs.readFileSync(mainPath, 'utf-8').replace(/%.*$/gm, '');
+    if (/\\input\{pre-textuais\/[^}]+\}/.test(mainClean) && !/\\input\{pre-textuais\}/.test(mainClean)) {
+      items.push({
+        area: 'src/pre-textuais.tex',
+        message: 'Após validar a modularização em src/pre-textuais/*.tex, você pode remover o arquivo legado src/pre-textuais.tex se desejar.'
+      });
+    }
+  }
+
+  return items;
+}
+
+function printContextualNextSteps(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  console.log(`\n${C.bold}📌 O que revisar agora no seu TCC:${C.reset}`);
+  items.forEach(item => {
+    console.log(`  • ${C.bold}${item.area}${C.reset}: ${item.message}`);
+  });
+}
+
+/**
  * Executa auditoria pós-atualização: prova de integridade da Zona 3 + doctor + check + comparativo config.tex.
  */
 function runPostUpdateVerification(repoDir, { quiet = false, allowedCreateIfMissing = [], preBaseline = null } = {}) {
@@ -1232,7 +1408,8 @@ function runPostUpdateVerification(repoDir, { quiet = false, allowedCreateIfMiss
     sacredIntact: true,
     doctor: null,
     check: null,
-    configImpactComparison: null
+    configImpactComparison: null,
+    contextualNextSteps: []
   };
 
   // 1. Prova via git status de que nenhum arquivo sagrado foi modificado ou deletado
@@ -1287,6 +1464,9 @@ function runPostUpdateVerification(repoDir, { quiet = false, allowedCreateIfMiss
     verification.configImpactComparison = compareBaselineWithCheck(preBaseline, verification.check);
   }
 
+  // 5. [UX-05] Próximos passos contextuais reais (omitidos se não houver pendência)
+  verification.contextualNextSteps = collectContextualNextSteps(repoDir);
+
   return verification;
 }
 
@@ -1335,6 +1515,8 @@ function printVerificationReport(verification, { backupTag, createdBranch, upstr
     console.log(`  Impacto config.tex: ${recColor}${C.bold}${cmp.recommendation}${C.reset} (${cmp.before.pages} -> ${cmp.after.pages} págs | ${cmp.after.floatsCount} flutuadores, ${cmp.floatsShifted.length} deslocado(s) | Underfull \\vbox: ${cmp.before.underfullVbox}->${cmp.after.underfullVbox} | Overfull \\hbox: ${cmp.before.overfullHbox}->${cmp.after.overfullHbox})`);
     console.log(`                      ${C.gray}${cmp.summary}${C.reset}`);
   }
+
+  printContextualNextSteps(verification.contextualNextSteps);
 
   console.log(`\n${C.bold}Como concluir ou desfazer:${C.reset}`);
   console.log(`  ✅ Aprovou tudo?   ${C.bold}git add . && git commit -m "chore(template): atualiza infra para v${upstreamVersion}"${C.reset}`);
@@ -1756,6 +1938,7 @@ async function main() {
       console.log(`  3. Confira o diff:       ${C.bold}git status && git diff --stat${C.reset}`);
       console.log(`  4. Se tudo estiver OK:   ${C.bold}git add . && git commit -m "chore(template): atualiza infra para v${upstreamVersion}"${C.reset}`);
       console.log(`  5. Para desfazer 100%:   ${C.bold}.\\make.bat update --rollback${C.reset}\n`);
+      printContextualNextSteps(collectContextualNextSteps(repoDir));
     }
   } else if (totalPendingActions > 0) {
     console.log(`\n${C.bold}Como aplicar esta atualização com segurança:${C.reset}`);
@@ -1767,4 +1950,11 @@ async function main() {
   }
 }
 
-main();
+if (require.main === module) {
+  main();
+} else {
+  module.exports = {
+    inspectAssistedAndSacred,
+    collectContextualNextSteps
+  };
+}

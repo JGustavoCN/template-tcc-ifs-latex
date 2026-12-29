@@ -136,7 +136,12 @@
 \newcommand{\ifs@meta@orientador}{}
 \newcommand{\ifs@meta@coorientador}{}
 \newcommand{\ifs@meta@dataaprovacao}{}
+\newcommand{\ifs@meta@datadefesa}{}
+\newcommand{\ifs@meta@horariodefesa}{}
+\newcommand{\ifs@meta@modalidadedefesa}{}
 \newcommand{\ifs@meta@localdefesa}{}
+\newcommand{\ifs@meta@linkdefesa}{}
+\newcommand{\ifs@meta@notadefesa}{}
 \newcommand{\ifs@meta@defesastatus}{}
 \newcommand{\ifs@meta@bancaum}{}
 \newcommand{\ifs@meta@bancadois}{}
@@ -167,6 +172,12 @@
 \newcommand{\ifsorientador}{\ifs@meta@orientador}
 \newcommand{\ifsdata}{\ifs@meta@data}
 \newcommand{\ifslocal}{\ifs@meta@local}
+\newcommand{\ifsdatadefesa}{\ifs@meta@datadefesa}
+\newcommand{\ifshorariodefesa}{\ifs@meta@horariodefesa}
+\newcommand{\ifsmodalidadedefesa}{\ifs@meta@modalidadedefesa}
+\newcommand{\ifslocaldefesa}{\ifs@meta@localdefesa}
+\newcommand{\ifslinkdefesa}{\ifs@meta@linkdefesa}
+\newcommand{\ifsnotadefesa}{\ifs@meta@notadefesa}
 \newcommand{\ifsrotuloorientador}{\ififs@meta@orientadorfem Orientadora\else Orientador\fi}
 \newcommand{\ifsrotulocoorientador}{\ififs@meta@coorientadorfem Coorientadora\else Coorientador\fi}
 
@@ -207,7 +218,12 @@
     \def\coorientadorscholar##1{}%
     \def\coorientadorarea##1{}%
     \def\defesastatus##1{\gdef\ifs@meta@defesastatus{##1}}%
+    \def\datadefesa##1{\gdef\ifs@meta@datadefesa{##1}}%
+    \def\horariodefesa##1{\gdef\ifs@meta@horariodefesa{##1}}%
+    \def\modalidadedefesa##1{\gdef\ifs@meta@modalidadedefesa{##1}}%
     \def\localdefesa##1{\gdef\ifs@meta@localdefesa{##1}}%
+    \def\linkdefesa##1{\gdef\ifs@meta@linkdefesa{##1}}%
+    \def\notadefesa##1{\gdef\ifs@meta@notadefesa{##1}}%
     \def\dataaprovacao##1{\gdef\ifs@meta@dataaprovacao{##1}}%
     \def\bancaum##1{\gdef\ifs@meta@bancaum{##1}}%
     \def\bancauminstituicao##1{}%
@@ -249,17 +265,31 @@
   \institute[\ifs@meta@sigla]{%
     \begingroup\let\par\newline\ifs@meta@instituicao\endgroup%
   }%
-  % Se \dataaprovacao estiver vazia ou ainda com \underline (placeholder), usa Local, Ano
-  \ifdefempty{\ifs@meta@dataaprovacao}{%
-    \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@data}}%
-  }{%
-    \expandafter\ifs@checkunderline\expandafter{\ifs@meta@dataaprovacao}%
-    \ififs@hasunderline
-      \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@data}}%
-    \else
-      \date{\ifs@meta@dataaprovacao}%
+  % Prioridade de data: (1) \datadefesa [+ \horariodefesa] -> (2) \dataaprovacao (sem \underline) -> (3) Local · Ano
+  \def\ifs@used@defesadate{0}%
+  \ifdefempty{\ifs@meta@datadefesa}{}{%
+    \expandafter\ifs@checkunderline\expandafter{\ifs@meta@datadefesa}%
+    \ififs@hasunderline\else
+      \def\ifs@used@defesadate{1}%
+      \ifdefempty{\ifs@meta@horariodefesa}{%
+        \date{\ifs@meta@datadefesa}%
+      }{%
+        \date{\ifs@meta@datadefesa\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@horariodefesa}%
+      }%
     \fi
   }%
+  \ifnum\ifs@used@defesadate=0\relax
+    \ifdefempty{\ifs@meta@dataaprovacao}{%
+      \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@data}}%
+    }{%
+      \expandafter\ifs@checkunderline\expandafter{\ifs@meta@dataaprovacao}%
+      \ififs@hasunderline
+        \date{\ifdefempty{\ifs@meta@local}{\ifs@meta@data}{\ifs@meta@local\texorpdfstring{\ $\cdot$\ }{ - }\ifs@meta@data}}%
+      \else
+        \date{\ifs@meta@dataaprovacao}%
+      \fi
+    }%
+  \fi
   % Rodapé central automático (evita hardcode de campus/curso)
   \renewcommand{\ifsfootlinecenter}{\ifs@meta@sigla\ifdefempty{\ifs@meta@local}{}{ $\cdot$ \ifs@meta@local}}%
 }

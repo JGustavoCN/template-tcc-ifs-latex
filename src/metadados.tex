@@ -23,7 +23,7 @@
 \titulo{Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA}
 \autor{José Gustavo Correia Nascimento}
 \autorlattes{http://lattes.cnpq.br/8772961299363602}
-\autororcid{} % Opcional: crie gratuitamente em https://orcid.org/register (ex.: 0000-0000-0000-0000)
+\autororcid{0000-0002-1825-0097} % Mock/exemplo oficial da ORCID (substitua pelo seu em https://orcid.org/register)
 \autorsite{https://base-apoio-partiuif.vercel.app/}
 \local{Lagarto -- SE}
 \data{2026}
@@ -46,19 +46,27 @@
 \orientadorscholar{}
 \orientadorarea{Engenharia de Software; Arquitetura de Sistemas; Representação da Informação; IA Generativa}
 
-% \coorientador{Profa. Nome da Coorientadora}
-% \coorientadorinstituicao{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
-% \coorientadorfeminino{sim} % Use 'sim' para exibir "Coorientadora"
-% \coorientadorlattes{}
-% \coorientadororcid{}
-% \coorientadorscholar{}
-% \coorientadorarea{}
+% Mock de exemplo para demonstrar flexão "Coorientadora" e grade 2x2 de 4 membros na Banca (remova/comente se não houver coorientação)
+\coorientador{Profa. Dra. Ana Clara Mendes (Exemplo)}
+\coorientadorinstituicao{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe -- IFS}
+\coorientadorfeminino{sim} % Use 'sim' para exibir "Coorientadora"
+\coorientadorlattes{http://lattes.cnpq.br/0000000000000000}
+\coorientadororcid{0000-0002-1825-0097}
+\coorientadorscholar{https://scholar.google.com/}
+\coorientadorarea{Engenharia de Software Experimental; Propriedade Intelectual e Transferência de Tecnologia}
 
 % ------------------------------------------------------------------------------
 % 3. BANCA EXAMINADORA E DEFESA (Usados em \imprimirfolhadeaprovacao, Slides e Portal)
 % ------------------------------------------------------------------------------
-\defesastatus{Em elaboração} % Ex.: Em elaboração | Agendada | Aprovado
-\localdefesa{} % Ex.: Videoconferência (Google Meet) ou Auditório Campus Lagarto
+% Mock em "Agendada" para demonstrar banner de defesa, sala virtual e kit social QR Code.
+% Alternativas excludentes: "Em elaboração" (padrão limpo) ou "Aprovado" (com \notadefesa{9,8}).
+\defesastatus{Agendada} % Ex.: Em elaboração | Agendada | Aprovado
+\datadefesa{07 de janeiro de 2027} % Ex.: 07 de janeiro de 2027 (ou 07/01/2027)
+\horariodefesa{20h}                % Ex.: 20h (ou 19h30)
+\modalidadedefesa{Online}          % Ex.: Online | Presencial | Híbrida
+\localdefesa{Videoconferência (Google Meet)} % Ex.: Google Meet ou Auditório Campus Lagarto -- Sala 04
+\linkdefesa{https://meet.google.com/abc-defg-hij} % Opcional: URL https:// da sala virtual (Online/Híbrida)
+\notadefesa{}                      % Preencha (ex.: 9,8) e troque \defesastatus{Aprovado} após a defesa
 \dataaprovacao{Lagarto -- SE, \underline{\hspace{1cm}} de \underline{\hspace{3cm}} de 2026.}
 
 \bancaum{Prof. Dr. Juno Vitorino Saraiva}
@@ -88,9 +96,10 @@
 % ------------------------------------------------------------------------------
 % 4. ARTEFATOS E LINKS PÚBLICOS (Exibidos no Portal Web; ignorados no PDF)
 % ------------------------------------------------------------------------------
-% Tipos suportados: software | demo | dataset | registro | docs | outro
-% Descomente e preencha para destacar os subprodutos/repositórios do seu TCC no Portal:
+% Tipos suportados: software | demo | dataset | inpi | registro | docs | outro
+% Dica: para múltiplos softwares registrados no INPI, basta repetir \linkartefato[inpi]{...}{...} (ou [registro]).
 \linkartefato[demo]{Base de Apoio PartiuIF (Web)}{https://base-apoio-partiuif.vercel.app/}
 \linkartefato[software]{Template TCC IFS (LaTeX)}{https://github.com/JGustavoCN/template-tcc-ifs-latex}
-% \linkartefato[dataset]{Dossiê e Dados Experimentais}{https://doi.org/...}
-% \linkartefato[registro]{Registro de Software (INPI)}{https://...}
+\linkartefato[inpi]{Registro INPI — Plataforma Web (BR512026000001-0 — Exemplo)}{https://busca.inpi.gov.br/pePI/}
+\linkartefato[dataset]{Dossiê e Dados Experimentais (Exemplo)}{https://zenodo.org/}
+\linkartefato[docs]{Guias Metodológicos e Normas ABNT}{https://github.com/JGustavoCN/template-tcc-ifs-latex/tree/main/docs}

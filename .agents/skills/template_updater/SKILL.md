@@ -34,7 +34,7 @@ Antes de qualquer coisa, verifique se `scripts/update_template.js` local já sup
    ```
 4. Apresente ao usuário um resumo claro dividido nas **3 Zonas**:
    - **Versão local $\to$ Versão oficial** e tipo de histórico Git (compartilhado ou independente).
-   - **🟢 Zona 1 (Infraestrutura):** quantos e quais arquivos serão atualizados/criados (incluindo `scripts/*` como `banca.js`, `init_project.js`, `check_refs.js` e `check_slides.js`, `update.ps1`, `update.sh`, `.devcontainer/*`, `.vscode/{extensions,tasks}.json`, `assets/logo-template.svg`, `assets/README.md`, `web/{template.html,favicon.png,og-cover-default.png}`, `docs/normas/in-06-2024-e-projeto-ifs.md`, `docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md` + PDF oficial `brasil2026cne1-diretrizes-ia-educacao.pdf`, `docs/banca/banca.example.json`, `README.tcc-example.md`, `.agents/rules/{autonomia,mcp_gdocs}.md`, 19 skills — como `setup_tcc`, `projeto_tcc`, `entrega_tcc`, `banca_intelligence`, `slide_deck_workflow` e protocolos em `.agents/skills/*/references/*.md` —, `slides/tema-ifs.sty` e `src/config.tex`) + novas entradas no `.gitignore` (`docs/banca/privado/`, `docs/banca/lattes/`, `docs/normas/*.pdf`, `!docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf`). Em `createIfMissing` entram também `.vscode/settings.json` e os 10 guias em `docs/guias/*.md` (criados apenas se ainda não existirem, jamais sobrescrevendo guias próprios).
+   - **🟢 Zona 1 (Infraestrutura):** quantos e quais arquivos serão atualizados/criados (incluindo `scripts/*` como `banca.js`, `init_project.js`, `check_refs.js`, `check_slides.js` e `build_share_card.js`, `update.ps1`, `update.sh`, `.devcontainer/*`, `.vscode/{extensions,tasks}.json`, `assets/logo-template.svg`, `assets/README.md`, `web/{template.html,favicon.png,og-cover-default.png}`, `docs/normas/in-06-2024-e-projeto-ifs.md`, `docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md` + PDF oficial `brasil2026cne1-diretrizes-ia-educacao.pdf`, `docs/banca/banca.example.json`, `README.tcc-example.md`, `.agents/rules/{autonomia,mcp_gdocs}.md`, 19 skills — como `setup_tcc`, `projeto_tcc`, `entrega_tcc`, `banca_intelligence`, `slide_deck_workflow` e protocolos em `.agents/skills/*/references/*.md` —, `slides/README.md`, `slides/tema-ifs.sty` e `src/config.tex`) + novas entradas no `.gitignore` (`docs/banca/privado/`, `docs/banca/lattes/`, `docs/normas/*.pdf`, `!docs/normas/brasil2026cne1-diretrizes-ia-educacao.pdf`). Em `createIfMissing` entram também `.vscode/settings.json` e os 10 guias em `docs/guias/*.md` (criados apenas se ainda não existirem, jamais sobrescrevendo guias próprios).
    - **🟡 Zona 2 (Assistida):** pendências opcionais detectadas em `src/main.tex` (incluindo adoção opcional de `src/pre-textuais/declaracao-ia.tex`), `src/metadados.tex`, `slides/apresentacao.tex`, `.vscode/settings.json`, `AGENTS.md` / `GEMINI.md` e alerta opcional para `logo.svg` legado na raiz (nunca aplicadas automaticamente). Confirme que arquivos `.tex` de exemplo (`src/pre-textuais/siglas.tex`, `src/pre-textuais/declaracao-ia.tex`, `src/projeto/cronograma.tex`) **nunca** são inseridos em projetos existentes pelo `--sync-infra`.
    - **🔴 Zona 3 (Sagrada):** confirme explicitamente quais pastas/arquivos autorais foram detectados e permanecerão 100% intocados (`src/capitulos/`, `src/projeto/`, `src/pre-textuais/`, `src/pre-textuais.tex`, `src/siglas.tex`, `src/figuras/`, `src/referencias.bib`, `docs/banca/README.md`, `docs/banca/*.md`, `docs/banca/banca.json`, `docs/banca/privado/`, `docs/banca/lattes/`, `docs/guias/`, `docs/pdfs/`, `resources/`, `cache/`, `example/`).
 5. **Pergunte ao usuário antes de aplicar (atenção especial para `src/config.tex` na `v3.0.0`):**
@@ -76,6 +76,18 @@ Antes de declarar sucesso, confirme todos estes itens no JSON retornado ou via c
    - **Prova da Zona 3** (`git status`/`git diff`, incluindo `docs/banca/`);
    - **Saúde e Comparativo (`doctor` + `check` + `configImpactComparison` + `acronymsAudit`/`bibAbnt2023Issues`/`syncIssues`)** confirmando `.aux`/`.log` gerados e zero regressões;
    - **Decisão recomendada:** commitar e integrar na branch de trabalho, reaplicar com `--skip-config` ou desfazer 100% com `node scripts/update_template.js --rollback`.
+   - **Bloco contextual ("O que revisar agora no seu TCC"):** quando o JSON retornar `contextualNextSteps` não vazio, apresente de forma objetiva apenas as pendências reais detectadas (campos vazios/placeholders em `src/metadados.tex`, divergência de ano entre `metadados.tex` e `slides/apresentacao.tex`, fluxo de `make banca` se `banca.json` estiver ausente/vazio, ou limpeza opcional de `src/pre-textuais.tex` legado).
+
+---
+
+## Nota Operacional — Sandbox Windows (Antigravity)
+
+No Windows, dentro do sandbox padrão do Antigravity:
+- `git tag` pode falhar com `Permission denied` ao gravar `.git/refs/tags/backup/pre-update-*.lock`;
+- Binários do MiKTeX (`pdflatex`, `latexmk`, `biber`, `kpsewhich`, `pdftotext`, `pdftoppm`, `pdfcrop`) podem encerrar com `exitCode: 3221226505` (fazendo `doctor.js` relatar pacotes ausentes se executado dentro do sandbox);
+- `check_refs.js` (sem `--offline`) exige acesso à rede para consultar CrossRef/OpenAlex/DataCite/arXiv/Oasisbr/BDTD.
+
+Quando algum desses bloqueios ocorrer, execute apenas o comando afetado (`--sync-infra --branch --verify`, `doctor.js`, `make build`/`slides`/`portal` ou `check_refs.js`) fora do sandbox com autorização do usuário.
 
 ---
 

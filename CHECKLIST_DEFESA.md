@@ -41,6 +41,7 @@
 - [ ] **Validar versão de defesa com o(a) orientador(a)** e confirmar frequência mínima de **75%** nas orientações (Art. 19, II).
 - [ ] **Confirmar composição e homologação da banca** (pelo menos 1 docente do curso; orientador(a) preside; videoconferência permitida — Art. 18).
 - [ ] **Enviar o PDF da via de defesa** aos avaliadores respeitando o prazo do curso (e congelar a paginação desse PDF até a defesa!). *(Nota: pela Resolução CNE/CP nº 1/2026, Art. 41, X, é vedada sanção acadêmica fundada exclusivamente em detector automatizado de IA — manter a declaração transparente reforça a integridade metodológica perante a banca.)*
+- [ ] **Atualizar metadados da sessão em [`src/metadados.tex`](./src/metadados.tex)** (opcional, para ativar o banner e o kit social com QR Code no Portal): `\defesastatus{Agendada}`, `\datadefesa`, `\horariodefesa`, `\modalidadedefesa`, `\localdefesa` e `\linkdefesa` (se Online/Híbrida) → rodar `.\make.bat portal` para gerar `convite-defesa-post.png` (4:5), `convite-defesa-feed.png` (1200×630), `convite-defesa-story.png` (9:16) e `kits-compartilhamento.md`.
 - [ ] **Publicar marco oficial via tag semântica** (gera Release com `main.pdf`, `apresentacao.pdf` e ZIP do Overleaf):
   ```bash
   git tag -a marco/entrega-banca -m "Via entregue à banca examinadora"
@@ -62,7 +63,7 @@
   ```bash
   .\make.bat diff --html
   ```
-- [ ] **Atualizar `\dataaprovacao{...}` e `\defesastatus{Aprovado}`** em [`src/metadados.tex`](./src/metadados.tex).
+- [ ] **Atualizar `\dataaprovacao{...}`, `\defesastatus{Aprovado}` e `\notadefesa{...}` (opcional)** em [`src/metadados.tex`](./src/metadados.tex) — o `.\make.bat portal` passa a exibir a nota final e atualiza o kit social para modo Aprovação.
 - [ ] **Obter o Termo de Aprovação assinado** (Apêndice 6 com coorientador ou Apêndice 7 sem coorientador — Art. 13, III).
 - [ ] **Solicitar a Ficha Catalográfica à Biblioteca do campus** (Art. 13, IV e Art. 22, § 1º), salvar em `src/figuras/ficha-catalografica.pdf` e descomentar `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em [`src/main.tex`](./src/main.tex).
 - [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat check-refs --strict`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`.**

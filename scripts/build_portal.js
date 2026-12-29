@@ -21,6 +21,7 @@ const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const { countProjectWords } = require('./lib/word_counter');
 const { parseBibFile, collectCitedKeys, normalizeDoi, extractArxivId } = require('./check_refs');
+const { resolveDefenseState, generateShareKit } = require('./build_share_card');
 
 const rootDir = path.resolve(__dirname, '..');
 const srcDir = path.join(rootDir, 'src');
@@ -430,7 +431,8 @@ const ICONS = {
   software: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
   demo: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
   dataset: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
-  registro: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  inpi: '<svg class="inline-icon icon-inpi" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="6.5" width="2.4" height="11" rx="0.8" fill="currentColor"/><path d="M10.5 17.5v-11h2.2l3.3 6.2V6.5h2.2v11h-2.1l-3.4-6.4v6.4h-2.2z" fill="currentColor"/><circle cx="19.2" cy="4.8" r="2.2" fill="#359830"/></svg>',
+  registro: '<svg class="inline-icon icon-inpi" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="6.5" width="2.4" height="11" rx="0.8" fill="currentColor"/><path d="M10.5 17.5v-11h2.2l3.3 6.2V6.5h2.2v11h-2.1l-3.4-6.4v6.4h-2.2z" fill="currentColor"/><circle cx="19.2" cy="4.8" r="2.2" fill="#359830"/></svg>',
   docs: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
   link: '<svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>'
 };
@@ -474,7 +476,12 @@ function parseMainTex() {
       tipotrabalho: 'Trabalho de Conclusão de Curso',
       preambulo: '',
       defesaStatus: '',
+      dataDefesa: '',
+      horarioDefesa: '',
+      modalidadeDefesa: '',
       localDefesa: '',
+      linkDefesa: '',
+      notaDefesa: '',
       dataAprovacao: '',
       banca: [],
       artefatos: []
@@ -525,7 +532,13 @@ function parseMainTex() {
   const tipotrabalho = cleanLatex(extractBracedCommand(content, 'tipotrabalho'), modotcc) || 'Trabalho de Conclusão de Curso';
   const preambulo = cleanLatex(extractBracedCommand(content, 'preambulo'), modotcc);
   const defesaStatus = cleanLatex(extractBracedCommand(content, 'defesastatus'), modotcc);
+  const dataDefesa = cleanLatex(extractBracedCommand(content, 'datadefesa'), modotcc);
+  const horarioDefesa = cleanLatex(extractBracedCommand(content, 'horariodefesa'), modotcc);
+  const modalidadeDefesa = cleanLatex(extractBracedCommand(content, 'modalidadedefesa'), modotcc);
   const localDefesa = cleanLatex(extractBracedCommand(content, 'localdefesa'), modotcc);
+  const linkDefesaRaw = (extractBracedCommand(content, 'linkdefesa') || '').trim();
+  const linkDefesa = sanitizeHttpUrl(linkDefesaRaw);
+  const notaDefesa = cleanLatex(extractBracedCommand(content, 'notadefesa'), modotcc);
 
   const rawDataAprov = extractBracedCommand(content, 'dataaprovacao') || '';
   const dataAprovacao = /\\underline|\\hspace/.test(rawDataAprov) ? '' : cleanLatex(rawDataAprov, modotcc);
@@ -587,7 +600,12 @@ function parseMainTex() {
     tipotrabalho,
     preambulo,
     defesaStatus,
+    dataDefesa,
+    horarioDefesa,
+    modalidadeDefesa,
     localDefesa,
+    linkDefesa,
+    notaDefesa,
     dataAprovacao,
     banca,
     artefatos
@@ -1821,6 +1839,15 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null
   for (const art of meta.artefatos || []) {
     const safeUrl = sanitizeHttpUrl(art.url);
     if (!safeUrl) continue;
+    if (art.tipo === 'inpi' || art.tipo === 'registro') {
+      hasPart.push({
+        '@type': 'SoftwareApplication',
+        name: art.rotulo,
+        url: safeUrl,
+        applicationCategory: 'Registro de Programa de Computador (INPI)'
+      });
+      continue;
+    }
     const typeMap = { software: 'SoftwareSourceCode', dataset: 'Dataset' };
     hasPart.push({
       '@type': typeMap[art.tipo] || 'CreativeWork',
@@ -1899,31 +1926,206 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null
   return tags.join('\n  ');
 }
 
-function buildHeroBadgesHtml(meta) {
+function buildHeroBadgesHtml(meta, defenseState) {
+  const ds = defenseState || resolveDefenseState(meta);
   const badges = [
-    `<span class="brand-badge">${escapeHtml(`${meta.instituicaoSigla} • ${meta.campusBadge}`)}</span>`,
     `<span class="brand-badge badge-phase">${meta.modotcc === 'projeto' ? 'Projeto de Pesquisa • TCC 1' : 'Trabalho Final • TCC 2'}</span>`
   ];
-  if (meta.dataAprovacao) {
-    badges.push(`<span class="brand-badge badge-status">${escapeHtml(`Aprovado: ${meta.dataAprovacao}`)}</span>`);
+  if (ds.isAprovado) {
+    badges.push(`<span class="brand-badge badge-approved">${escapeHtml(ds.badgeLabel || 'Aprovado')}</span>`);
+    if (ds.notaDisplay) {
+      badges.push(`<span class="brand-badge badge-grade">${escapeHtml(`Nota: ${ds.notaDisplay}`)}</span>`);
+    }
+  } else if (ds.isAgendada) {
+    badges.push(`<span class="brand-badge badge-scheduled">${escapeHtml(ds.badgeLabel || 'Agendada')}</span>`);
   } else if (meta.defesaStatus) {
     badges.push(`<span class="brand-badge badge-status">${escapeHtml(meta.defesaStatus)}</span>`);
   }
   return badges.join('\n          ');
 }
 
-function buildHeroActionsHtml(meta, stats, slides, repo) {
-  const actions = [
-    `<a href="#leitor" class="btn btn-primary" data-doc-action="mono">Ler Monografia (${stats.pages} págs)</a>`
-  ];
-  if (slides.hasSlides) {
-    actions.push(`<a href="apresentacao.pdf" class="btn btn-secondary" data-doc-action="slides">Ver Slides da Defesa (${slides.pages})</a>`);
+function buildDefenseBannerHtml(meta, defenseState, shareKit) {
+  const ds = defenseState || resolveDefenseState(meta);
+  if (ds.isElaboracao) return '';
+
+  const details = [];
+  if (ds.isAgendada) {
+    if (ds.dataDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Data</dt><dd class="defense-detail-value"><time>${escapeHtml(ds.dataDefesa)}</time></dd></div>`);
+    if (ds.horarioDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Horário</dt><dd class="defense-detail-value">${escapeHtml(ds.horarioDefesa)}</dd></div>`);
+    if (ds.modalidadeDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Modalidade</dt><dd class="defense-detail-value">${escapeHtml(ds.modalidadeDefesa)}</dd></div>`);
+    if (ds.localDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Local / Sala</dt><dd class="defense-detail-value">${escapeHtml(ds.localDefesa)}</dd></div>`);
+
+    const actions = [];
+    if (ds.hasLiveLink) {
+      actions.push(`<a href="${escapeHtmlAttr(ds.liveLinkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Acessar Sala (${escapeHtml(ds.platformLabel)}) ↗</a>`);
+    }
+    if (shareKit && shareKit.enabled) {
+      actions.push(`<button type="button" class="btn btn-secondary btn-sm" data-open-share>Compartilhar</button>`);
+    }
+
+    const headingText = ds.dataDefesa
+      ? `<time>${escapeHtml(ds.dataDefesa)}</time>${ds.horarioDefesa ? ` às ${escapeHtml(ds.horarioDefesa)}` : ''}`
+      : escapeHtml(ds.statusDisplay);
+
+    return `<section class="defense-banner is-scheduled" aria-labelledby="defenseBannerHeading">
+        <div class="defense-banner-top">
+          <div class="defense-banner-head">
+            <span class="defense-kicker">Defesa Pública Agendada</span>
+            <h2 class="defense-banner-title" id="defenseBannerHeading">${headingText}</h2>
+          </div>
+          ${actions.length > 0 ? `<div class="defense-banner-side">${actions.join('')}</div>` : ''}
+        </div>
+        ${details.length > 0 ? `<dl class="defense-details-grid">${details.join('')}</dl>` : ''}
+      </section>`;
   }
-  actions.push(
+
+  // Modo Aprovado (oculta CTA da sala ao vivo e destaca Nota Final se preenchida)
+  if (ds.effectiveDate) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Data</dt><dd class="defense-detail-value"><time>${escapeHtml(ds.effectiveDate)}</time></dd></div>`);
+  if (ds.modalidadeDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Modalidade</dt><dd class="defense-detail-value">${escapeHtml(ds.modalidadeDefesa)}</dd></div>`);
+  if (ds.localDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Local</dt><dd class="defense-detail-value">${escapeHtml(ds.localDefesa)}</dd></div>`);
+
+  const gradeBadge = ds.notaDisplay
+    ? `<div class="defense-grade-box"><span class="defense-grade-label">Nota Final</span><strong class="defense-grade-value">${escapeHtml(ds.notaDisplay)}</strong></div>`
+    : '';
+  const actions = [];
+  if (shareKit && shareKit.enabled) {
+    actions.push(`<button type="button" class="btn btn-primary btn-sm" data-open-share>Compartilhar</button>`);
+  }
+
+  return `<section class="defense-banner is-approved" aria-labelledby="defenseBannerHeading">
+        <div class="defense-banner-top">
+          <div class="defense-banner-head">
+            <span class="defense-kicker">Trabalho Aprovado pela Banca</span>
+            <h2 class="defense-banner-title" id="defenseBannerHeading">${escapeHtml(ds.effectiveDate || 'Aprovação confirmada')}</h2>
+          </div>
+          ${(gradeBadge || actions.length > 0) ? `<div class="defense-banner-side">${gradeBadge}${actions.join('')}</div>` : ''}
+        </div>
+        ${details.length > 0 ? `<dl class="defense-details-grid">${details.join('')}</dl>` : ''}
+      </section>`;
+}
+
+function buildShareDialogHtml(meta, defenseState, shareKit) {
+  if (!shareKit || !shareKit.enabled || !shareKit.texts) return '';
+  const modalTitle = defenseState.isAprovado ? 'Compartilhar Aprovação do TCC' : 'Compartilhar Convite da Defesa';
+
+  const imgSpecs = [
+    {
+      key: 'post',
+      tabLabel: 'Post 4:5',
+      file: shareKit.postFile,
+      w: 1080,
+      h: 1350,
+      alt: 'Card vertical 4:5 (1080×1350) para Feed do Instagram, LinkedIn e grupos de WhatsApp',
+      caption: 'Feed Instagram, LinkedIn e WhatsApp (1080×1350)'
+    },
+    {
+      key: 'feed',
+      tabLabel: 'Horizontal',
+      file: shareKit.feedFile,
+      w: 1200,
+      h: 630,
+      alt: 'Card horizontal 1200×630 para LinkedIn horizontal, apresentações e banner',
+      caption: 'LinkedIn horizontal e apresentações (1200×630)'
+    },
+    {
+      key: 'story',
+      tabLabel: 'Story 9:16',
+      file: shareKit.storyFile,
+      w: 1080,
+      h: 1920,
+      alt: 'Card vertical 9:16 (1080×1920) para WhatsApp Status e Instagram Stories',
+      caption: 'WhatsApp Status e Instagram Stories (1080×1920)'
+    }
+  ].filter(s => Boolean(s.file));
+
+  let mediaSection = '';
+  if (imgSpecs.length > 0) {
+    const imgTabs = imgSpecs.map((s, idx) => {
+      const selected = idx === 0;
+      return `<button type="button" class="doc-switch-btn" id="tab-share-img-${s.key}" role="tab" aria-selected="${selected ? 'true' : 'false'}" tabindex="${selected ? '0' : '-1'}" data-share-img-tab="${s.key}">${escapeHtml(s.tabLabel)}</button>`;
+    }).join('\n          ');
+
+    const imgPanels = imgSpecs.map((s, idx) => {
+      const hiddenAttr = idx === 0 ? '' : ' hidden';
+      return `<div class="share-img-panel" role="tabpanel" aria-labelledby="tab-share-img-${s.key}" data-share-img-panel="${s.key}"${hiddenAttr}>
+          <figure class="share-preview-card">
+            <div class="share-preview-stage">
+              <img src="${escapeHtmlAttr(s.file)}" alt="${escapeHtmlAttr(s.alt)}" width="${s.w}" height="${s.h}" loading="lazy" fetchpriority="low" decoding="async">
+            </div>
+            <figcaption class="share-preview-meta">
+              <span>${escapeHtml(s.caption)}</span>
+              <a href="${escapeHtmlAttr(s.file)}" download="${escapeHtmlAttr(s.file)}" class="btn btn-secondary btn-sm">Baixar PNG</a>
+            </figcaption>
+          </figure>
+        </div>`;
+    }).join('\n        ');
+
+    mediaSection = `<section class="share-media-section" aria-label="Cartões de divulgação">
+        <div class="share-section-head">
+          <span class="share-section-label">Cartão</span>
+          <div class="doc-switcher" role="tablist" aria-label="Formato da imagem de compartilhamento">
+          ${imgTabs}
+          </div>
+        </div>
+        ${imgPanels}
+      </section>`;
+  }
+
+  return `<dialog class="cite-dialog share-dialog" id="shareDialog" closedby="any" aria-labelledby="shareModalTitle">
+    <div class="modal-header">
+      <h1 id="shareModalTitle">${escapeHtml(modalTitle)}</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Fechar modal de compartilhamento">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="modal-body share-modal-body">
+      ${mediaSection}
+      <section class="share-texts-section" aria-label="Textos prontos por canal">
+        <div class="share-section-head">
+          <span class="share-section-label">Texto</span>
+          <div class="doc-switcher" role="tablist" aria-label="Canal do texto para compartilhamento">
+            <button type="button" class="doc-switch-btn" id="tab-share-txt-whatsapp" role="tab" aria-selected="true" tabindex="0" data-share-tab="whatsapp">WhatsApp</button>
+            <button type="button" class="doc-switch-btn" id="tab-share-txt-story" role="tab" aria-selected="false" tabindex="-1" data-share-tab="story">Stories</button>
+            <button type="button" class="doc-switch-btn" id="tab-share-txt-linkedin" role="tab" aria-selected="false" tabindex="-1" data-share-tab="linkedin">LinkedIn</button>
+          </div>
+        </div>
+        <div class="share-txt-panel" role="tabpanel" aria-labelledby="tab-share-txt-whatsapp" data-share-panel="whatsapp" tabindex="0">
+          <div class="cite-box share-text-box">${escapeHtml(shareKit.texts.whatsapp)}</div>
+        </div>
+        <div class="share-txt-panel" role="tabpanel" aria-labelledby="tab-share-txt-story" data-share-panel="story" hidden="until-found">
+          <div class="cite-box share-text-box">${escapeHtml(shareKit.texts.story)}</div>
+        </div>
+        <div class="share-txt-panel" role="tabpanel" aria-labelledby="tab-share-txt-linkedin" data-share-panel="linkedin" hidden="until-found">
+          <div class="cite-box share-text-box">${escapeHtml(shareKit.texts.linkedin)}</div>
+        </div>
+        <div class="modal-footer share-modal-footer">
+          <div class="share-footer-left">
+            <button type="button" class="btn btn-secondary btn-sm btn-copy" id="copyShareLinkBtn">Copiar link</button>
+            ${shareKit.markdownFile ? `<a href="${escapeHtmlAttr(shareKit.markdownFile)}" download="${escapeHtmlAttr(shareKit.markdownFile)}" class="btn btn-secondary btn-sm">Baixar .md</a>` : ''}
+            <button type="button" class="btn btn-secondary btn-sm" id="nativeShareCardBtn" title="Compartilhar via dispositivo" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span>Enviar</span></button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-copy" id="copyShareTextBtn" data-copy-share="whatsapp">Copiar texto</button>
+        </div>
+      </section>
+    </div>
+  </dialog>`;
+}
+
+function buildHeroActionsHtml(meta, stats, slides, repo) {
+  const primaryLabel = slides.hasSlides
+    ? 'Ler Monografia &amp; Slides'
+    : `Ler Monografia (${stats.pages} págs)`;
+  const actions = [
+    `<a href="#leitor" class="btn btn-primary" data-doc-action="mono">${primaryLabel}</a>`,
     `<a href="main.pdf" download class="btn btn-secondary" id="heroDownloadBtn">Baixar PDF (${escapeHtml(stats.sizeFormatted)})</a>`,
     `<button type="button" class="btn btn-secondary" id="heroCiteBtn">Citar (ABNT / BibTeX)</button>`,
     `<a href="${escapeHtmlAttr(repo.repoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Repositório GitHub ↗</a>`
-  );
+  ];
   return actions.join('\n          ');
 }
 
@@ -1944,11 +2146,14 @@ function buildAuthorLinksHtml(meta) {
 
 function buildArtifactsBarHtml(meta) {
   if (!meta.artefatos || meta.artefatos.length === 0) return '';
-  const typeLabels = { software: 'Software', demo: 'Demo', dataset: 'Dados', registro: 'INPI', docs: 'Docs', outro: 'Link' };
+  const typeLabels = { software: 'Software', demo: 'Demo', dataset: 'Dados', inpi: 'INPI', registro: 'INPI', docs: 'Docs', outro: 'Link' };
   const links = meta.artefatos.map(art => {
+    const isInpi = art.tipo === 'inpi' || art.tipo === 'registro';
     const label = typeLabels[art.tipo] || 'Link';
     const icon = ICONS[art.tipo] || ICONS.link;
-    return `<a href="${escapeHtmlAttr(art.url)}" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type">${icon}<span>${escapeHtml(label)}</span></span><span>${escapeHtml(art.rotulo)} ↗</span></a>`;
+    const pillClass = isInpi ? 'artifact-pill is-inpi' : 'artifact-pill';
+    const typeClass = isInpi ? 'artifact-type is-inpi' : 'artifact-type';
+    return `<a href="${escapeHtmlAttr(art.url)}" target="_blank" rel="noopener noreferrer" class="${pillClass}"><span class="${typeClass}">${icon}<span>${escapeHtml(label)}</span></span><span>${escapeHtml(art.rotulo)} ↗</span></a>`;
   }).join('\n          ');
   return `<div class="artifacts-bar" aria-label="Artefatos e links públicos do projeto">
           <span class="artifacts-bar-label">Artefatos:</span>
@@ -2264,7 +2469,9 @@ function buildLlmsTxt({ meta, preTextuais, toc, stats, words, slides, repo, cita
     lines.push('');
     for (const art of meta.artefatos) {
       const safe = sanitizeHttpUrl(art.url);
-      if (safe) lines.push(`- [${art.rotulo}](${safe}) (${art.tipo})`);
+      if (!safe) continue;
+      const tipoLabel = (art.tipo === 'inpi' || art.tipo === 'registro') ? 'Registro de Software — INPI' : art.tipo;
+      lines.push(`- [${art.rotulo}](${safe}) (${tipoLabel})`);
     }
     lines.push('');
   }
@@ -2387,38 +2594,35 @@ function buildPortal(options = {}) {
   const repo = getRepoMetadata();
   const citation = generateCitationData(meta, stats, repo);
   const logos = resolveInstitutionalLogos(meta);
+  const defenseState = resolveDefenseState(meta);
 
-  const citedRefsMap = {};
-  for (const r of citedRefs) {
-    citedRefsMap[r.key] = r.bibtex;
-  }
+  // 2. Preparação do diretório de saída (public/)
+  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
 
-  const portalData = {
+  // Gera kit de compartilhamento social (PNGs 1080x1350 / 1200x630 / 1080x1920 + textos) apenas em Agendada/Aprovado
+  const shareKit = generateShareKit(outputDir, {
     meta,
     preTextuais,
-    config,
-    toc,
+    repo,
+    logoIfsPath: logos.verticalSrc
+  });
+
+  // Payload mínimo em #tcc-portal-data (apenas campos realmente consumidos pelo <script>)
+  const portalData = {
+    defenseState: { state: defenseState.state },
+    shareKit: { enabled: Boolean(shareKit.enabled), state: shareKit.state },
     stats: {
       pages: stats.pages,
-      sizeBytes: stats.sizeBytes,
       sizeFormatted: stats.sizeFormatted
     },
     slides: {
       hasSlides: slides.hasSlides,
       pages: slides.pages,
-      sizeBytes: slides.sizeBytes,
       sizeFormatted: slides.sizeFormatted
     },
-    refs,
     citedRefs,
-    citedRefsMap,
-    words,
-    repo,
     citation
   };
-
-  // 2. Preparação do diretório de saída (public/)
-  if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
 
   // Remove logo.svg legado de public/ (órfão: o portal usa favicon.png e logo-instituicao-horizontal.png)
   const staleLogoSvg = path.join(outputDir, 'logo.svg');
@@ -2528,7 +2732,9 @@ function buildPortal(options = {}) {
   const tocNavigableCount = toc.filter(it => it.type !== 'part').length;
   const tocCountLabel = toc.length > 0 ? `${tocNavigableCount} tópico(s)` : 'Sem tópicos';
 
-  const heroBadgesHtml = buildHeroBadgesHtml(meta);
+  const heroBadgesHtml = buildHeroBadgesHtml(meta, defenseState);
+  const defenseBannerHtml = buildDefenseBannerHtml(meta, defenseState, shareKit);
+  const shareDialogHtml = buildShareDialogHtml(meta, defenseState, shareKit);
   const authorLinksHtml = buildAuthorLinksHtml(meta);
   const heroActionsHtml = buildHeroActionsHtml(meta, stats, slides, repo);
   const rawGoogleVerification = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
@@ -2555,6 +2761,8 @@ function buildPortal(options = {}) {
     .replace('<!-- {{NAV_BANCA_LINK}} -->', () => navBancaLink)
     .replace('<!-- {{NAV_REFS_LINK}} -->', () => navRefsLink)
     .replace('<!-- {{SSR_HERO_BADGES}} -->', () => heroBadgesHtml)
+    .replace('<!-- {{SSR_DEFENSE_BANNER}} -->', () => defenseBannerHtml)
+    .replace('<!-- {{SSR_SHARE_DIALOG}} -->', () => shareDialogHtml)
     .replace('<!-- {{SSR_AUTHOR_LINKS}} -->', () => authorLinksHtml)
     .replace('<!-- {{COORIENTADOR_HTML}} -->', () => coorientadorHtml)
     .replace('<!-- {{SLIDES_METRIC_PILL}} -->', () => slidesMetricPill)
@@ -2609,6 +2817,7 @@ function buildPortal(options = {}) {
   console.log(`     🎓 ${meta.rotuloOrientador}:   ${meta.orientador}`);
   console.log(`     👥 Banca:        ${meta.banca.length} membro(s) extraído(s) de src/metadados.tex`);
   console.log(`     🔗 Artefatos:    ${meta.artefatos.length} link(s) público(s)`);
+  console.log(`     📣 Defesa/Kit:   ${defenseState.statusDisplay}${shareKit.enabled ? ` (${[shareKit.postFile, shareKit.feedFile, shareKit.storyFile, shareKit.markdownFile].filter(Boolean).join(', ')})` : ' (kit social inativo em Em elaboração)'}`);
   console.log(`     🖼️  OG Cover:     ${ogResult.file} (${ogResult.source})`);
   console.log(`     🕷️  Descoberta:   robots.txt + llms.txt + sitemap.xml (${discovery.urlsCount} URLs) + .nojekyll`);
   console.log(`     🖥️  Slides:       ${slides.hasSlides ? `${slides.pages} slides (${slides.sizeFormatted})` : 'não compilados'}`);
@@ -2639,6 +2848,9 @@ module.exports = {
   buildLlmsTxt,
   writeDiscoveryFiles,
   buildViewerSwitcherHtml,
+  buildHeroBadgesHtml,
+  buildDefenseBannerHtml,
+  buildShareDialogHtml,
   parseTocFallbackFromTex,
   extractCitedReferences,
   cleanLatex,

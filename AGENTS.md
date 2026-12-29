@@ -1,4 +1,4 @@
-# Agent Project Specification: Template TCC IFS (LaTeX) & TCC-Bridge (`v3.0.0`)
+# Agent Project Specification: Template TCC IFS (LaTeX) & TCC-Bridge (`v3.1.0`)
 
 Este arquivo define as diretrizes, limites de autonomia, fluxos integrados e padrões operacionais para agentes de Inteligência Artificial atuando neste repositório.
 

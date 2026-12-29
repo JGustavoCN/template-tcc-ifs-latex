@@ -37,7 +37,8 @@ node scripts/init_project.js --modo=final --titulo="..." --autor="..." --orienta
 3. **Privacidade:** notas estratégicas e exportações brutas do Lattes ficam **somente** em `docs/banca/privado/` e `docs/banca/lattes/` (ignorados no Git).
 
 ### Passo 3 — Artefatos, Identidade Visual e GitHub Pages
-- **Links de subprodutos no Portal Web (`src/metadados.tex`):** descomente ou adicione `\linkartefato[software|demo|dataset|registro|docs|outro]{Rótulo}{https://...}` (ignorado no PDF LaTeX e exibido automaticamente no Hero do Portal).
+- **Links de subprodutos no Portal Web (`src/metadados.tex`):** descomente ou adicione `\linkartefato[software|demo|dataset|inpi|registro|docs|outro]{Rótulo}{https://...}` (ignorado no PDF LaTeX e exibido automaticamente no Hero do Portal; `[inpi]`/`[registro]` exibem emblema dedicado e `SoftwareApplication` no JSON-LD).
+- **Defesa e Kit Social (`src/metadados.tex`):** mantenha `\defesastatus{Em elaboração}` durante a redação; quando houver data marcada, preencha `\datadefesa`, `\horariodefesa`, `\modalidadedefesa`, `\localdefesa` e `\linkdefesa` (ou `\notadefesa` após aprovação) para ativar automaticamente o banner e os 3 cards com QR Code (`Post 4:5`, `Horizontal`, `Story 9:16`) no Portal.
 - **Logos:** substitua `src/logo_ifs.png` (vertical/emblema `~1:1`), opcionalmente adicione `src/logo_horizontal.png` (`~3,5:1` para Hero do Portal e slides Beamer) e, para a identidade do template, `assets/logo-template.svg`. Regenere `assets/favicon.png`, `assets/readme-banner.png` e `assets/og-cover-default.png` com:
   ```bash
   node scripts/build_portal.js --sync-assets

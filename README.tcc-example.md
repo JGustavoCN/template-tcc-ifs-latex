@@ -54,4 +54,4 @@ make portal
 
 ---
 
-*Estruturado com [Template TCC IFS (LaTeX) v3.0](https://github.com/JGustavoCN/template-tcc-ifs-latex).*
+*Estruturado com [Template TCC IFS (LaTeX) v3.1](https://github.com/JGustavoCN/template-tcc-ifs-latex).*

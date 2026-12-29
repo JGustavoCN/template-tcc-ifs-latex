@@ -38,7 +38,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
      .\make.bat slides-check --strict
      .\make.bat slides-roteiro
      ```
-   - Gere o Portal Web (`.\make.bat portal`) e valide toggle `Monografia | Slides`, Resumo, Banca e links de artefatos (`\linkartefato`).
+   - Gere o Portal Web (`.\make.bat portal`) e valide toggle `Monografia | Slides`, Resumo, Banca e links de artefatos (`\linkartefato`, incluindo `[inpi]`/`[registro]` se houver). Se a defesa já estiver marcada, preencha `\defesastatus{Agendada}`, `\datadefesa`, `\horariodefesa`, `\modalidadedefesa`, `\localdefesa` e `\linkdefesa` para gerar automaticamente o banner e o kit social (`convite-defesa-post/feed/story.png` + `kits-compartilhamento.md`).
    - Crie uma tag semântica de entrega para publicar a **GitHub Release** oficial:
      ```bash
      git tag -a marco/entrega-banca -m "Versão entregue à banca examinadora"
@@ -59,7 +59,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    .\make.bat diff --html
    ```
    - Confira primeiro o diff e os trechos reais no `.tex` antes de marcar cada item da matriz como `ATENDIDO`, `PARCIAL` (com lacuna residual explícita), `NAO_ATENDIDO`, `PIOROU_REGRESSAO`, `JUSTIFICADO_POR_REPLICA` ou `NAO_VERIFICAVEL` (classificando achados novos em `regressao` vs. `preexistente`).
-3. **Atualizar data oficial de aprovação** em `\dataaprovacao{...}` e `\defesastatus{Aprovado}` no `src/metadados.tex`.
+3. **Atualizar data oficial de aprovação** em `\dataaprovacao{...}`, `\defesastatus{Aprovado}` e `\notadefesa{...}` (opcional) no `src/metadados.tex`.
 4. **Obter e inserir a Ficha Catalográfica** (Art. 22, § 1º):
    - Requisite o Termo de Aprovação (Apêndice 6 com coorientador ou Apêndice 7 sem coorientador);
    - Solicite a Ficha Catalográfica à Biblioteca do campus;

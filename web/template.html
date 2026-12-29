@@ -16,7 +16,7 @@
   <title>{{TITULO}} — {{AUTOR}} | {{INSTITUICAO_SIGLA}} {{CAMPUS_NOME}}</title>
   <meta name="description" content="{{META_DESCRIPTION}}">
   <meta name="author" content="{{AUTOR}}">
-  <meta name="generator" content="Template TCC IFS (LaTeX) v3.0 — https://github.com/JGustavoCN/template-tcc-ifs-latex">
+  <meta name="generator" content="Template TCC IFS (LaTeX) v3.1 — https://github.com/JGustavoCN/template-tcc-ifs-latex">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <!-- {{GOOGLE_VERIFICATION_META}} -->
   <link rel="canonical" href="{{PAGES_URL}}">
@@ -340,7 +340,8 @@
     /* Scrollbar padrão (Modern Web Guidance: customize-scrollbar-color-and-thickness) */
     .toc-list,
     .refs-scroll-shell,
-    .modal-body {
+    .modal-body,
+    .share-text-box {
       scrollbar-width: thin;
       scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
@@ -349,16 +350,20 @@
     @supports not (scrollbar-color: auto) {
       .toc-list,
       .refs-scroll-shell,
-      .modal-body { scrollbar-width: auto; }
+      .modal-body,
+      .share-text-box { scrollbar-width: auto; }
       .toc-list::-webkit-scrollbar,
       .refs-scroll-shell::-webkit-scrollbar,
-      .modal-body::-webkit-scrollbar { width: 10px; height: 10px; }
+      .modal-body::-webkit-scrollbar,
+      .share-text-box::-webkit-scrollbar { width: 10px; height: 10px; }
       .toc-list::-webkit-scrollbar-thumb,
       .refs-scroll-shell::-webkit-scrollbar-thumb,
-      .modal-body::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
+      .modal-body::-webkit-scrollbar-thumb,
+      .share-text-box::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 9999px; }
       .toc-list::-webkit-scrollbar-track,
       .refs-scroll-shell::-webkit-scrollbar-track,
-      .modal-body::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+      .modal-body::-webkit-scrollbar-track,
+      .share-text-box::-webkit-scrollbar-track { background: var(--scrollbar-track); }
     }
 
     /* Topbar Institucional Sticky */
@@ -791,13 +796,14 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.48rem 0.68rem;
+      padding: 0.44rem 0.66rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-surface);
       color: var(--text-main);
       text-decoration: none;
       font-size: 0.82rem;
+      line-height: 1.32;
       font-weight: 700;
       transition: border-color var(--motion-fast), background-color var(--motion-fast), color var(--motion-fast);
     }
@@ -805,6 +811,9 @@
       border-color: var(--primary);
       background: var(--bg-subtle);
       color: var(--primary);
+    }
+    .artifact-pill.is-inpi:hover {
+      border-color: var(--phase-fg);
     }
 
     .artifact-type {
@@ -820,6 +829,11 @@
       padding: 0.14rem 0.44rem;
       border-radius: 4px;
       flex-shrink: 0;
+    }
+    .artifact-type.is-inpi {
+      background: var(--phase-bg);
+      color: var(--phase-fg);
+      border: 1px solid var(--phase-border);
     }
 
     /* Seção 2: Resumo/Abstract (7/12) e Sumário Filtrável (5/12) com altura sincronizada */
@@ -1103,19 +1117,28 @@
       flex-wrap: wrap;
     }
 
-    /* Tabs acessíveis (Modern Web Guidance: indicador por forma + cor) */
+    /* Tabs acessíveis (Modern Web Guidance: linha única rolável + indicador por forma + cor) */
     .doc-switcher {
       display: inline-flex;
       align-items: center;
       gap: 0.15rem;
       padding: 0.2rem;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: inline proximity;
       background: var(--bg-surface);
       border: 1px solid var(--border-control);
       border-radius: var(--radius-sm);
     }
+    .doc-switcher::-webkit-scrollbar {
+      display: none;
+    }
 
     .doc-switch-btn {
       position: relative;
+      flex: none;
+      scroll-snap-align: start;
       border: none;
       background: transparent;
       color: var(--text-muted);
@@ -1726,7 +1749,7 @@
     }
     .template-credit a:hover { color: var(--primary); }
 
-    /* Modal Nativo <dialog> (Modern Web Guidance: dialog + light-dismiss-a-dialog) */
+    /* Modal Nativo <dialog> (Modern Web Guidance: dialog + light-dismiss-a-dialog + performance) */
     dialog.cite-dialog {
       margin: auto;
       width: min(640px, calc(100vw - 2rem));
@@ -1738,6 +1761,7 @@
       color: var(--text-main);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
       overflow: hidden;
+      contain: layout style paint;
     }
     dialog.cite-dialog[open] {
       display: flex;
@@ -1747,8 +1771,7 @@
       overscroll-behavior: contain;
     }
     dialog.cite-dialog::backdrop {
-      background: rgba(17, 22, 19, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(17, 22, 19, 0.62);
       overflow: hidden;
       overscroll-behavior: contain;
     }
@@ -1993,6 +2016,264 @@
       .ficha-item { padding: 0.6rem 0.8rem; }
     }
 
+    .brand-badge.badge-approved {
+      background: var(--primary-soft);
+      color: var(--on-primary-soft);
+      border-color: var(--ifs-green);
+    }
+    .brand-badge.badge-grade {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+    .brand-badge.badge-scheduled {
+      background: var(--bg-subtle);
+      color: var(--primary);
+      border-color: var(--ifs-green);
+    }
+
+    /* Banner Dinâmico da Defesa / Aprovação (FEAT-02) */
+    .defense-banner {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .defense-banner.is-scheduled {
+      border-inline-start: 3px solid var(--ifs-green);
+      background: var(--bg-base);
+      color: var(--text-main);
+    }
+    .defense-banner.is-approved {
+      border-inline-start: 3px solid var(--primary);
+      background: var(--bg-base);
+      color: var(--text-main);
+    }
+    .defense-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+    }
+    .defense-banner-side {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .defense-banner-approved-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .defense-banner-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .defense-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+    .defense-banner-title {
+      font-family: var(--font-editorial);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .defense-grade-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      min-width: 96px;
+    }
+    .defense-grade-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+    }
+    .defense-grade-value {
+      font-family: var(--font-editorial);
+      font-size: 1.35rem;
+      line-height: 1.1;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .defense-details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin: 0;
+    }
+    .defense-detail {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+    .defense-detail-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .defense-detail-value {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+      font-weight: 700;
+    }
+    .defense-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    /* Modal Nativo de Compartilhamento Social (FEAT-03 — abas .doc-switcher) */
+    .share-dialog {
+      max-width: 780px;
+      width: min(780px, calc(100vw - 2rem));
+    }
+    .share-modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      max-height: 78dvh;
+      overflow-y: auto;
+    }
+    .share-media-section,
+    .share-texts-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-inline-size: 0;
+    }
+    .share-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .share-section-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .share-preview-card {
+      margin: 0;
+      padding: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .share-preview-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #161d19;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      padding: 0.5rem;
+      overflow: hidden;
+    }
+    .share-preview-card img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 4px;
+      margin: 0 auto;
+    }
+    .share-preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .share-text-box {
+      white-space: pre-wrap;
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .share-modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .share-footer-left {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* Otimização de renderização abaixo da dobra (Modern Web Guidance: defer-rendering-heavy-content) */
+    #banca,
+    #referencias,
+    #citacao,
+    #ficha,
+    .site-footer {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 26rem;
+    }
+    .site-footer {
+      contain-intrinsic-size: auto none auto 8rem;
+    }
+    .ref-card {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 7.5rem;
+    }
+    @supports not (content-visibility: auto) {
+      #banca,
+      #referencias,
+      #citacao,
+      #ficha,
+      .site-footer {
+        contain: layout style paint;
+      }
+    }
+
     /* Forced Colors (Windows High Contrast) */
     @media (forced-colors: active) {
       .topbar::before { background: Highlight; }
@@ -2130,6 +2411,7 @@
           <!-- {{SSR_ARTIFACTS_BAR}} -->
         </aside>
       </div>
+      <!-- {{SSR_DEFENSE_BANNER}} -->
     </section>
 
     <!-- Seção 2: Resumo + Abstract (7/12) e Sumário Filtrável (5/12) -->
@@ -2340,6 +2622,8 @@
       </form>
     </div>
   </dialog>
+
+  <!-- {{SSR_SHARE_DIALOG}} -->
 
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastMessage"></span>
@@ -2859,7 +3143,6 @@
 
       const citedRefsArr = Array.isArray(portalData.citedRefs) ? portalData.citedRefs : [];
       const citedRefsByKey = new Map(citedRefsArr.map(r => [r.key, r]));
-      const citedRefsMap = portalData.citedRefsMap || {};
       let activeRefBibtex = '';
 
       function addDetailRow(dl, label, value, isMono) {
@@ -2949,7 +3232,7 @@
           refModalDl.hidden = refModalDl.children.length === 0;
         }
 
-        activeRefBibtex = ref.bibtex || citedRefsMap[key] || '';
+        activeRefBibtex = ref.bibtex || '';
         if (refModalBibCode) refModalBibCode.textContent = activeRefBibtex;
         if (refModalBibDetails) refModalBibDetails.open = false;
 
@@ -3006,12 +3289,82 @@
         });
       });
 
-      // Compartilhar link canônico
+      // Compartilhar link canônico (ou abrir modal completo quando disponível em Agendada/Aprovado)
       const shareBtn = document.getElementById('shareBtn');
+      const shareDialog = document.getElementById('shareDialog');
+      const shareData = portalData && portalData.shareKit && portalData.shareKit.enabled ? portalData.shareKit : null;
+      const copyShareTextBtn = document.getElementById('copyShareTextBtn');
+      const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+      const nativeShareCardBtn = document.getElementById('nativeShareCardBtn');
+      const shareImgTabs = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-img-tab]')) : [];
+      const shareImgPanels = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-img-panel]')) : [];
+      const shareImgTablist = shareDialog ? shareDialog.querySelector('.share-media-section .doc-switcher[role="tablist"]') : null;
+      const shareTxtTabs = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-tab]')) : [];
+      const shareTxtPanels = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-panel]')) : [];
+      const shareTablist = shareDialog ? shareDialog.querySelector('.share-texts-section .doc-switcher[role="tablist"]') : null;
+      let activeShareImgTab = shareImgTabs[0] ? shareImgTabs[0].dataset.shareImgTab : 'post';
+      let activeShareTab = 'whatsapp';
+
+      function getCanonicalUrl() {
+        const canonical = document.querySelector('link[rel="canonical"]');
+        return canonical ? canonical.href : window.location.href.split('#')[0];
+      }
+
+      function setShareImgTab(tabKey) {
+        if (!shareImgTabs.length) return;
+        activeShareImgTab = tabKey;
+        const isOpen = Boolean(shareDialog && shareDialog.open);
+        shareImgTabs.forEach(btn => {
+          const selected = btn.dataset.shareImgTab === tabKey;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.setAttribute('tabindex', selected ? '0' : '-1');
+          if (selected && isOpen) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+        shareImgPanels.forEach(panel => {
+          const active = panel.dataset.shareImgPanel === tabKey;
+          panel.hidden = !active;
+        });
+      }
+
+      function setShareTab(tabKey) {
+        if (!shareTxtTabs.length) return;
+        activeShareTab = tabKey;
+        const isOpen = Boolean(shareDialog && shareDialog.open);
+        shareTxtTabs.forEach(btn => {
+          const selected = btn.dataset.shareTab === tabKey;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.setAttribute('tabindex', selected ? '0' : '-1');
+          if (selected && isOpen) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+        shareTxtPanels.forEach(panel => {
+          const active = panel.dataset.sharePanel === tabKey;
+          if (active) {
+            panel.removeAttribute('hidden');
+            panel.setAttribute('tabindex', '0');
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+            panel.removeAttribute('tabindex');
+          }
+        });
+        if (copyShareTextBtn) copyShareTextBtn.dataset.copyShare = tabKey;
+      }
+
+      function openShareDialog() {
+        if (!shareDialog) return;
+        if (typeof shareDialog.showModal === 'function') {
+          if (!shareDialog.open) shareDialog.showModal();
+        } else {
+          shareDialog.setAttribute('open', '');
+        }
+      }
+
       if (shareBtn) {
         shareBtn.addEventListener('click', async () => {
-          const canonical = document.querySelector('link[rel="canonical"]');
-          const url = canonical ? canonical.href : window.location.href.split('#')[0];
+          if (shareDialog && shareData) {
+            openShareDialog();
+            return;
+          }
+          const url = getCanonicalUrl();
           const titleEl = document.getElementById('titulo-trabalho');
           if (navigator.share) {
             try {
@@ -3025,10 +3378,60 @@
         });
       }
 
+      if (shareDialog && shareData) {
+        document.querySelectorAll('[data-open-share]').forEach(btn => {
+          btn.addEventListener('click', openShareDialog);
+        });
+
+        shareImgTabs.forEach(btn => {
+          btn.addEventListener('click', () => setShareImgTab(btn.dataset.shareImgTab));
+        });
+        wireTablistKeyboard(shareImgTablist, (tab) => setShareImgTab(tab.dataset.shareImgTab));
+
+        shareTxtTabs.forEach(btn => {
+          btn.addEventListener('click', () => setShareTab(btn.dataset.shareTab));
+        });
+        shareTxtPanels.forEach(panel => {
+          panel.addEventListener('beforematch', () => setShareTab(panel.dataset.sharePanel));
+        });
+        wireTablistKeyboard(shareTablist, (tab) => setShareTab(tab.dataset.shareTab));
+
+        if (copyShareTextBtn) {
+          copyShareTextBtn.addEventListener('click', () => {
+            const activePanel = shareTxtPanels.find(p => p.dataset.sharePanel === activeShareTab);
+            const activeBox = activePanel ? activePanel.querySelector('.share-text-box') : null;
+            const text = activeBox ? activeBox.textContent : '';
+            copyText(text, 'Texto pronto copiado!', copyShareTextBtn);
+          });
+        }
+
+        if (copyShareLinkBtn) {
+          copyShareLinkBtn.addEventListener('click', () => {
+            copyText(getCanonicalUrl(), 'Link oficial do TCC copiado!', copyShareLinkBtn);
+          });
+        }
+
+        if (nativeShareCardBtn && navigator.share) {
+          nativeShareCardBtn.hidden = false;
+          nativeShareCardBtn.addEventListener('click', async () => {
+            const storyBox = shareDialog.querySelector('[data-share-panel="story"] .share-text-box');
+            try {
+              await navigator.share({
+                title: document.title,
+                text: storyBox ? storyBox.textContent : '',
+                url: getCanonicalUrl()
+              });
+            } catch (err) {
+              if (err && err.name !== 'AbortError') showToast('Não foi possível abrir o compartilhamento nativo.');
+            }
+          });
+        }
+      }
+
       // Tecla ESC sai da tela cheia do leitor quando o modal não está aberto
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
-        if ((citeDialog && citeDialog.open) || (refDetailDialog && refDetailDialog.open)) return;
+        if ((citeDialog && citeDialog.open) || (refDetailDialog && refDetailDialog.open) || (shareDialog && shareDialog.open)) return;
         if (viewerCard && viewerCard.classList.contains('is-fullscreen')) {
           viewerCard.classList.remove('is-fullscreen');
           if (fullscreenBtn) fullscreenBtn.textContent = 'Tela cheia';
