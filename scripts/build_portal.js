@@ -913,16 +913,43 @@ function parseToc() {
   return items.length > 0 ? items : parseTocFallbackFromTex();
 }
 
-function readPdfMetrics(pdfPath) {
-  const stat = fs.statSync(pdfPath);
-  const sizeBytes = stat.size;
-  let pages = null;
+function countPdfPages(pdfPath) {
+  // 1. pdfinfo (Poppler — rápido e nativo no CI Linux e ambientes com Poppler)
+  try {
+    const info = spawnSync('pdfinfo', [pdfPath], { encoding: 'utf-8', timeout: 5000 });
+    if (info.status === 0 && info.stdout) {
+      const m = info.stdout.match(/^Pages:\s*(\d+)/m);
+      if (m) return parseInt(m[1], 10);
+    }
+  } catch (e) {}
+
+  // 2. Python + PyMuPDF (fitz) — lê PDFs com ObjStm/FlateDecode comprimidos
+  const pyCode = 'import sys, fitz; d = fitz.open(sys.argv[1]); print(len(d))';
+  for (const pyBin of ['python', 'python3']) {
+    try {
+      const res = spawnSync(pyBin, ['-c', pyCode, pdfPath], { encoding: 'utf-8', timeout: 8000 });
+      if (res.status === 0 && res.stdout) {
+        const n = parseInt(res.stdout.trim(), 10);
+        if (n > 0) return n;
+      }
+    } catch (e) {}
+  }
+
+  // 3. Fallback textual para PDFs sem object streams comprimidos
   try {
     const buf = fs.readFileSync(pdfPath);
     const latinText = buf.toString('latin1');
     const pageMarkers = latinText.match(/\/Type\s*\/Page(?![a-zA-Z])/g);
-    if (pageMarkers && pageMarkers.length > 0) pages = pageMarkers.length;
+    if (pageMarkers && pageMarkers.length > 0) return pageMarkers.length;
   } catch (e) {}
+
+  return null;
+}
+
+function readPdfMetrics(pdfPath) {
+  const stat = fs.statSync(pdfPath);
+  const sizeBytes = stat.size;
+  const pages = countPdfPages(pdfPath);
   const sizeFormatted = sizeBytes >= 1048576
     ? `${(sizeBytes / 1048576).toFixed(1)} MB`
     : `${Math.round(sizeBytes / 1024)} KB`;
@@ -987,7 +1014,22 @@ function parseSlidesStats() {
   for (const p of candidates) {
     if (fs.existsSync(p)) {
       const m = readPdfMetrics(p);
-      return { hasSlides: true, slidesPath: p, pages: m.pages || 1, sizeBytes: m.sizeBytes, sizeFormatted: m.sizeFormatted };
+      let pages = m.pages;
+      if (!pages) {
+        const logCandidates = [
+          path.join(slidesDir, 'build', 'apresentacao.log'),
+          path.join(slidesDir, 'apresentacao.log')
+        ];
+        for (const logPath of logCandidates) {
+          if (!fs.existsSync(logPath)) continue;
+          try {
+            const logContent = fs.readFileSync(logPath, 'utf-8');
+            const match = logContent.match(/Output written on [\s\S]*?\([\s\r\n]*([0-9]+)\s+pages?,\s*([0-9]+)\s+bytes\)/i);
+            if (match) { pages = parseInt(match[1], 10); break; }
+          } catch (e) {}
+        }
+      }
+      return { hasSlides: true, slidesPath: p, pages: pages || 1, sizeBytes: m.sizeBytes, sizeFormatted: m.sizeFormatted };
     }
   }
   return { hasSlides: false, slidesPath: null, pages: 0, sizeBytes: 0, sizeFormatted: '' };
@@ -1483,6 +1525,85 @@ function wrapTextLines(text, maxCharsPerLine, maxLines) {
 }
 
 /**
+ * Lê dimensões intrínsecas (width/height) de PNG em Node.js puro (cabeçalho IHDR)
+ * para emitir atributos explícitos nas tags <img> e evitar CLS.
+ */
+function readPngDimensions(filePath) {
+  try {
+    if (!filePath || !fs.existsSync(filePath)) return null;
+    const fd = fs.openSync(filePath, 'r');
+    const header = Buffer.alloc(24);
+    const bytesRead = fs.readSync(fd, header, 0, 24, 0);
+    fs.closeSync(fd);
+    if (bytesRead < 24) return null;
+    if (header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47) {
+      const width = header.readUInt32BE(16);
+      const height = header.readUInt32BE(20);
+      if (width > 0 && height > 0) return { width, height };
+    }
+  } catch (e) {}
+  return null;
+}
+
+/**
+ * Minificação conservadora do CSS inline apenas no HTML emitido em public/index.html
+ * (mantém web/template.html 100% legível e preserva calc(), media queries e strings).
+ */
+function minifyInlineCss(css) {
+  return String(css || '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\r?\n/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s*([{};,])\s*/g, '$1')
+    .replace(/;\}/g, '}')
+    .trim();
+}
+
+/**
+ * Gera versão compacta 68x68 (2x retina para 34x34) do ícone de marca em public/brand-icon.png
+ * mantendo public/favicon.png em 192x192 para Google Search / Apple Touch Icon.
+ */
+function generateBrandIcon(faviconSrcPath, outDir) {
+  if (!faviconSrcPath || !fs.existsSync(faviconSrcPath)) return 'favicon.png';
+  const destPath = path.join(outDir, 'brand-icon.png');
+  const b64 = fs.readFileSync(faviconSrcPath).toString('base64');
+  const wrapSvg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="68" height="68" viewBox="0 0 68 68"><image width="68" height="68" xlink:href="data:image/png;base64,${b64}"/></svg>`;
+
+  const pyCode = [
+    'import sys, fitz',
+    'data = sys.stdin.buffer.read()',
+    'doc = fitz.open(stream=data, filetype="svg")',
+    'pix = doc[0].get_pixmap(alpha=True)',
+    'pix.save(sys.argv[1])'
+  ].join('\n');
+  for (const pyBin of ['python', 'python3']) {
+    try {
+      const res = spawnSync(pyBin, ['-c', pyCode, destPath], {
+        input: wrapSvg,
+        encoding: 'utf-8',
+        timeout: 8000
+      });
+      if (res.status === 0 && fs.existsSync(destPath) && fs.statSync(destPath).size > 200) {
+        return 'brand-icon.png';
+      }
+    } catch (e) {}
+  }
+
+  try {
+    const res = spawnSync('rsvg-convert', ['-w', '68', '-h', '68', '-o', destPath], {
+      input: wrapSvg,
+      encoding: 'utf-8',
+      timeout: 8000
+    });
+    if (res.status === 0 && fs.existsSync(destPath) && fs.statSync(destPath).size > 200) {
+      return 'brand-icon.png';
+    }
+  } catch (e) {}
+
+  return 'favicon.png';
+}
+
+/**
  * Constrói SVG 1200x630 institucional personalizado (100% alinhado aos tokens do DESIGN.md).
  */
 function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
@@ -1503,27 +1624,30 @@ function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
   const badgeW = Math.round(badgeText.length * 10.6 + 46);
 
   const titleRaw = meta.titulo || 'Trabalho de Conclusão de Curso';
-  let fontSize = 48;
-  let maxChars = 28;
-  if (titleRaw.length > 100) { fontSize = 35; maxChars = 39; }
-  else if (titleRaw.length > 72) { fontSize = 40; maxChars = 35; }
-  else if (titleRaw.length > 52) { fontSize = 44; maxChars = 31; }
+  // Zona segura à esquerda do card do logo (x=86 até x~910, folga >= 34px antes de x=944)
+  let fontSize = 46;
+  let maxChars = 25;
+  if (titleRaw.length > 100) { fontSize = 33; maxChars = 36; }
+  else if (titleRaw.length > 72) { fontSize = 38; maxChars = 32; }
+  else if (titleRaw.length > 52) { fontSize = 42; maxChars = 28; }
 
   const titleLines = wrapTextLines(titleRaw, maxChars, 4);
   const lineHeight = Math.round(fontSize * 1.18);
-  const startY = titleLines.length <= 2 ? 248 : 222;
+  const startY = titleLines.length <= 2 ? 248 : (titleLines.length === 4 ? 210 : 222);
   const titleSvg = titleLines
     .map((line, i) => `<text x="86" y="${startY + i * lineHeight}" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
     .join('\n  ');
 
-  const dividerY = Math.min(430, startY + (titleLines.length - 1) * lineHeight + 34);
+  const dividerY = Math.min(426, startY + (titleLines.length - 1) * lineHeight + 34);
   const authorY = dividerY + 46;
   const advisorY = authorY + 34;
 
   const instLine = `${meta.instituicaoSigla} · ${meta.campusNome} · ${meta.cursoNome}`;
+  const pagesLabel = `${stats.pages} ${stats.pages === 1 ? 'pág' : 'págs'}`;
+  const slidesLabel = `${slides.pages} ${slides.pages === 1 ? 'slide' : 'slides'}`;
   const metricsRight = slides.hasSlides
-    ? `${stats.pages} págs · ${slides.pages} slides · ${meta.data}`
-    : `${stats.pages} págs · ${meta.data}`;
+    ? `${pagesLabel} · ${slidesLabel} · ${meta.data}`
+    : `${pagesLabel} · ${meta.data}`;
   const footerLeft = `${meta.local} · ${meta.instituicaoSigla}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
@@ -1686,9 +1810,12 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null
     hasPart.push({
       '@type': 'PresentationDigitalDocument',
       name: `Slides da Defesa — ${meta.titulo}`,
-      encodingFormat: 'application/pdf',
-      contentUrl: `${repo.pagesUrl}apresentacao.pdf`,
-      numberOfPages: slides.pages
+      url: `${repo.pagesUrl}apresentacao.pdf`,
+      encoding: {
+        '@type': 'MediaObject',
+        encodingFormat: 'application/pdf',
+        contentUrl: `${repo.pagesUrl}apresentacao.pdf`
+      }
     });
   }
   for (const art of meta.artefatos || []) {
@@ -1715,6 +1842,25 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null
     };
   });
 
+  const contributors = [];
+  if (meta.orientador) {
+    contributors.push({
+      '@type': 'Person',
+      name: meta.orientador,
+      jobTitle: advisorMember ? advisorMember.rotuloPapel : (meta.rotuloOrientador || 'Orientador'),
+      ...(advisorSameAs.length > 0 ? { sameAs: advisorSameAs } : {})
+    });
+  }
+  for (const m of otherMembers) {
+    const sameAs = [m.lattes, m.orcid, m.scholar].map(sanitizeHttpUrl).filter(Boolean);
+    contributors.push({
+      '@type': 'Person',
+      name: m.nome,
+      jobTitle: m.rotuloPapel,
+      ...(sameAs.length > 0 ? { sameAs } : {})
+    });
+  }
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Thesis',
@@ -1729,30 +1875,12 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null
       name: meta.autor,
       ...(authorSameAs.length > 0 ? { sameAs: authorSameAs } : {})
     },
-    ...(meta.orientador ? {
-      advisor: {
-        '@type': 'Person',
-        name: meta.orientador,
-        ...(advisorSameAs.length > 0 ? { sameAs: advisorSameAs } : {})
-      }
-    } : {}),
-    ...(otherMembers.length > 0 ? {
-      contributor: otherMembers.map(m => {
-        const sameAs = [m.lattes, m.orcid, m.scholar].map(sanitizeHttpUrl).filter(Boolean);
-        return {
-          '@type': 'Person',
-          name: m.nome,
-          jobTitle: m.rotuloPapel,
-          ...(sameAs.length > 0 ? { sameAs } : {})
-        };
-      })
-    } : {}),
+    ...(contributors.length > 0 ? { contributor: contributors } : {}),
     sourceOrganization: {
       '@type': 'CollegeOrUniversity',
       name: `${meta.instituicaoNome} – ${meta.campusNome}`,
       logo: `${repo.pagesUrl}logo_ifs.png`
     },
-    ...(stats && stats.pages > 0 ? { numberOfPages: stats.pages } : {}),
     ...(words && words.textualWords > 0 ? { wordCount: words.textualWords } : {}),
     ...(preTextuais.resumo ? { abstract: preTextuais.resumo } : {}),
     ...(combinedKeywords.length > 0 ? { keywords: combinedKeywords.join(', ') } : {}),
@@ -2216,7 +2344,6 @@ function writeDiscoveryFiles(outDir, repo, slides, ogResult, extra = null) {
 
   const sitemapXml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<!-- Gerado por Template TCC IFS (LaTeX) — https://github.com/JGustavoCN/template-tcc-ifs-latex -->',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ...urls.map(u => {
       const imageBlock = u.imageLoc
@@ -2312,8 +2439,10 @@ function buildPortal(options = {}) {
   }
 
   const faviconPath = path.join(assetsDir, 'favicon.png');
+  let brandIconFile = 'favicon.png';
   if (fs.existsSync(faviconPath)) {
     try { fs.copyFileSync(faviconPath, path.join(outputDir, 'favicon.png')); } catch (e) {}
+    brandIconFile = generateBrandIcon(faviconPath, outputDir);
   }
 
   const ogResult = generateOgCover(outputDir, meta, stats, slides);
@@ -2390,8 +2519,10 @@ function buildPortal(options = {}) {
     ? `<li class="metric-pill"><strong>${slides.pages}</strong> slides de defesa</li>`
     : '';
 
+  const heroLogoDims = logos.heroLogoFile ? readPngDimensions(path.join(outputDir, logos.heroLogoFile)) : null;
+  const heroLogoDimAttrs = heroLogoDims ? ` width="${heroLogoDims.width}" height="${heroLogoDims.height}"` : '';
   const heroInstitutionLogoHtml = logos.heroLogoFile
-    ? `<span class="hero-inst-logo-wrap"><img src="${escapeHtmlAttr(logos.heroLogoFile)}" alt="Identidade visual ${escapeHtmlAttr(meta.instituicaoNome)}" class="hero-inst-logo${logos.hasHorizontal ? ' is-horizontal' : ''}" loading="eager"></span>`
+    ? `<span class="hero-inst-logo-wrap"><img src="${escapeHtmlAttr(logos.heroLogoFile)}" alt="Identidade visual ${escapeHtmlAttr(meta.instituicaoNome)}" class="hero-inst-logo${logos.hasHorizontal ? ' is-horizontal' : ''}"${heroLogoDimAttrs} loading="eager" decoding="async"></span>`
     : '';
 
   const tocNavigableCount = toc.filter(it => it.type !== 'part').length;
@@ -2415,6 +2546,8 @@ function buildPortal(options = {}) {
   const citeAbntHtml = escapeHtml(citation.abnt);
 
   templateHtml = templateHtml
+    .replace(/<style>([\s\S]*?)<\/style>/, (_, css) => `<style>${minifyInlineCss(css)}</style>`)
+    .replace(/\{\{BRAND_ICON_FILE\}\}/g, () => brandIconFile)
     .replace('  <!-- {{GOOGLE_VERIFICATION_META}} -->\n', () => (googleVerificationMeta ? `  ${googleVerificationMeta}\n` : ''))
     .replace('<!-- {{GOOGLE_VERIFICATION_META}} -->', () => googleVerificationMeta)
     .replace('<!-- {{ACADEMIC_SEO_META}} -->', () => academicSeo)
