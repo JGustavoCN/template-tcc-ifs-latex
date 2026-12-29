@@ -21,13 +21,15 @@
   .\make.bat slides-check --strict
   .\make.bat portal
   ```
-- [ ] **Executar auditoria estrita completa sem erros nem avisos:**
+- [ ] **Executar auditoria estrita completa (LaTeX + Referências + Retratações) sem erros nem avisos:**
   ```bash
   .\make.bat check --strict --floats
+  .\make.bat check-refs --strict --md
   ```
   - [ ] `Total de Erros: 0` e `Total de Avisos: 0` (incluindo `Overfull \hbox`, `Float Drift` e geometria do PDF).
+  - [ ] `make check-refs`: nenhum `DOI_NOT_FOUND`, `DOI_MISMATCH`, `RETRACTED` ou `EXPRESSION_OF_CONCERN` não tratado (fontes nacionais/leis sem DOI ficam `UNVERIFIABLE` com `exit 0`).
   - [ ] [`src/pre-textuais/siglas.tex`](./src/pre-textuais/siglas.tex) em ordem alfabética, sem siglas ausentes/órfãs e com 1ª ocorrência por extenso.
-  - [ ] **Declaração de Uso de IA (final da Metodologia em [`src/capitulos/03-metodologia.tex`](./src/capitulos/03-metodologia.tex) ou alternativa em tabela em [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex)):** preenchida com ferramentas/modelos e versões reais (ou substituída pela Declaração Negativa se não houve uso relevante de IA), sem *placeholders*; conferir eventuais atualizações da **Resolução CNE/CP nº 1/2026** e normas do IFS/PPC ([síntese](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md)).
+  - [ ] **Declaração de Uso de IA + Auditoria dos 7 Modos de Falha de IA** (final da Metodologia em [`src/capitulos/03-metodologia.tex`](./src/capitulos/03-metodologia.tex) ou tabela em [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex)): preenchida com ferramentas/modelos e versões reais (ou Declaração Negativa), sem *placeholders*, com os **7 modos de falha** conferidos ([protocolo](./.agents/skills/entrega_tcc/references/modos-falha-ia-e-pos-banca.md)) e conformidade verificada com a **Resolução CNE/CP nº 1/2026** ([síntese](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md)).
   - [ ] [`src/referencias.bib`](./src/referencias.bib) em conformidade com a **ABNT NBR 10520:2023** (`(Silva, 2026)`, `(Brasil, 2024)` no texto; `SILVA,`, `BRASIL.` nas Referências; siglas como `(IBGE, 2022)` / `(IFS, 2024)`).
   - [ ] Quadros (`\begin{quadro}`, bordas fechadas) e Tabelas (`\begin{table}`, `booktabs`) devidamente separados, com `\caption`, `\fonte` e `\autoref{...}`.
 - [ ] **Conferir Portal Web 2.0 (`public/`):** toggle `Monografia | Slides`, Resumo/Abstract, cards da Banca (sem dados privados!) e botão **Citar este Trabalho**.
@@ -46,7 +48,7 @@
   ```
 - [ ] **Preparar a apresentação oral (15 a 20 minutos — Art. 18, IV):**
   - [ ] Validar layout, `\slidefonte{...}`, `\note{...}` e orçamento de tempo com a skill `slide_deck_workflow` (`.\make.bat slides-check --strict` e `.\make.bat slides-roteiro`, gerando `slides/build/roteiro-fala.md`).
-  - [ ] Treinar perguntas com a skill `banca_intelligence` (`auditar-slides`, `simular-banca`, `testar-narrativa`).
+  - [ ] Treinar perguntas com a skill `banca_intelligence` (`auditar-slides`, `advogado-do-diabo`, `simular-banca`, `testar-narrativa` — com protocolo anti-bajulação em `references/protocolo-adversarial.md`).
   - [ ] Ter **Plano B** (vídeo curto gravado sem áudio embutido) fora do PDF caso haja falha de rede ou demonstração.
   - [ ] Lembrar que **apresentação oral é condição obrigatória para avaliação escrita** (Art. 20, § 4º) e média mínima é **6,0** (Art. 19, III).
 
@@ -54,7 +56,7 @@
 
 ## 🛠️ Fase 3 — Pós-Defesa: Correções da Banca e Ficha Catalográfica
 
-- [ ] **Registrar todas as correções solicitadas na Ata (Apêndice 4 ou 5).**
+- [ ] **Registrar todas as correções solicitadas na Ata (Apêndice 4 ou 5) e preencher a Matriz de Rastreabilidade Pós-Banca** (`docs/banca/privado/matriz-pos-banca.md`, modelo em [`modos-falha-ia-e-pos-banca.md`](./.agents/skills/entrega_tcc/references/modos-falha-ia-e-pos-banca.md): Ata → Obrigatoriedade → Triagem do autor → Arquivo/Seção → Verificação pelo diff real).
 - [ ] **Prazo em aprovação com restrições (Art. 19, V):** concluir os ajustes e submeter ao(à) orientador(a) em até **1 (uma) semana**.
 - [ ] **Gerar relatório visual de revisão para o(a) orientador(a):**
   ```bash
@@ -63,7 +65,7 @@
 - [ ] **Atualizar `\dataaprovacao{...}` e `\defesastatus{Aprovado}`** em [`src/metadados.tex`](./src/metadados.tex).
 - [ ] **Obter o Termo de Aprovação assinado** (Apêndice 6 com coorientador ou Apêndice 7 sem coorientador — Art. 13, III).
 - [ ] **Solicitar a Ficha Catalográfica à Biblioteca do campus** (Art. 13, IV e Art. 22, § 1º), salvar em `src/figuras/ficha-catalografica.pdf` e descomentar `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em [`src/main.tex`](./src/main.tex).
-- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`.**
+- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat check-refs --strict`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`.**
 
 ---
 

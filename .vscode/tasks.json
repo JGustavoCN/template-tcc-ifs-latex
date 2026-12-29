@@ -162,6 +162,28 @@
             }
         },
         {
+            "label": "Auditar Referências e DOIs (check-refs)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["check-refs"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["check-refs"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["check-refs"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["check-refs"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
             "label": "Build Slides da Banca (Beamer 16:9)",
             "type": "shell",
             "command": ".\\make.bat",

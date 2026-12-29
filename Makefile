@@ -5,6 +5,7 @@ ifeq ($(OS),Windows_NT)
   SET_LOG_WIDTH = set max_print_line=10000 &&
   RM_SAVE_ERR = del /q "$(SRC_DIR)\$(BUILD_DIR)\*-SAVE-ERROR" $(DEVNUL) || true
   RM_PREVIEWS = if exist "$(SRC_DIR)\$(BUILD_DIR)\previews" rmdir /s /q "$(SRC_DIR)\$(BUILD_DIR)\previews" $(DEVNUL) || true
+  RM_CHECK_REFS = (if exist "$(SRC_DIR)\$(BUILD_DIR)\.check-refs-cache.json" del /q "$(SRC_DIR)\$(BUILD_DIR)\.check-refs-cache.json" $(DEVNUL)) & (if exist "$(SRC_DIR)\$(BUILD_DIR)\check-refs-report.md" del /q "$(SRC_DIR)\$(BUILD_DIR)\check-refs-report.md" $(DEVNUL)) || true
   RM_SLIDES_SAVE_ERR = del /q "$(SLIDES_DIR)\$(BUILD_DIR)\*-SAVE-ERROR" $(DEVNUL) || true
   RM_SLIDES_PREVIEWS = if exist "$(SLIDES_DIR)\$(BUILD_DIR)\previews" rmdir /s /q "$(SLIDES_DIR)\$(BUILD_DIR)\previews" $(DEVNUL) || true
   RM_SLIDES_ROTEIRO = if exist "$(SLIDES_DIR)\$(BUILD_DIR)\roteiro-fala.md" del /q "$(SLIDES_DIR)\$(BUILD_DIR)\roteiro-fala.md" $(DEVNUL) || true
@@ -14,6 +15,7 @@ else
   SET_LOG_WIDTH = max_print_line=10000
   RM_SAVE_ERR = rm -f "$(SRC_DIR)/$(BUILD_DIR)"/*-SAVE-ERROR $(DEVNUL) || true
   RM_PREVIEWS = rm -rf "$(SRC_DIR)/$(BUILD_DIR)/previews" $(DEVNUL) || true
+  RM_CHECK_REFS = rm -f "$(SRC_DIR)/$(BUILD_DIR)/.check-refs-cache.json" "$(SRC_DIR)/$(BUILD_DIR)/check-refs-report.md" $(DEVNUL) || true
   RM_SLIDES_SAVE_ERR = rm -f "$(SLIDES_DIR)/$(BUILD_DIR)"/*-SAVE-ERROR $(DEVNUL) || true
   RM_SLIDES_PREVIEWS = rm -rf "$(SLIDES_DIR)/$(BUILD_DIR)/previews" $(DEVNUL) || true
   RM_SLIDES_ROTEIRO = rm -f "$(SLIDES_DIR)/$(BUILD_DIR)/roteiro-fala.md" $(DEVNUL) || true
@@ -41,7 +43,7 @@ SLIDES_CLEAN_CMD = latexmk -c -outdir=$(BUILD_DIR) -cd $(SLIDES_DIR)/$(SLIDES_FI
 SLIDES_CLEAN_ALL_CMD = latexmk -C -outdir=$(BUILD_DIR) -cd $(SLIDES_DIR)/$(SLIDES_FILE)
 
 # Targets principais
-.PHONY: all build figures check verify doctor preview slides slides-check slides-roteiro slides-clean slides-cleanall slides-all portal diff add-ref init banca update clean cleanall help check-node
+.PHONY: all build figures check check-refs verify doctor preview slides slides-check slides-roteiro slides-clean slides-cleanall slides-all portal diff add-ref init banca update clean cleanall help check-node
 
 all: figures build clean
 
@@ -68,6 +70,9 @@ $(FIGURES_DIR)/diagramas/%.pdf: $(FIGURES_DIR)/diagramas/%.mmd
 
 check:
 	@node scripts/check.js $(ARGS)
+
+check-refs:
+	@node scripts/check_refs.js $(ARGS)
 
 verify: check
 
@@ -144,6 +149,7 @@ cleanall:
 	@-$(CLEAN_ALL_CMD)
 	@-$(RM_SAVE_ERR)
 	@-$(RM_PREVIEWS)
+	@-$(RM_CHECK_REFS)
 	@echo "Limpeza total concluída."
 
 help:
@@ -151,6 +157,7 @@ help:
 	@echo "  make build           - Compila o projeto LaTeX gerando o PDF final de forma enxuta."
 	@echo "  make figures         - Compila os diagramas Mermaid (.mmd) em PDF na pasta src/figuras/."
 	@echo "  make check           - Executa o diagnóstico de build, layout, geometria do PDF e ABNT."
+	@echo "  make check-refs      - Audita existência real, DOIs e retratações em src/referencias.bib (--strict / --md)."
 	@echo "  make doctor          - Verifica todas as dependências (LaTeX, Biber, Perl, Node, Poppler, Beamer)."
 	@echo "  make preview         - Renderiza páginas do PDF em PNG (ex: make preview PAGES=14-16 ou ARGS=--issues)."
 	@echo "  make slides          - Compila os slides Beamer da banca em slides/build/apresentacao.pdf."

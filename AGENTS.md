@@ -37,7 +37,7 @@ O arquivo [`src/referencias.bib`](file:///c:/Projetos/latex/template-tcc-ifs-lat
 1. **Ações Autônomas (NÃO precisam de permissão prévia):**
    - Compilar LaTeX (`make build`, `make all`, `make slides`, `make slides-all`, `make portal`).
    - Compilar diagramas Mermaid em PDF vetorial (`make figures`).
-   - Rodar diagnósticos e roteiro (`make check`, `make check --strict`, `make slides-check`, `make slides-check --strict`, `make slides-roteiro`, `make doctor`, `node scripts/check.js --json`, `node scripts/check_slides.js --json`).
+   - Rodar diagnósticos e roteiro (`make check`, `make check --strict`, `make check-refs`, `make check-refs --strict`, `make slides-check`, `make slides-check --strict`, `make slides-roteiro`, `make doctor`, `node scripts/check.js --json`, `node scripts/check_refs.js --json`, `node scripts/check_slides.js --json`).
    - Limpar artefatos temporários (`make clean`, `make slides-clean`).
    - Corrigir erros de sintaxe LaTeX que quebrem a compilação e inspecionar arquivos.
 2. **Ações Restritas (EXIGEM aprovação explícita antes de executar):**
@@ -60,6 +60,7 @@ Sempre utilize o Makefile (ou `make.bat` no Windows). **Nunca execute `pdflatex 
 | `.\make.bat build` | `make build` | Compilação enxuta do PDF (`src/build/main.pdf`). |
 | `.\make.bat figures` | `make figures` | Converte `.mmd` em `src/figuras/` e `src/figuras/diagramas/` para PDF vetorial recortado. |
 | `.\make.bat check` / `--strict` | `make check` / `ARGS="--strict"` | Auditoria completa: erros, layout, geometria PDF, `Float Drift`, siglas (`src/pre-textuais/siglas.tex`), NBR 10520:2023 (`.bib`) e sincronia. |
+| `.\make.bat check-refs` / `--strict` | `make check-refs` / `ARGS="--strict"` | Auditoria online determinística de `src/referencias.bib` (CrossRef/OpenAlex/DataCite/arXiv + Oasisbr/BDTD IBICT + `doiRA` + Semantic Scholar via `S2_API_KEY`): DOIs, metadados, retratações, preprints e `--md`. |
 | `.\make.bat doctor` | `make doctor` | Verifica dependências (LaTeX, Biber, Perl, Node, Git, Poppler, Ghostscript, Beamer, PyMuPDF). |
 | `.\make.bat preview <pag>` | `make preview PAGES=<pag>` | Renderiza páginas do PDF em PNG (`src/build/previews/`) — suporta intervalos e `--issues`. |
 | `.\make.bat slides` | `make slides` | Compila slides Beamer 16:9 (`slides/apresentacao.tex`) consumindo `src/metadados.tex`, `.bib` e figuras. |
@@ -97,7 +98,7 @@ Este repositório funciona **100% localmente**, mas integra-se nativamente ao **
 - **Área Restrita (Template):** `src/config.tex`, `slides/tema-ifs.sty`.
 
 **Skills agrupadas por etapa:**
-1. **Ciclo do TCC e Defesa:** `setup_tcc` (configuração guiada inicial), `projeto_tcc` (TCC 1 + Cronograma), `entrega_tcc` (TCC 2 + RIFS), `slide_deck_workflow` (Slides 16:9 + `\slidefonte` + `\note`/roteiro), `banca_intelligence` (OpenAlex/Lattes/Sync/Simulador de Arguição).
-2. **Escrita, Pesquisa e Revisão:** `academic_writing_style` (roteado para `docs/guias/`), `bibliographic_research` (NBR 10520:2023), `change_review` (Antes vs. Depois), `iteration_report`.
+1. **Ciclo do TCC e Defesa:** `setup_tcc` (configuração guiada inicial), `projeto_tcc` (TCC 1 + Cronograma), `entrega_tcc` (TCC 2 + 7 Modos de Falha de IA + Matriz Pós-Banca + RIFS), `slide_deck_workflow` (Slides 16:9 + `\slidefonte` + `\note`/roteiro), `banca_intelligence` (OpenAlex/Lattes/Sync + `advogado-do-diabo` anti-bajulação + Simulador de Arguição).
+2. **Escrita, Pesquisa e Revisão:** `academic_writing_style` (roteado para `docs/guias/` + diagnóstico pt-BR e calibração de voz), `bibliographic_research` (NBR 10520:2023 + `make check-refs` + fidelidade claim↔fonte), `change_review` (Antes vs. Depois + triagem explícita), `iteration_report`.
 3. **Engenharia, Build e Segurança:** `makefile_usage`, `error_triage`, `architecture_guardian`, `autonomy_rules`, `template_updater`.
 4. **Ponte Google Docs ↔ LaTeX (MCP opcional):** `mcp_gdocs_guide`, `health_check`, `sync_latex_to_gdocs`, `sync_gdocs_to_latex`, `tcc_bridge_workflow`.

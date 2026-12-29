@@ -42,7 +42,16 @@ Garantir que a redação do TCC seja clara, objetiva, moderna e direta, alinhada
   - *Experimento Científico (Avaliação Quantitativa):* uso exclusivo de um *dataset* de arquétipos/personas fictícias (*mockados*) para garantir a LGPD, a reprodutibilidade e a isenção do teste.
 - **Status das Simulações:** Deixar cristalino no texto o momento de execução dos testes (distinguindo o que foi testado preliminarmente no TCC I do que será executado sistematicamente no TCC II).
 
-### 5. Roteamento para os Guias Metodológicos (`docs/guias/` e `docs/normas/`)
+### 5. Diagnóstico de Qualidade de Escrita (pt-BR) e Calibração de Voz Autoral
+Antes de revisões estilísticas extensas ou de encerrar um capítulo, consulte o protocolo completo em [`references/diagnostico-escrita-academica.md`](./references/diagnostico-escrita-academica.md), que cobre:
+- **Vocabulário inflado, vago ou clichês** (com regra de exceção para terminologia técnica consolidada da Computação/SI);
+- **Pontuação, aberturas de enchimento (*throat-clearing*) e metacomentários vazios** (preservando o parágrafo de organização estrutural da Introdução);
+- **6 padrões estruturais críticos:** compulsão pela regra de três, parágrafos inchados ou sem função argumentativa, relações lógicas não declaradas, ciclagem artificial de sinônimos, excesso de contrastes binários e estrutura espelhada mecânica;
+- **Ritmo frasal por seção** e **calibração opcional da voz autoral** a partir de 2–3 textos anteriores do estudante.
+
+> **Fronteira obrigatória:** este diagnóstico busca precisão, clareza e rigor científico — **NÃO** atua como "humanizador" nem visa burlar detectores de IA (ver Resolução CNE/CP nº 1/2026, Art. 41, X). As heurísticas são consultivas e subordinadas às normas ABNT, às evidências do trabalho e à autoria do estudante.
+
+### 6. Roteamento para os Guias Metodológicos (`docs/guias/` e `docs/normas/`)
 Antes de orientar ou revisar qualquer seção estrutural do TCC, consulte o guia correspondente:
 | Seção / Tema | Guia Oficial no Repositório |
 | :--- | :--- |

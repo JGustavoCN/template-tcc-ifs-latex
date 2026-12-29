@@ -14,6 +14,7 @@ Garantir que a compilação do TCC seja feita de forma determinística e automat
 - **Compilar o TCC em LaTeX (enxuto):** `make build` (ou `.\make.bat build` no Windows).
 - **Compilar diagramas Mermaid em PDF:** `make figures` (ou `.\make.bat figures`).
 - **Diagnóstico inteligente & Auditoria ABNT (siglas, NBR 10520:2023, sincronia):** `make check` (ou `.\make.bat check --strict`).
+- **Auditoria online de referências, DOIs e retratações (CrossRef/OpenAlex/DataCite/arXiv + S2 opcional):** `make check-refs` / `make check-refs ARGS="--strict --md"` (ou `.\make.bat check-refs --strict --md`).
 - **Diagnóstico de dependências do ambiente:** `make doctor` (ou `.\make.bat doctor`).
 - **Prévia visual de páginas em PNG (monografia ou `--slides`):** `make preview PAGES=14` / `make preview ARGS="--issues"` (ou `.\make.bat preview 14` / `--slides`).
 - **Comparativo word-diff por seção e relatório HTML/MD:** `make diff` (ou `.\make.bat diff --html`).

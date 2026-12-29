@@ -37,6 +37,7 @@ if (Test-Tool "node") {
     Write-Host "   - Assistente inicial do projeto (make init)"
     Write-Host "   - Diagnostico de dependencias (make doctor)"
     Write-Host "   - Auditoria ABNT e geometrica do PDF (make check)"
+    Write-Host "   - Auditoria de referencias, DOIs e retratacoes (make check-refs)"
     Write-Host "   - Auditoria e roteiro de fala dos slides (make slides-check, make slides-roteiro)"
     Write-Host "   - Ecossistema da banca e atualizacao segura (make banca, make update)"
     Write-Host "   - Previa visual em PNG (make preview), Mermaid (make figures), Portal, Diff e DOI"
