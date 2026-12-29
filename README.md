@@ -16,7 +16,7 @@ Além do suporte à compilação local ou conteinerizada, o grande diferencial d
 - **Ecossistema da Banca (`make banca`):** pesquisa pública via OpenAlex/ORCID/CrossRef + ingestão local de Lattes (XML/HTML/PDF em `docs/banca/lattes/`), sincronia para `src/metadados.tex`, cruzamento com `.bib` e separação rígida entre dados públicos (`banca.json`) e notas privadas (`docs/banca/privado/`).
 - **Siglas & ABNT NBR 10520:2023:** lista desacoplada em `src/pre-textuais/siglas.tex` com auditoria automática (ordem A–Z, ausentes, órfãs e 1ª ocorrência por extenso) + detector de `author` em caixa alta indevida no `.bib` (`BRASIL` vs. `Brasil`, poupando siglas reais como `IBGE`/`IFS`). Use `--strict` para bloquear no CI se desejar.
 - **Portal Web 2.0 (GitHub Pages):** página editorial SSR com `<h1>`, alternador **Monografia | Slides**, **Resumo/Abstract**, cards da **Banca** (Lattes/ORCID), **Artefatos**, `favicon.png` (`192×192`), `og-cover.png` (`1200×630`) dinâmico, `robots.txt`, `sitemap.xml` e SEO Google Scholar (`citation_*` + JSON-LD `Thesis`).
-- **Declaração de Uso de IA (Resolução CNE/CP nº 1/2026):** modelo modular em [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex) (Zona 3), síntese normativa e PDF oficial em [`docs/normas/`](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md), com distinção entre automação convencional e agentes/LLMs + opção de declaração negativa.
+- **Declaração de Uso de IA (Resolução CNE/CP nº 1/2026):** dois parágrafos adaptáveis no final da **Metodologia** ([`src/capitulos/03-metodologia.tex`](./src/capitulos/03-metodologia.tex)) com opção negativa comentada, além de alternativa detalhada com tabela em [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex) (Zona 3) e síntese normativa/PDF oficial em [`docs/normas/`](./docs/normas/resolucao-cne-cp-1-2026-ia-educacao.md).
 - **CI/CD Limpo:** GitHub Pages atualiza a cada `push` na `main`; **Releases** são criadas **apenas em tags semânticas** (`v*` ou `marco/*`), anexando `main.pdf`, `apresentacao.pdf` e ZIP do Overleaf.
 
 ### 🚀 Começando seu TCC em 2 Minutos
@@ -27,13 +27,26 @@ Além do suporte à compilação local ou conteinerizada, o grande diferencial d
    .\make.bat init     # Windows
    make init           # Linux / macOS
    ```
-   Ele configura `src/metadados.tex` (TCC 1 ou TCC 2) e pode gerar automaticamente o **`README.md` do seu TCC** a partir de [`README.tcc-example.md`](./README.tcc-example.md).
+   Ele configura `src/metadados.tex` (TCC 1 ou TCC 2, incluindo Lattes/ORCID/site opcionais) e pode gerar automaticamente o **`README.md` do seu TCC** a partir de [`README.tcc-example.md`](./README.tcc-example.md).
+
+### ⚙️ Guia Rápido de Personalização (O que configurar e onde)
+
+| Recurso | Onde configurar | Como aplicar |
+| :--- | :--- | :--- |
+| **Fase (TCC 1/2), título, autor, Lattes, ORCID e site** | [`src/metadados.tex`](./src/metadados.tex) | Rode `.\make.bat init` (ou peça à IA via skill **`setup_tcc`**). Campos vazios ficam ocultos no Portal. |
+| **Banca (Lattes, ORCID, Google Scholar e áreas)** | [`src/metadados.tex`](./src/metadados.tex) / `docs/banca/banca.json` | `.\make.bat banca init`, `fetch` / `import-lattes` e `sync`. Notas privadas ficam só em `docs/banca/privado/`. |
+| **Links de artefatos públicos no Portal** | `\linkartefato[tipo]{Rótulo}{URL}` em [`src/metadados.tex`](./src/metadados.tex) | Tipos: `software`, `demo`, `dataset`, `registro`, `docs`, `outro` (ignorados no PDF LaTeX). |
+| **Logos e Favicon** | [`assets/logo-template.svg`](./assets/logo-template.svg) e `src/logo_ifs.png` | `node scripts/build_portal.js --sync-assets` regenera `web/favicon.png` e `assets/readme-banner.png`. |
+| **Capa Open Graph (`1200×630`)** | Automática ou `web/og-cover.png` | Gerada no `.\make.bat portal` com título/autor/campus (ou salve override manual em `web/og-cover.png`). |
+| **URL canônica / Domínio próprio** | `web/CNAME` ou variável `PAGES_URL` | `robots.txt` e `sitemap.xml` usam automaticamente a URL definida no GitHub Actions ou em `web/CNAME`. |
+| **Declaração de Uso de IA (CNE/CP nº 1/2026)** | [`src/capitulos/03-metodologia.tex`](./src/capitulos/03-metodologia.tex) *(padrão)* ou [`src/pre-textuais/declaracao-ia.tex`](./src/pre-textuais/declaracao-ia.tex) | Padrão enxuto de 2 parágrafos na Metodologia; descomente `\input{pre-textuais/declaracao-ia}` em `src/main.tex` se precisar de tabela dedicada. |
+| **Cabeçalho das páginas textuais** | [`src/config.tex`](./src/config.tex) | Padrão clássico `abntheadings` (itálico + linha + número). Para modo minimalista (só número), descomente `\aliaspagestyle{abntheadings}{simple}`. |
 
 ---
 
 ## 🤖 Skills do Agente e Diretrizes de Autonomia
 
-Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **18 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `projeto_tcc`, `entrega_tcc`, `slide_deck_workflow`, `banca_intelligence`, `academic_writing_style` (roteado para os 10 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
+Para fazer toda a orquestração do MCP e dos fluxos do TCC funcionar de forma integrada, o repositório conta com **19 skills modulares** em [`.agents/skills/`](./.agents/skills/) — incluindo `setup_tcc` (entrevista guiada de configuração inicial), `projeto_tcc`, `entrega_tcc`, `slide_deck_workflow`, `banca_intelligence`, `academic_writing_style` (roteado para os 10 guias Lakatos/Severino em [`docs/guias/`](./docs/guias/) e [`docs/normas/in-06-2024-e-projeto-ifs.md`](./docs/normas/in-06-2024-e-projeto-ifs.md)), `bibliographic_research` (NBR 10520:2023), *TCC-Bridge Workflow* e *Triagem de Erros*.
 
 As diretrizes completas de autonomia, comandos de compilação e normas de pesquisa estão detalhadas em [`AGENTS.md`](./AGENTS.md).
 

@@ -48,7 +48,8 @@ O uso deste *template* se divide em **duas camadas distintas** perante o Anexo I
 
 ## 4. Integração com o Fluxo do Template
 
-- **Modelo pronto e editável (Zona 3 Sagrada):** [`src/pre-textuais/declaracao-ia.tex`](../../src/pre-textuais/declaracao-ia.tex) (fora de `createIfMissing`, preservado por `make update`).
+- **Padrão enxuto ativo (2 parágrafos na Metodologia):** [`src/capitulos/03-metodologia.tex`](../../src/capitulos/03-metodologia.tex) (alinhado à transparência metodológica do Art. 28, com opção negativa comentada).
+- **Alternativa detalhada com tabela (página dedicada, Zona 3 Sagrada):** [`src/pre-textuais/declaracao-ia.tex`](../../src/pre-textuais/declaracao-ia.tex) (opcional e comentada em `src/main.tex`, fora de `createIfMissing`, preservada por `make update`).
 - **Norma complementar do IFS:** [`in-06-2024-e-projeto-ifs.md`](./in-06-2024-e-projeto-ifs.md).
 - **Checklist operacional:** [`CHECKLIST_DEFESA.md`](../../CHECKLIST_DEFESA.md).
 - **Skills integradas:** `projeto_tcc` (TCC 1), `entrega_tcc` (TCC 2) e `banca_intelligence`.

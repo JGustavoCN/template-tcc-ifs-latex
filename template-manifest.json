@@ -1,7 +1,7 @@
 {
   "name": "template-tcc-ifs-latex",
   "version": "3.0.0",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-28",
   "officialRepo": "https://github.com/JGustavoCN/template-tcc-ifs-latex.git",
   "defaultBranch": "main",
   "zones": {
@@ -62,6 +62,7 @@
         ".agents/skills/makefile_usage/SKILL.md",
         ".agents/skills/mcp_gdocs_guide/SKILL.md",
         ".agents/skills/projeto_tcc/SKILL.md",
+        ".agents/skills/setup_tcc/SKILL.md",
         ".agents/skills/slide_deck_workflow/SKILL.md",
         ".agents/skills/sync_gdocs_to_latex/SKILL.md",
         ".agents/skills/sync_latex_to_gdocs/SKILL.md",

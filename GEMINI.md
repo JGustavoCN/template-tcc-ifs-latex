@@ -2,7 +2,7 @@
 
 Este repositório segue a especificação padronizada de regras do **Antigravity** (`v3.0.0`).
 
-As diretrizes operacionais completas, comandos, arquitetura de Fonte Única (`src/metadados.tex`), guias Lakatos/Severino + IN nº 06/2024 e catálogo das **18 skills** estão definidos em:
+As diretrizes operacionais completas, comandos, arquitetura de Fonte Única (`src/metadados.tex`), guias Lakatos/Severino + IN nº 06/2024 e catálogo das **19 skills** estão definidos em:
 👉 **[AGENTS.md](./AGENTS.md)**
 
 ---

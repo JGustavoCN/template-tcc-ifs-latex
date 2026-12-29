@@ -90,14 +90,14 @@ Este repositório funciona **100% localmente**, mas integra-se nativamente ao **
 
 ---
 
-## 📂 Estrutura e Catálogo de 18 Skills (`.agents/skills/`)
+## 📂 Estrutura e Catálogo de 19 Skills (`.agents/skills/`)
 
 - **Área Livre de Conteúdo:** `src/pre-textuais/`, `src/capitulos/`, `src/projeto/`, `src/figuras/`, `src/referencias.bib`, `src/apendices/`, `src/anexos/`.
 - **Fonte Única (Zona 2):** `src/metadados.tex` (TCC + Slides + Portal Web).
 - **Área Restrita (Template):** `src/config.tex`, `slides/tema-ifs.sty`.
 
 **Skills agrupadas por etapa:**
-1. **Ciclo do TCC e Defesa:** `projeto_tcc` (TCC 1 + Cronograma), `entrega_tcc` (TCC 2 + RIFS), `slide_deck_workflow` (Slides 16:9 + `\slidefonte` + `\note`/roteiro), `banca_intelligence` (OpenAlex/Lattes/Sync/Simulador de Arguição).
+1. **Ciclo do TCC e Defesa:** `setup_tcc` (configuração guiada inicial), `projeto_tcc` (TCC 1 + Cronograma), `entrega_tcc` (TCC 2 + RIFS), `slide_deck_workflow` (Slides 16:9 + `\slidefonte` + `\note`/roteiro), `banca_intelligence` (OpenAlex/Lattes/Sync/Simulador de Arguição).
 2. **Escrita, Pesquisa e Revisão:** `academic_writing_style` (roteado para `docs/guias/`), `bibliographic_research` (NBR 10520:2023), `change_review` (Antes vs. Depois), `iteration_report`.
 3. **Engenharia, Build e Segurança:** `makefile_usage`, `error_triage`, `architecture_guardian`, `autonomy_rules`, `template_updater`.
 4. **Ponte Google Docs ↔ LaTeX (MCP opcional):** `mcp_gdocs_guide`, `health_check`, `sync_latex_to_gdocs`, `sync_gdocs_to_latex`, `tcc_bridge_workflow`.
