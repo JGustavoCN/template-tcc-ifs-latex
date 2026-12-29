@@ -125,7 +125,7 @@ async function main() {
 
   let cfg = {
     modo: opts.modo === 'projeto' ? 'projeto' : 'final',
-    titulo: opts.titulo || 'Avaliação Experimental de Arquiteturas Baseadas em RAG e MCP',
+    titulo: opts.titulo || 'Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA',
     autor: opts.autor || 'Nome Completo do Autor',
     orientador: opts.orientador || 'Prof. Nome do Orientador',
     orientadora: opts.orientadora,
