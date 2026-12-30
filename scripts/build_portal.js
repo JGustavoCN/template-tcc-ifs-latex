@@ -21,7 +21,7 @@ const path = require('path');
 const { execSync, spawnSync } = require('child_process');
 const { countProjectWords } = require('./lib/word_counter');
 const { parseBibFile, collectCitedKeys, normalizeDoi, extractArxivId } = require('./check_refs');
-const { resolveDefenseState, generateShareKit } = require('./build_share_card');
+const { resolveDefenseState, generateShareKit, wrapTextLines } = require('./build_share_card');
 
 const rootDir = path.resolve(__dirname, '..');
 const srcDir = path.join(rootDir, 'src');
@@ -1504,45 +1504,6 @@ function buildMetaDescription(meta, preTextuais, stats, words) {
 }
 
 /**
- * Quebra um título em linhas balanceadas para a capa Open Graph (1200x630).
- */
-function wrapTextLines(text, maxCharsPerLine, maxLines) {
-  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-  const lines = [];
-  let current = '';
-
-  for (let idx = 0; idx < words.length; idx++) {
-    const word = words[idx];
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxCharsPerLine) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      if (lines.length === maxLines - 1) {
-        current = words.slice(idx).join(' ');
-        break;
-      }
-      current = word;
-    }
-  }
-  if (current) lines.push(current);
-
-  if (lines.length > maxLines) {
-    const kept = lines.slice(0, maxLines);
-    kept[maxLines - 1] = kept[maxLines - 1].slice(0, Math.max(10, maxCharsPerLine - 1)).replace(/[,;:\s]+$/, '') + '…';
-    return kept;
-  }
-
-  const lastIdx = lines.length - 1;
-  if (lastIdx >= 0 && lines[lastIdx].length > maxCharsPerLine + 4) {
-    const cut = lines[lastIdx].slice(0, maxCharsPerLine);
-    const sp = cut.lastIndexOf(' ');
-    lines[lastIdx] = (sp > 10 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '') + '…';
-  }
-  return lines;
-}
-
-/**
  * Lê dimensões intrínsecas (width/height) de PNG em Node.js puro (cabeçalho IHDR)
  * para emitir atributos explícitos nas tags <img> e evitar CLS.
  */
@@ -1642,23 +1603,36 @@ function buildDynamicOgSvg(meta, stats, slides, logoIfsPath) {
   const badgeW = Math.round(badgeText.length * 10.6 + 46);
 
   const titleRaw = meta.titulo || 'Trabalho de Conclusão de Curso';
-  // Zona segura à esquerda do card do logo (x=86 até x~910, folga >= 34px antes de x=944)
-  let fontSize = 46;
-  let maxChars = 25;
-  if (titleRaw.length > 100) { fontSize = 33; maxChars = 36; }
-  else if (titleRaw.length > 72) { fontSize = 38; maxChars = 32; }
-  else if (titleRaw.length > 52) { fontSize = 42; maxChars = 28; }
-
-  const titleLines = wrapTextLines(titleRaw, maxChars, 4);
+  // Aproveita 826px à esquerda da logo (y<=258) e os 1042px inteiros abaixo da logo (y>258), sem truncar
+  let fontSize = 38;
+  let startY = 204;
+  let titleLines = [];
+  if (titleRaw.length <= 54) {
+    fontSize = 44;
+    startY = 232;
+    titleLines = wrapTextLines(titleRaw, 33, 99, { allowTruncate: false, lineBudgets: [33, 42] });
+  } else {
+    titleLines = wrapTextLines(titleRaw, 48, 99, { allowTruncate: false, lineBudgets: [38, 38, 48, 48] });
+    if (titleLines.length > 4) {
+      fontSize = 32;
+      startY = 194;
+      titleLines = wrapTextLines(titleRaw, 57, 99, { allowTruncate: false, lineBudgets: [45, 45, 45, 57, 57] });
+    }
+    if (titleLines.length > 5) {
+      fontSize = 28;
+      startY = 188;
+      titleLines = wrapTextLines(titleRaw, 65, 99, { allowTruncate: false, lineBudgets: [51, 51, 51, 65, 65, 65] });
+    }
+  }
   const lineHeight = Math.round(fontSize * 1.18);
-  const startY = titleLines.length <= 2 ? 248 : (titleLines.length === 4 ? 210 : 222);
   const titleSvg = titleLines
     .map((line, i) => `<text x="86" y="${startY + i * lineHeight}" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
     .join('\n  ');
 
-  const dividerY = Math.min(426, startY + (titleLines.length - 1) * lineHeight + 34);
-  const authorY = dividerY + 46;
-  const advisorY = authorY + 34;
+  const titleBottomY = startY + (titleLines.length - 1) * lineHeight;
+  const dividerY = titleBottomY + 26;
+  const authorY = dividerY + 40;
+  const advisorY = authorY + 32;
 
   const instLine = `${meta.instituicaoSigla} · ${meta.campusNome} · ${meta.cursoNome}`;
   const pagesLabel = `${stats.pages} ${stats.pages === 1 ? 'pág' : 'págs'}`;
@@ -1928,77 +1902,77 @@ function buildAcademicSeoBlock(meta, preTextuais, repo, ogImageUrl, stats = null
 
 function buildHeroBadgesHtml(meta, defenseState) {
   const ds = defenseState || resolveDefenseState(meta);
+  const phaseLabel = meta.modotcc === 'projeto'
+    ? '<span class="badge-phase-full">Projeto de Pesquisa • </span>TCC 1'
+    : '<span class="badge-phase-full">Trabalho Final • </span>TCC 2';
   const badges = [
-    `<span class="brand-badge badge-phase">${meta.modotcc === 'projeto' ? 'Projeto de Pesquisa • TCC 1' : 'Trabalho Final • TCC 2'}</span>`
+    `<span class="brand-badge badge-phase">${phaseLabel}</span>`
   ];
   if (ds.isAprovado) {
-    badges.push(`<span class="brand-badge badge-approved">${escapeHtml(ds.badgeLabel || 'Aprovado')}</span>`);
-    if (ds.notaDisplay) {
-      badges.push(`<span class="brand-badge badge-grade">${escapeHtml(`Nota: ${ds.notaDisplay}`)}</span>`);
-    }
+    badges.push(`<span class="brand-badge badge-approved">${escapeHtml(ds.heroBadgeLabel || 'Aprovado')}</span>`);
   } else if (ds.isAgendada) {
-    badges.push(`<span class="brand-badge badge-scheduled">${escapeHtml(ds.badgeLabel || 'Agendada')}</span>`);
+    badges.push(`<span class="brand-badge badge-scheduled">${escapeHtml(ds.heroBadgeLabel || 'Defesa Agendada')}</span>`);
   } else if (meta.defesaStatus) {
-    badges.push(`<span class="brand-badge badge-status">${escapeHtml(meta.defesaStatus)}</span>`);
+    badges.push(`<span class="brand-badge badge-status">${escapeHtml(ds.heroBadgeLabel || meta.defesaStatus)}</span>`);
+  }
+  if (ds.hasGrade) {
+    badges.push(`<span class="brand-badge badge-grade">${escapeHtml(ds.gradeBadgeText)}</span>`);
+  } else {
+    badges.push(`<span class="brand-badge badge-grade is-pending" title="Nota final da avaliação (preencha \\notadefesa em src/metadados.tex após a defesa)">${escapeHtml(ds.gradeBadgeText || 'Nota: — / 10')}</span>`);
   }
   return badges.join('\n          ');
 }
 
 function buildDefenseBannerHtml(meta, defenseState, shareKit) {
   const ds = defenseState || resolveDefenseState(meta);
-  if (ds.isElaboracao) return '';
-
-  const details = [];
-  if (ds.isAgendada) {
-    if (ds.dataDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Data</dt><dd class="defense-detail-value"><time>${escapeHtml(ds.dataDefesa)}</time></dd></div>`);
-    if (ds.horarioDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Horário</dt><dd class="defense-detail-value">${escapeHtml(ds.horarioDefesa)}</dd></div>`);
-    if (ds.modalidadeDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Modalidade</dt><dd class="defense-detail-value">${escapeHtml(ds.modalidadeDefesa)}</dd></div>`);
-    if (ds.localDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Local / Sala</dt><dd class="defense-detail-value">${escapeHtml(ds.localDefesa)}</dd></div>`);
-
-    const actions = [];
-    if (ds.hasLiveLink) {
-      actions.push(`<a href="${escapeHtmlAttr(ds.liveLinkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Acessar Sala (${escapeHtml(ds.platformLabel)}) ↗</a>`);
+  if (ds.isAprovado) {
+    const approvedHeading = ds.effectiveDate
+      ? `Aprovado em <time>${escapeHtml(ds.effectiveDate)}</time>`
+      : 'Aprovado pela Banca Examinadora';
+    const sideItems = [];
+    if (ds.hasGrade) {
+      sideItems.push(`<div class="defense-grade-box" aria-label="Nota final ${escapeHtmlAttr(ds.notaFormatted)}"><span class="defense-grade-label">Nota Final</span><span class="defense-grade-value">${escapeHtml(ds.notaFormatted)}</span></div>`);
     }
     if (shareKit && shareKit.enabled) {
-      actions.push(`<button type="button" class="btn btn-secondary btn-sm" data-open-share>Compartilhar</button>`);
+      sideItems.push(`<button type="button" class="btn btn-secondary btn-sm" data-open-share>Compartilhar</button>`);
     }
+    return `<section class="defense-banner is-approved" aria-labelledby="defenseBannerHeading">
+        <div class="defense-banner-approved-row">
+          <div class="defense-banner-head">
+            <span class="defense-kicker">Trabalho Aprovado</span>
+            <h2 class="defense-banner-title" id="defenseBannerHeading">${approvedHeading}</h2>
+          </div>
+          ${sideItems.length > 0 ? `<div class="defense-banner-side">${sideItems.join('')}</div>` : ''}
+        </div>
+      </section>`;
+  }
 
-    const headingText = ds.dataDefesa
-      ? `<time>${escapeHtml(ds.dataDefesa)}</time>${ds.horarioDefesa ? ` às ${escapeHtml(ds.horarioDefesa)}` : ''}`
-      : escapeHtml(ds.statusDisplay);
+  if (!ds.isAgendada) return '';
 
-    return `<section class="defense-banner is-scheduled" aria-labelledby="defenseBannerHeading">
+  const details = [];
+  if (!ds.dataDefesa && ds.horarioDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Horário</dt><dd class="defense-detail-value">${escapeHtml(ds.horarioDefesa)}</dd></div>`);
+  if (ds.modalidadeDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Modalidade</dt><dd class="defense-detail-value">${escapeHtml(ds.modalidadeDefesa)}</dd></div>`);
+  if (ds.localDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Local / Sala</dt><dd class="defense-detail-value">${escapeHtml(ds.localDefesa)}</dd></div>`);
+
+  const actions = [];
+  if (ds.hasLiveLink) {
+    actions.push(`<a href="${escapeHtmlAttr(ds.liveLinkUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Acessar Sala (${escapeHtml(ds.platformLabel)}) ↗</a>`);
+  }
+  if (shareKit && shareKit.enabled) {
+    actions.push(`<button type="button" class="btn btn-secondary btn-sm" data-open-share>Compartilhar</button>`);
+  }
+
+  const headingText = ds.dataDefesa
+    ? `<time>${escapeHtml(ds.dataDefesa)}</time>${ds.horarioDefesa ? ` às ${escapeHtml(ds.horarioDefesa)}` : ''}`
+    : escapeHtml(ds.statusDisplay);
+
+  return `<section class="defense-banner is-scheduled" aria-labelledby="defenseBannerHeading">
         <div class="defense-banner-top">
           <div class="defense-banner-head">
             <span class="defense-kicker">Defesa Pública Agendada</span>
             <h2 class="defense-banner-title" id="defenseBannerHeading">${headingText}</h2>
           </div>
           ${actions.length > 0 ? `<div class="defense-banner-side">${actions.join('')}</div>` : ''}
-        </div>
-        ${details.length > 0 ? `<dl class="defense-details-grid">${details.join('')}</dl>` : ''}
-      </section>`;
-  }
-
-  // Modo Aprovado (oculta CTA da sala ao vivo e destaca Nota Final se preenchida)
-  if (ds.effectiveDate) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Data</dt><dd class="defense-detail-value"><time>${escapeHtml(ds.effectiveDate)}</time></dd></div>`);
-  if (ds.modalidadeDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Modalidade</dt><dd class="defense-detail-value">${escapeHtml(ds.modalidadeDefesa)}</dd></div>`);
-  if (ds.localDefesa) details.push(`<div class="defense-detail"><dt class="defense-detail-label">Local</dt><dd class="defense-detail-value">${escapeHtml(ds.localDefesa)}</dd></div>`);
-
-  const gradeBadge = ds.notaDisplay
-    ? `<div class="defense-grade-box"><span class="defense-grade-label">Nota Final</span><strong class="defense-grade-value">${escapeHtml(ds.notaDisplay)}</strong></div>`
-    : '';
-  const actions = [];
-  if (shareKit && shareKit.enabled) {
-    actions.push(`<button type="button" class="btn btn-primary btn-sm" data-open-share>Compartilhar</button>`);
-  }
-
-  return `<section class="defense-banner is-approved" aria-labelledby="defenseBannerHeading">
-        <div class="defense-banner-top">
-          <div class="defense-banner-head">
-            <span class="defense-kicker">Trabalho Aprovado pela Banca</span>
-            <h2 class="defense-banner-title" id="defenseBannerHeading">${escapeHtml(ds.effectiveDate || 'Aprovação confirmada')}</h2>
-          </div>
-          ${(gradeBadge || actions.length > 0) ? `<div class="defense-banner-side">${gradeBadge}${actions.join('')}</div>` : ''}
         </div>
         ${details.length > 0 ? `<dl class="defense-details-grid">${details.join('')}</dl>` : ''}
       </section>`;
@@ -2779,6 +2753,8 @@ function buildPortal(options = {}) {
     .replace(/\{\{SSR_TOC_COUNT\}\}/g, () => escapeHtml(tocCountLabel))
     .replace(/\{\{BADGE_INSTITUCIONAL\}\}/g, () => escapeHtml(badgeLabel))
     .replace(/\{\{FASE_LABEL\}\}/g, () => escapeHtml(faseLabel))
+    .replace(/\{\{DEFESA_STATUS_FICHA\}\}/g, () => escapeHtml(defenseState.badgeLabel || defenseState.statusDisplay || 'Em elaboração'))
+    .replace(/\{\{NOTA_DEFESA_FICHA\}\}/g, () => escapeHtml(defenseState.gradeFichaText || '— / 10'))
     .replace(/\{\{TITULO\}\}/g, () => escapeHtmlAttr(meta.titulo))
     .replace(/\{\{AUTOR\}\}/g, () => escapeHtmlAttr(meta.autor))
     .replace(/\{\{ROTULO_ORIENTADOR\}\}/g, () => escapeHtmlAttr(meta.rotuloOrientador))

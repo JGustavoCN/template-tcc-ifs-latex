@@ -431,6 +431,7 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       white-space: nowrap;
+      max-width: 100%;
       line-height: 1.2;
     }
 
@@ -620,6 +621,8 @@
       flex-direction: column;
       gap: 0.9rem;
       min-width: 0;
+      container-type: inline-size;
+      container-name: hero-main;
     }
 
     .hero-brand-row {
@@ -638,19 +641,22 @@
       background: #FFFFFF;
       border: 1px solid var(--border-subtle);
       flex-shrink: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
 
     .hero-inst-logo {
       display: block;
-      height: 44px;
       width: auto;
-      max-width: 110px;
+      height: auto;
+      max-height: 44px;
+      max-width: min(120px, 100%);
       object-fit: contain;
     }
 
     .hero-inst-logo.is-horizontal {
-      height: 38px;
-      max-width: 185px;
+      max-height: 38px;
+      max-width: min(185px, 100%);
     }
 
     .hero-badges {
@@ -1096,6 +1102,8 @@
       padding: 0;
       overflow: hidden;
       box-shadow: var(--shadow-paper);
+      container-type: inline-size;
+      container-name: viewer-card;
     }
 
     .viewer-toolbar {
@@ -2029,6 +2037,11 @@
       font-variant-numeric: tabular-nums;
       font-weight: 700;
     }
+    .brand-badge.badge-grade.is-pending {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
     .brand-badge.badge-scheduled {
       background: var(--bg-subtle);
       color: var(--primary);
@@ -2045,6 +2058,8 @@
       display: flex;
       flex-direction: column;
       gap: 0.7rem;
+      container-type: inline-size;
+      container-name: defense-banner;
     }
     .defense-banner.is-scheduled {
       border-inline-start: 3px solid var(--ifs-green);
@@ -2121,9 +2136,158 @@
     }
     .defense-details-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 0.65rem;
       margin: 0;
+    }
+    /* Fallback @media para navegadores sem Container Queries + refinamento @container */
+    @media (max-width: 768px) {
+      .viewer-toolbar {
+        justify-content: space-between;
+        gap: 0.65rem 0.6rem;
+      }
+      .viewer-toolbar-left {
+        display: contents;
+      }
+      .viewer-toolbar-left .card-title {
+        flex: 1 0 100%;
+      }
+    }
+    @media (max-width: 700px) {
+      .hero-brand-row {
+        gap: 0.5rem clamp(0.5rem, 2.2vw, 1rem);
+      }
+      .hero-inst-logo-wrap {
+        padding: clamp(0.24rem, 0.95vw, 0.36rem) clamp(0.46rem, 1.6vw, 0.65rem);
+      }
+      .hero-inst-logo {
+        max-height: clamp(34px, 7.2vw, 44px);
+        max-width: min(clamp(92px, 19vw, 120px), 100%);
+      }
+      .hero-inst-logo.is-horizontal {
+        max-height: clamp(30px, 6.2vw, 38px);
+        max-width: min(clamp(138px, 28vw, 185px), 100%);
+      }
+      .badge-phase-full { display: none; }
+      .hero-badges { gap: clamp(0.3rem, 1.2vw, 0.45rem); }
+      .hero-badges .brand-badge {
+        font-size: clamp(0.68rem, 2vw, 0.72rem);
+        padding: clamp(0.18rem, 0.58vw, 0.22rem) clamp(0.46rem, 1.6vw, 0.65rem);
+        letter-spacing: 0.03em;
+      }
+    }
+    @media (max-width: 560px) {
+      .defense-details-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .defense-banner-side {
+        gap: 0.45rem;
+      }
+      .defense-banner-side .btn-sm {
+        padding: 0.34rem 0.56rem;
+        font-size: 0.78rem;
+      }
+    }
+    @supports (container-type: inline-size) {
+      @media (max-width: 768px) {
+        .viewer-toolbar {
+          gap: 0.75rem;
+        }
+        .viewer-toolbar-left {
+          display: flex;
+        }
+        .viewer-toolbar-left .card-title {
+          flex: initial;
+        }
+      }
+      @media (max-width: 700px) {
+        .hero-brand-row {
+          gap: 0.75rem 1rem;
+        }
+        .hero-inst-logo-wrap {
+          padding: 0.36rem 0.65rem;
+        }
+        .hero-inst-logo {
+          max-height: 44px;
+          max-width: min(120px, 100%);
+        }
+        .hero-inst-logo.is-horizontal {
+          max-height: 38px;
+          max-width: min(185px, 100%);
+        }
+        .badge-phase-full { display: inline; }
+        .hero-badges { gap: 0.45rem; }
+        .hero-badges .brand-badge {
+          font-size: 0.72rem;
+          padding: 0.22rem 0.65rem;
+          letter-spacing: 0.04em;
+        }
+      }
+      @media (max-width: 560px) {
+        .defense-details-grid {
+          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        }
+        .defense-banner-side {
+          gap: 0.55rem;
+        }
+        .defense-banner-side .btn-sm {
+          padding: 0.34rem 0.72rem;
+          font-size: 0.8rem;
+        }
+      }
+      @container viewer-card (max-width: 780px) {
+        .viewer-toolbar {
+          justify-content: space-between;
+          gap: 0.65rem 0.6rem;
+        }
+        .viewer-toolbar-left {
+          display: contents;
+        }
+        .viewer-toolbar-left .card-title {
+          flex: 1 0 100%;
+        }
+      }
+      @container hero-main (max-width: 640px) {
+        .hero-brand-row {
+          gap: 0.5rem clamp(0.5rem, 2.2cqi, 1rem);
+        }
+        .hero-inst-logo-wrap {
+          padding: clamp(0.24rem, 0.95cqi, 0.36rem) clamp(0.46rem, 1.6cqi, 0.65rem);
+        }
+        .hero-inst-logo {
+          max-height: clamp(34px, 7.2cqi, 44px);
+          max-width: min(clamp(92px, 19cqi, 120px), 100%);
+        }
+        .hero-inst-logo.is-horizontal {
+          max-height: clamp(30px, 6.2cqi, 38px);
+          max-width: min(clamp(138px, 28cqi, 185px), 100%);
+        }
+        .badge-phase-full { display: none; }
+        .hero-badges { gap: clamp(0.3rem, 1.2cqi, 0.45rem); }
+        .hero-badges .brand-badge {
+          font-size: clamp(0.68rem, 2cqi, 0.72rem);
+          padding: clamp(0.18rem, 0.58cqi, 0.22rem) clamp(0.46rem, 1.6cqi, 0.65rem);
+          letter-spacing: 0.03em;
+        }
+      }
+      @container hero-main (max-width: 310px) {
+        .hero-badges .brand-badge {
+          white-space: normal;
+          text-wrap: balance;
+        }
+      }
+      @container defense-banner (max-width: 500px) {
+        .defense-details-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .defense-banner-side {
+          gap: 0.45rem;
+        }
+        .defense-banner-side .btn-sm {
+          padding: 0.34rem 0.56rem;
+          font-size: 0.78rem;
+        }
+      }
     }
     .defense-detail {
       padding: 0.55rem 0.75rem;
@@ -2506,6 +2670,14 @@
             <dd class="ficha-value">{{FASE_LABEL}}</dd>
           </div>
           <div class="ficha-item">
+            <dt class="ficha-label">Defesa</dt>
+            <dd class="ficha-value muted">{{DEFESA_STATUS_FICHA}}</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Nota Final</dt>
+            <dd class="ficha-value mono">{{NOTA_DEFESA_FICHA}}</dd>
+          </div>
+          <div class="ficha-item">
             <dt class="ficha-label">Curso</dt>
             <dd class="ficha-value">{{CURSO_NOME}}</dd>
           </div>
@@ -2549,7 +2721,7 @@
         <img src="{{BRAND_ICON_FILE}}" alt="Logo do Template TCC IFS LaTeX" class="template-credit-logo" width="22" height="22" loading="lazy" decoding="async">
         <span>Estrutura gerada com o <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer">Template TCC IFS em LaTeX (ABNT)</a></span>
         <span aria-hidden="true">&bull;</span>
-        <span>Desenvolvido por José Gustavo (<a href="https://github.com/JGustavoCN" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a> &middot; <a href="https://www.linkedin.com/in/jgustavocn/" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a> &middot; <a href="http://lattes.cnpq.br/8772961299363602" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Lattes</a>)</span>
+        <span>Desenvolvido por José Gustavo <a href="https://github.com/JGustavoCN" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a> &middot; <a href="https://www.linkedin.com/in/jgustavocn/" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a> &middot; <a href="http://lattes.cnpq.br/8772961299363602" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Lattes</a></span>
       </div>
     </div>
   </footer>

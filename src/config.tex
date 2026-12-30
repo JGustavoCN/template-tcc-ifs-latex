@@ -475,17 +475,59 @@
   \end{folhaderosto}
 }
 
-% --- Folha de Aprovação Institucional (IFS / ABNT NBR 14724) ---
+% --- Folha de Aprovação Institucional Adaptativa (IFS / ABNT NBR 14724) ---
 % Omitida automaticamente quando \modotcc{projeto} (TCC 1) estiver ativo.
+% Calibra automaticamente os espaçamentos para 3, 4 ou 5 membros caberem sempre em 1 página
+% com espaço confortável de assinatura (sem repetir LOCAL/ANO no rodapé, já presente em "Aprovado em:").
+\newcount\ifs@bancacount
+\newcommand{\ifs@instfont}{\normalsize}
+\newcommand{\ifs@assinaturamembro}[3]{%
+  \assinatura{%
+    \textbf{#1} (#2)%
+    \ifdefempty{#3}{}{\\ {\ifs@instfont #3}}%
+  }%
+}
 \newcommand{\imprimirfolhadeaprovacao}{%
   \ififsprojeto\relax\else
   \begin{folhadeaprovacao}
-    \begin{center}
+    \SingleSpacing
+    % Contabiliza membros ativos da banca (orientador + opcionais)
+    \ifs@bancacount=1\relax
+    \ifdefempty{\imprimircoorientador}{}{\advance\ifs@bancacount by 1\relax}%
+    \ifdefempty{\@bancaum}{}{\advance\ifs@bancacount by 1\relax}%
+    \ifdefempty{\@bancadois}{}{\advance\ifs@bancacount by 1\relax}%
+    \ifdefempty{\@bancatres}{}{\advance\ifs@bancacount by 1\relax}%
+    % Escala adaptativa conforme 3, 4 ou 5 membros (garante >= 45pt / 1,59cm livres p/ selo gov.br em todos)
+    \renewcommand{\ifs@instfont}{\normalsize}%
+    \ifnum\ifs@bancacount>4\relax
+      \def\ifs@skipautor{0.40cm}%
+      \def\ifs@skiptitulo{0.35cm}%
+      \def\ifs@skippreambulo{0.30cm}%
+      \def\ifs@skipdata{0.55cm}%
+      \def\ifs@skipbanca{-0.30cm}%
+      \setlength{\ABNTEXsignskip}{1.25cm}%
+      \renewcommand{\ifs@instfont}{\small}%
+    \else\ifnum\ifs@bancacount=4\relax
+      \def\ifs@skipautor{0.70cm}%
+      \def\ifs@skiptitulo{0.60cm}%
+      \def\ifs@skippreambulo{0.45cm}%
+      \def\ifs@skipdata{0.75cm}%
+      \def\ifs@skipbanca{-0.18cm}%
+      \setlength{\ABNTEXsignskip}{1.45cm}%
+    \else
+      \def\ifs@skipautor{0.95cm}%
+      \def\ifs@skiptitulo{0.80cm}%
+      \def\ifs@skippreambulo{0.65cm}%
+      \def\ifs@skipdata{0.90cm}%
+      \def\ifs@skipbanca{-0.15cm}%
+      \setlength{\ABNTEXsignskip}{1.75cm}%
+    \fi\fi
+    {\centering
       {\normalsize\MakeUppercase{\imprimirautor}\par}
-      \vspace{1.2cm}
-      {\normalsize\bfseries\MakeUppercase{\imprimirtitulo}\par}
-    \end{center}
-    \vspace{1.0cm}
+      \vspace{\ifs@skipautor}
+      {\OnehalfSpacing\normalsize\bfseries\MakeUppercase{\imprimirtitulo}\par}
+    }
+    \vspace{\ifs@skiptitulo}
     \begin{flushright}
       \begin{minipage}{8cm}
         \SingleSpacing
@@ -493,33 +535,27 @@
         \imprimirpreambulo
       \end{minipage}
     \end{flushright}
-    \vspace{0.8cm}
-    \noindent Aprovado em: \ifdefempty{\@dataaprovacao}{\underline{\hspace{1.2cm}} de \underline{\hspace{3.2cm}} de \imprimirdata.}{\@dataaprovacao}\par
-    \vspace{0.8cm}
-    \begin{center}
-      {\normalsize\bfseries BANCA EXAMINADORA}
-    \end{center}
-    \setlength{\ABNTEXsignwidth}{11cm}
+    \vspace{\ifs@skippreambulo}
+    \noindent Aprovado em: \ifdefempty{\@dataaprovacao}{\imprimirlocal, \underline{\hspace{1.2cm}} de \underline{\hspace{3.2cm}} de \imprimirdata.}{\@dataaprovacao}\par
+    \vspace{\ifs@skipdata}
+    {\centering\normalsize\bfseries BANCA EXAMINADORA\par}
+    \vspace{\ifs@skipbanca}
+    \setlength{\ABNTEXsignwidth}{13.5cm}
     \setlength{\ABNTEXsignthickness}{0.8pt}
-    \setlength{\ABNTEXsignskip}{0.9cm}
-    \assinatura{\textbf{\imprimirorientador} (\@rotuloorientador) \\ \@orientadorinstituicao}
+    \ifs@assinaturamembro{\imprimirorientador}{\@rotuloorientador}{\@orientadorinstituicao}
     \ifdefempty{\imprimircoorientador}{}{%
-      \assinatura{\textbf{\imprimircoorientador} (\@rotulocoorientador) \\ \@coorientadorinstituicao}%
+      \ifs@assinaturamembro{\imprimircoorientador}{\@rotulocoorientador}{\@coorientadorinstituicao}%
     }
     \ifdefempty{\@bancaum}{}{%
-      \assinatura{\textbf{\@bancaum} (\@rotulobancaum) \\ \@bancauminstituicao}%
+      \ifs@assinaturamembro{\@bancaum}{\@rotulobancaum}{\@bancauminstituicao}%
     }
     \ifdefempty{\@bancadois}{}{%
-      \assinatura{\textbf{\@bancadois} (\@rotulobancadois) \\ \@bancadoisinstituicao}%
+      \ifs@assinaturamembro{\@bancadois}{\@rotulobancadois}{\@bancadoisinstituicao}%
     }
     \ifdefempty{\@bancatres}{}{%
-      \assinatura{\textbf{\@bancatres} (\@rotulobancatres) \\ \@bancatresinstituicao}%
+      \ifs@assinaturamembro{\@bancatres}{\@rotulobancatres}{\@bancatresinstituicao}%
     }
     \vfill
-    \begin{center}
-      {\normalsize\MakeUppercase{\imprimirlocal}\par}
-      {\normalsize\imprimirdata\par}
-    \end{center}
   \end{folhadeaprovacao}
   \fi
 }

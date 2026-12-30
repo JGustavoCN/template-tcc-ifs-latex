@@ -50,7 +50,30 @@ function sanitizeHttpUrl(raw) {
   }
 }
 
-function wrapTextLines(text, maxCharsPerLine, maxLines) {
+function charWeight(ch) {
+  if (/[iIljtfr.,:;!|'"()\[\]]/.test(ch)) return 0.58;
+  if (/[mMwW@%&QOGCDHNU]/.test(ch)) return 1.24;
+  if (/[A-ZÀ-Ý]/.test(ch)) return 1.08;
+  if (ch === ' ') return 0.52;
+  return 0.95;
+}
+
+function visualLen(str) {
+  let sum = 0;
+  for (const ch of String(str || '')) sum += charWeight(ch);
+  return sum;
+}
+
+function wrapTextLines(text, maxCharsPerLine, maxLines, opts = {}) {
+  const allowTruncate = opts.allowTruncate !== false;
+  const lineBudgets = Array.isArray(opts.lineBudgets) && opts.lineBudgets.length > 0
+    ? opts.lineBudgets
+    : null;
+  const budgetFor = (lineIdx) => {
+    if (!lineBudgets) return maxCharsPerLine;
+    return lineBudgets[Math.min(lineIdx, lineBudgets.length - 1)];
+  };
+
   const words = String(text || '').trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let current = '';
@@ -58,11 +81,12 @@ function wrapTextLines(text, maxCharsPerLine, maxLines) {
   for (let idx = 0; idx < words.length; idx++) {
     const word = words[idx];
     const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxCharsPerLine) {
+    const budget = budgetFor(lines.length);
+    if (!current || visualLen(candidate) <= budget) {
       current = candidate;
     } else {
-      if (current) lines.push(current);
-      if (lines.length === maxLines - 1) {
+      lines.push(current);
+      if (allowTruncate && lines.length === maxLines - 1) {
         current = words.slice(idx).join(' ');
         break;
       }
@@ -71,14 +95,24 @@ function wrapTextLines(text, maxCharsPerLine, maxLines) {
   }
   if (current) lines.push(current);
 
+  if (!allowTruncate) return lines;
+
   if (lines.length > maxLines) {
     const kept = lines.slice(0, maxLines);
-    kept[maxLines - 1] = kept[maxLines - 1].slice(0, Math.max(10, maxCharsPerLine - 1)).replace(/[,;:\s]+$/, '') + '…';
+    const lastBudget = budgetFor(maxLines - 1);
+    while (kept[maxLines - 1].length > 8 && visualLen(kept[maxLines - 1] + '…') > lastBudget) {
+      kept[maxLines - 1] = kept[maxLines - 1].slice(0, -1);
+    }
+    kept[maxLines - 1] = kept[maxLines - 1].replace(/[,;:\s]+$/, '') + '…';
     return kept;
   }
   const lastIdx = lines.length - 1;
-  if (lastIdx >= 0 && lines[lastIdx].length > maxCharsPerLine + 4) {
-    const cut = lines[lastIdx].slice(0, maxCharsPerLine);
+  const lastBudget = budgetFor(lastIdx);
+  if (lastIdx >= 0 && visualLen(lines[lastIdx]) > lastBudget + 4) {
+    let cut = lines[lastIdx];
+    while (cut.length > 8 && visualLen(cut + '…') > lastBudget) {
+      cut = cut.slice(0, -1);
+    }
     const sp = cut.lastIndexOf(' ');
     lines[lastIdx] = (sp > 10 ? cut.slice(0, sp) : cut).replace(/[,;:\s]+$/, '') + '…';
   }
@@ -143,17 +177,27 @@ function resolveDefenseState(meta) {
 
   const hasLiveLink = isAgendada && Boolean(liveLinkUrl);
   const platformLabel = hasLiveLink ? detectPlatformLabel(liveLinkUrl) : '';
-  const notaDisplay = isAprovado && notaRaw ? notaRaw : '';
+  const hasGrade = Boolean(notaRaw);
+  const notaFormatted = hasGrade
+    ? (notaRaw.includes('/') ? notaRaw : `${notaRaw} / 10`)
+    : '— / 10';
+  const notaDisplay = isAprovado && hasGrade ? notaRaw : '';
+  const gradeBadgeText = `Nota: ${notaFormatted}`;
+  const gradeFichaText = notaFormatted;
 
   let badgeLabel = '';
+  let heroBadgeLabel = '';
   if (isAprovado) {
     badgeLabel = effectiveDate ? `Aprovado · ${effectiveDate}` : 'Aprovado';
+    heroBadgeLabel = 'Aprovado';
   } else if (isAgendada) {
     if (dataDefesa && horarioDefesa) badgeLabel = `Defesa Agendada · ${dataDefesa} às ${horarioDefesa}`;
     else if (dataDefesa) badgeLabel = `Defesa Agendada · ${dataDefesa}`;
     else badgeLabel = rawStatus || 'Defesa Agendada';
+    heroBadgeLabel = 'Defesa Agendada';
   } else {
     badgeLabel = rawStatus || '';
+    heroBadgeLabel = rawStatus || 'Em elaboração';
   }
 
   return {
@@ -162,6 +206,7 @@ function resolveDefenseState(meta) {
     isAprovado,
     isElaboracao,
     badgeLabel,
+    heroBadgeLabel,
     statusDisplay: rawStatus || (isAprovado ? 'Aprovado' : (isAgendada ? 'Agendada' : 'Em elaboração')),
     effectiveDate,
     dataDefesa,
@@ -171,7 +216,12 @@ function resolveDefenseState(meta) {
     liveLinkUrl,
     hasLiveLink,
     platformLabel,
-    notaDisplay
+    hasGrade,
+    notaRaw,
+    notaFormatted,
+    notaDisplay,
+    gradeBadgeText,
+    gradeFichaText
   };
 }
 
@@ -548,6 +598,27 @@ function getLogoBase64(logoIfsPath) {
   }
 }
 
+function getTemplateLogoBase64(customPath) {
+  const resolved = customPath || path.resolve(__dirname, '..', 'assets', 'favicon.png');
+  return getLogoBase64(resolved);
+}
+
+function buildTemplateWatermarkSvg({ centerX, y, iconSize = 15, fontSize = 12.5 }, tplLogoB64) {
+  const text = 'Gerado com Template TCC IFS (LaTeX) · @JGustavoCN · github.com/JGustavoCN/template-tcc-ifs-latex';
+  const gap = tplLogoB64 ? 8 : 0;
+  const textW = text.length * fontSize * 0.49;
+  const totalW = (tplLogoB64 ? iconSize + gap : 0) + textW;
+  const startX = Math.round(centerX - totalW / 2);
+  const imgSvg = tplLogoB64
+    ? `<image x="${startX}" y="${Math.round(y - iconSize + 3)}" width="${iconSize}" height="${iconSize}" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${tplLogoB64}"/>`
+    : '';
+  const textX = startX + (tplLogoB64 ? iconSize + gap : 0);
+  return `<g opacity="0.72">
+    ${imgSvg}
+    <text x="${textX}" y="${y}" fill="#8b938c" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="${fontSize}">${escapeXml(text)}</text>
+  </g>`;
+}
+
 function getBancaSummaryLine(meta) {
   const members = (meta.banca || [])
     .filter(m => m.papel !== 'orientador' && m.papel !== 'coorientador')
@@ -558,6 +629,7 @@ function getBancaSummaryLine(meta) {
 
 function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
   const logoB64 = getLogoBase64(logoIfsPath);
+  const tplLogoB64 = getTemplateLogoBase64();
   const isApproved = defenseState.isAprovado;
   const badgeText = isApproved ? 'TCC APROVADO' : 'CONVITE · DEFESA DE TCC';
   const badgeW = isApproved ? 290 : 388;
@@ -568,7 +640,6 @@ function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
   const qrTitle = isApproved
     ? 'Leia no Portal'
     : (defenseState.hasLiveLink ? (defenseState.platformLabel || 'Sala Virtual') : 'Portal do TCC');
-  const qrSvg = qrTarget ? generateQrSvg(qrTarget, 212, { x: 100, y: 1044, quiet: 4, fg: '#000000', bg: '#ffffff' }) : '';
 
   const logoBlock = logoB64
     ? `<rect x="824" y="68" width="168" height="168" rx="20" fill="#fafbf9" stroke="#c0c9c1" stroke-width="2"/>
@@ -576,21 +647,27 @@ function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
     : '';
 
   const titleRaw = meta.titulo || 'Trabalho de Conclusão de Curso';
-  let fontSize = 46;
-  let maxChars = 24;
-  if (titleRaw.length > 105) { fontSize = 34; maxChars = 34; }
-  else if (titleRaw.length > 78) { fontSize = 38; maxChars = 30; }
-  else if (titleRaw.length > 52) { fontSize = 42; maxChars = 27; }
-  const titleLines = wrapTextLines(titleRaw, maxChars, 4);
+  // Largura total útil (904px) abaixo da logo (y=68..236), sem truncar
+  let fontSize = 38;
+  let titleLines = wrapTextLines(titleRaw, 42, 99, { allowTruncate: false });
+  if (titleLines.length > 4) {
+    fontSize = 34;
+    titleLines = wrapTextLines(titleRaw, 47, 99, { allowTruncate: false });
+  }
+  if (titleLines.length > 5) {
+    fontSize = 30;
+    titleLines = wrapTextLines(titleRaw, 53, 99, { allowTruncate: false });
+  }
   const lineH = Math.round(fontSize * 1.18);
-  const titleY = 250;
+  const titleY = 274;
+  const titleBottomY = titleY + (titleLines.length - 1) * lineH;
   const titleSvg = titleLines
     .map((line, i) => `<text x="88" y="${titleY + i * lineH}" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
     .join('\n  ');
 
   const coorMember = (meta.banca || []).find(m => m.papel === 'coorientador');
   const bancaMembers = (meta.banca || []).filter(m => m.papel !== 'orientador' && m.papel !== 'coorientador');
-  const authCardY = Math.max(468, titleY + (titleLines.length - 1) * lineH + 46);
+  const authCardY = titleBottomY + 30;
   const authLines = [];
   let ay = authCardY + 46;
   authLines.push(`<text x="122" y="${ay}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24"><tspan font-weight="bold" fill="#79dd6b">Autor:</tspan> ${escapeXml(wrapTextLines(meta.autor, 50, 1)[0])}</text>`);
@@ -610,8 +687,8 @@ function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
   }
   const authCardH = (ay + 28) - authCardY;
 
-  const hlY = authCardY + authCardH + 28;
-  const hlH = isApproved ? 180 : 194;
+  const hlY = authCardY + authCardH + 22;
+  const hlH = isApproved ? 174 : 188;
   let highlightSvg = '';
   if (isApproved) {
     const dateLine = defenseState.effectiveDate || `${meta.local} · ${meta.data}`;
@@ -619,10 +696,10 @@ function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
       <rect x="88" y="${hlY}" width="904" height="${hlH}" rx="18" fill="#005306" stroke="#79dd6b" stroke-width="2.5"/>
       ${defenseState.notaDisplay
         ? `<text x="540" y="${hlY + 46}" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="bold" letter-spacing="1.4">NOTA FINAL DA DEFESA</text>
-           <text x="540" y="${hlY + 114}" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="56" font-weight="bold">${escapeXml(defenseState.notaDisplay)}</text>
-           <text x="540" y="${hlY + 154}" text-anchor="middle" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22">${escapeXml(dateLine)}</text>`
-        : `<text x="540" y="${hlY + 76}" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="bold">TRABALHO APROVADO PELA BANCA</text>
-           <text x="540" y="${hlY + 124}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24">${escapeXml(dateLine)}</text>`}`;
+           <text x="540" y="${hlY + 112}" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="56" font-weight="bold">${escapeXml(defenseState.notaDisplay)}</text>
+           <text x="540" y="${hlY + 152}" text-anchor="middle" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22">${escapeXml(dateLine)}</text>`
+        : `<text x="540" y="${hlY + 74}" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="28" font-weight="bold">TRABALHO APROVADO PELA BANCA</text>
+           <text x="540" y="${hlY + 122}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24">${escapeXml(dateLine)}</text>`}`;
   } else {
     const whenText = [defenseState.dataDefesa || 'Data a confirmar', defenseState.horarioDefesa ? `às ${defenseState.horarioDefesa}` : ''].filter(Boolean).join(' ');
     const modLocal = [defenseState.modalidadeDefesa, defenseState.localDefesa].filter(Boolean).join(' · ') || 'Local a confirmar';
@@ -631,11 +708,21 @@ function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
     const pillX = 540 - pillW / 2;
     highlightSvg = `
       <rect x="88" y="${hlY}" width="904" height="${hlH}" rx="18" fill="#1e2621" stroke="#79dd6b" stroke-width="2.5"/>
-      <text x="540" y="${hlY + 52}" text-anchor="middle" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="bold">${escapeXml(whenText)}</text>
-      <text x="540" y="${hlY + 96}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="26">${escapeXml(modLocal)}</text>
-      <rect x="${pillX}" y="${hlY + 118}" width="${pillW}" height="52" rx="10" fill="#005306" stroke="#79dd6b" stroke-width="1.8"/>
-      <text x="540" y="${hlY + 152}" text-anchor="middle" fill="#caffbb" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="23" font-weight="bold">${escapeXml(linkText)}</text>`;
+      <text x="540" y="${hlY + 50}" text-anchor="middle" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="bold">${escapeXml(whenText)}</text>
+      <text x="540" y="${hlY + 94}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="26">${escapeXml(modLocal)}</text>
+      <rect x="${pillX}" y="${hlY + 116}" width="${pillW}" height="52" rx="10" fill="#005306" stroke="#79dd6b" stroke-width="1.8"/>
+      <text x="540" y="${hlY + 150}" text-anchor="middle" fill="#caffbb" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="23" font-weight="bold">${escapeXml(linkText)}</text>`;
   }
+
+  const dividerY = hlY + hlH + 22;
+  const maxBottom = 1284;
+  const availQr = maxBottom - (dividerY + 18);
+  const qrBoxSize = Math.min(220, Math.max(144, availQr));
+  const qrSize = qrBoxSize - 24;
+  const qrBoxY = dividerY + Math.max(14, Math.round((availQr - qrBoxSize) / 2));
+  const qrTextX = 88 + qrBoxSize + 40;
+  const qrSvg = qrTarget ? generateQrSvg(qrTarget, qrSize, { x: 100, y: qrBoxY + 12, quiet: 4, fg: '#000000', bg: '#ffffff' }) : '';
+  const watermarkSvg = buildTemplateWatermarkSvg({ centerX: 540, y: 1314, iconSize: 16, fontSize: 13 }, tplLogoB64);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350">
   <rect width="1080" height="1350" fill="#161d19"/>
@@ -652,17 +739,19 @@ function buildPostShareSvg(meta, defenseState, repo, logoIfsPath) {
   <rect x="88" y="${authCardY}" width="904" height="${authCardH}" rx="16" fill="#1e2621" stroke="#2f3832" stroke-width="2"/>
   ${authLines.join('\n  ')}
   ${highlightSvg}
-  <line x1="88" y1="1008" x2="992" y2="1008" stroke="#2f3832" stroke-width="2"/>
-  ${qrSvg ? `<rect x="88" y="1032" width="236" height="236" rx="16" fill="#ffffff" stroke="#c0c9c1" stroke-width="2"/>${qrSvg}` : ''}
-  <text x="364" y="1096" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="bold">${escapeXml(qrTitle)}</text>
-  <text x="364" y="1138" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="25">Aponte a câmera do celular</text>
-  <text x="364" y="1172" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22">${escapeXml(isApproved ? 'para acessar monografia, slides e artefatos' : 'para abrir diretamente o link da sessão')}</text>
-  <text x="364" y="1232" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="bold">${escapeXml(shortDisplayUrl(repo.pagesUrl || '', 48))}</text>
+  <line x1="88" y1="${dividerY}" x2="992" y2="${dividerY}" stroke="#2f3832" stroke-width="2"/>
+  ${qrSvg ? `<rect x="88" y="${qrBoxY}" width="${qrBoxSize}" height="${qrBoxSize}" rx="16" fill="#ffffff" stroke="#c0c9c1" stroke-width="2"/>${qrSvg}` : ''}
+  <text x="${qrTextX}" y="${qrBoxY + Math.round(qrBoxSize * 0.28)}" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="30" font-weight="bold">${escapeXml(qrTitle)}</text>
+  <text x="${qrTextX}" y="${qrBoxY + Math.round(qrBoxSize * 0.47)}" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="25">Aponte a câmera do celular</text>
+  <text x="${qrTextX}" y="${qrBoxY + Math.round(qrBoxSize * 0.63)}" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22">${escapeXml(isApproved ? 'para acessar monografia, slides e artefatos' : 'para abrir diretamente o link da sessão')}</text>
+  <text x="${qrTextX}" y="${qrBoxY + Math.round(qrBoxSize * 0.87)}" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="20" font-weight="bold">${escapeXml(shortDisplayUrl(repo.pagesUrl || '', 48))}</text>
+  ${watermarkSvg}
 </svg>`;
 }
 
 function buildFeedShareSvg(meta, defenseState, repo, logoIfsPath) {
   const logoB64 = getLogoBase64(logoIfsPath);
+  const tplLogoB64 = getTemplateLogoBase64();
   const isApproved = defenseState.isAprovado;
   const badgeText = isApproved ? 'TCC APROVADO' : 'CONVITE · DEFESA DE TCC';
   const badgeW = isApproved ? 228 : 302;
@@ -674,48 +763,56 @@ function buildFeedShareSvg(meta, defenseState, repo, logoIfsPath) {
   const qrLabel = isApproved
     ? 'Leia no Portal'
     : (defenseState.hasLiveLink ? `${defenseState.platformLabel || 'Sala Virtual'}` : 'Portal do TCC');
-  const qrSvg = qrTarget ? generateQrSvg(qrTarget, 164, { x: 960, y: 266, quiet: 4, fg: '#000000', bg: '#ffffff' }) : '';
+  const qrSvg = qrTarget ? generateQrSvg(qrTarget, 164, { x: 960, y: 262, quiet: 4, fg: '#000000', bg: '#ffffff' }) : '';
 
   const logoBlock = logoB64
-    ? `<rect x="960" y="54" width="164" height="164" rx="14" fill="#fafbf9" stroke="#c0c9c1" stroke-width="1.5"/>
-       <image x="976" y="70" width="132" height="132" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${logoB64}"/>`
+    ? `<rect x="960" y="52" width="164" height="164" rx="14" fill="#fafbf9" stroke="#c0c9c1" stroke-width="1.5"/>
+       <image x="976" y="68" width="132" height="132" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,${logoB64}"/>`
     : '';
 
   const titleRaw = meta.titulo || 'Trabalho de Conclusão de Curso';
-  let fontSize = 38;
-  let maxChars = 32;
-  let maxTitleLines = 3;
-  if (titleRaw.length > 85) { fontSize = 27; maxChars = 46; maxTitleLines = 4; }
-  else if (titleRaw.length > 68) { fontSize = 31; maxChars = 40; maxTitleLines = 3; }
-  else if (titleRaw.length > 48) { fontSize = 35; maxChars = 35; maxTitleLines = 3; }
-  const titleLines = wrapTextLines(titleRaw, maxChars, maxTitleLines);
+  // Coluna esquerda cheia (846px), sem truncar
+  let fontSize = 32;
+  let titleLines = wrapTextLines(titleRaw, 46, 99, { allowTruncate: false });
+  if (titleLines.length > 3) {
+    fontSize = 28;
+    titleLines = wrapTextLines(titleRaw, 53, 99, { allowTruncate: false });
+  }
+  if (titleLines.length > 4) {
+    fontSize = 24;
+    titleLines = wrapTextLines(titleRaw, 61, 99, { allowTruncate: false });
+  }
   const lineH = Math.round(fontSize * 1.18);
-  const titleY = titleLines.length >= 4 ? 170 : 184;
+  const titleY = titleLines.length >= 4 ? 160 : 174;
+  const titleBottomY = titleY + (titleLines.length - 1) * lineH;
   const titleSvg = titleLines
     .map((line, i) => `<text x="78" y="${titleY + i * lineH}" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
     .join('\n  ');
 
-  const metaY = Math.min(342, titleY + (titleLines.length - 1) * lineH + 34);
+  const metaY = titleBottomY + 26;
   const bancaLine = getBancaSummaryLine(meta);
   const authorLine = wrapTextLines(meta.autor, 56, 1)[0];
   const advisorLine = wrapTextLines(meta.orientador, 52, 1)[0];
+  const lastMetaY = bancaLine ? metaY + 48 : metaY + 24;
 
-  // Bloco inferior esquerdo (x=78, w=846) com metadados da sessão ou nota final
+  // Bloco inferior esquerdo (x=78, w=846) com fluxo vertical dinâmico
+  const infoCardY = Math.max(400, lastMetaY + 14);
+  const infoCardH = Math.min(110, 532 - infoCardY);
   let infoCardSvg = '';
   if (isApproved) {
     const gradeBlock = defenseState.notaDisplay
-      ? `<rect x="78" y="422" width="210" height="100" rx="12" fill="#005306" stroke="#79dd6b" stroke-width="2"/>
-         <text x="183" y="456" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="1.2">NOTA FINAL</text>
-         <text x="183" y="500" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="38" font-weight="bold">${escapeXml(defenseState.notaDisplay)}</text>`
+      ? `<rect x="78" y="${infoCardY}" width="210" height="${infoCardH}" rx="12" fill="#005306" stroke="#79dd6b" stroke-width="2"/>
+         <text x="183" y="${infoCardY + Math.round(infoCardH * 0.34)}" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="1.2">NOTA FINAL</text>
+         <text x="183" y="${infoCardY + Math.round(infoCardH * 0.78)}" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="38" font-weight="bold">${escapeXml(defenseState.notaDisplay)}</text>`
       : '';
     const rightX = defenseState.notaDisplay ? 308 : 78;
     const rightW = defenseState.notaDisplay ? 616 : 846;
     const dateLine = defenseState.effectiveDate || `${meta.local} · ${meta.data}`;
     infoCardSvg = `
       ${gradeBlock}
-      <rect x="${rightX}" y="422" width="${rightW}" height="100" rx="12" fill="#1e2621" stroke="#359830" stroke-width="1.5"/>
-      <text x="${rightX + 24}" y="459" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="bold">${escapeXml(dateLine)}</text>
-      <text x="${rightX + 24}" y="491" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18">Monografia, slides e artefatos disponíveis no Portal Web</text>`;
+      <rect x="${rightX}" y="${infoCardY}" width="${rightW}" height="${infoCardH}" rx="12" fill="#1e2621" stroke="#359830" stroke-width="1.5"/>
+      <text x="${rightX + 24}" y="${infoCardY + Math.round(infoCardH * 0.37)}" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="bold">${escapeXml(dateLine)}</text>
+      <text x="${rightX + 24}" y="${infoCardY + Math.round(infoCardH * 0.71)}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18">Monografia, slides e artefatos disponíveis no Portal Web</text>`;
   } else {
     const whenParts = [];
     if (defenseState.dataDefesa) whenParts.push(defenseState.dataDefesa);
@@ -727,14 +824,18 @@ function buildFeedShareSvg(meta, defenseState, repo, logoIfsPath) {
     const modLocalText = modLocalParts.join(' · ') || 'Local a confirmar';
     const linkHint = defenseState.hasLiveLink ? shortDisplayUrl(defenseState.liveLinkUrl, 48) : shortDisplayUrl(repo.pagesUrl || '', 48);
     const pillW = Math.min(790, Math.max(250, linkHint.length * 10.8 + 44));
+    const pillH = Math.min(31, Math.max(26, infoCardH - 72));
+    const pillY = infoCardY + infoCardH - pillH - 10;
 
     infoCardSvg = `
-      <rect x="78" y="418" width="846" height="114" rx="12" fill="#1e2621" stroke="#79dd6b" stroke-width="1.8"/>
-      <text x="102" y="452" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="bold">${escapeXml(whenText)}</text>
-      <text x="102" y="479" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18">${escapeXml(modLocalText)}</text>
-      <rect x="102" y="490" width="${pillW}" height="31" rx="7" fill="#005306" stroke="#79dd6b" stroke-width="1.2"/>
-      <text x="${(102 + pillW / 2).toFixed(1)}" y="511" text-anchor="middle" fill="#fafbf9" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="bold">${escapeXml(linkHint)}</text>`;
+      <rect x="78" y="${infoCardY}" width="846" height="${infoCardH}" rx="12" fill="#1e2621" stroke="#79dd6b" stroke-width="1.8"/>
+      <text x="102" y="${infoCardY + 32}" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="bold">${escapeXml(whenText)}</text>
+      <text x="102" y="${infoCardY + 57}" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18">${escapeXml(modLocalText)}</text>
+      <rect x="102" y="${pillY}" width="${pillW}" height="${pillH}" rx="7" fill="#005306" stroke="#79dd6b" stroke-width="1.2"/>
+      <text x="${(102 + pillW / 2).toFixed(1)}" y="${pillY + Math.round(pillH * 0.7)}" text-anchor="middle" fill="#fafbf9" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="17" font-weight="bold">${escapeXml(linkHint)}</text>`;
   }
+
+  const watermarkSvg = buildTemplateWatermarkSvg({ centerX: 600, y: 603, iconSize: 14, fontSize: 11.5 }, tplLogoB64);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#161d19"/>
@@ -743,23 +844,25 @@ function buildFeedShareSvg(meta, defenseState, repo, logoIfsPath) {
   <polygon points="1010,0 1200,0 1200,190" fill="#79dd6b" fill-opacity="0.10"/>
   <rect x="0" y="618" width="1200" height="12" fill="#359830"/>
   ${logoBlock}
-  <rect x="78" y="54" width="${badgeW}" height="38" rx="19" fill="#005306" stroke="${accentFill}" stroke-width="1.5"/>
-  <text x="${78 + badgeW / 2}" y="79" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="0.9">${escapeXml(badgeText)}</text>
-  <text x="78" y="126" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18">${escapeXml(`${meta.instituicaoSigla} · ${meta.campusNome} · ${meta.cursoNome}`)}</text>
+  <rect x="78" y="52" width="${badgeW}" height="38" rx="19" fill="#005306" stroke="${accentFill}" stroke-width="1.5"/>
+  <text x="${78 + badgeW / 2}" y="77" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="14" font-weight="bold" letter-spacing="0.9">${escapeXml(badgeText)}</text>
+  <text x="78" y="122" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18">${escapeXml(`${meta.instituicaoSigla} · ${meta.campusNome} · ${meta.cursoNome}`)}</text>
   ${titleSvg}
   <text x="78" y="${metaY}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18"><tspan font-weight="bold">Autor:</tspan> ${escapeXml(authorLine)}</text>
-  <text x="78" y="${metaY + 25}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18"><tspan font-weight="bold">${escapeXml(meta.rotuloOrientador)}:</tspan> ${escapeXml(advisorLine)}</text>
-  ${bancaLine ? `<text x="78" y="${metaY + 49}" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16"><tspan font-weight="bold" fill="#ebf3eb">Banca:</tspan> ${escapeXml(wrapTextLines(bancaLine, 95, 1)[0])}</text>` : ''}
+  <text x="78" y="${metaY + 24}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="18"><tspan font-weight="bold">${escapeXml(meta.rotuloOrientador)}:</tspan> ${escapeXml(advisorLine)}</text>
+  ${bancaLine ? `<text x="78" y="${metaY + 48}" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16"><tspan font-weight="bold" fill="#ebf3eb">Banca:</tspan> ${escapeXml(wrapTextLines(bancaLine, 95, 1)[0])}</text>` : ''}
   ${infoCardSvg}
-  ${qrSvg ? `<rect x="950" y="256" width="184" height="276" rx="14" fill="#ffffff" stroke="#c0c9c1" stroke-width="1.5"/>${qrSvg}<text x="1042" y="466" text-anchor="middle" fill="#005306" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="bold">${escapeXml(qrLabel)}</text><text x="1042" y="490" text-anchor="middle" fill="#414943" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="13">Aponte a câmera</text><text x="1042" y="509" text-anchor="middle" fill="#414943" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="13">para acessar</text>` : ''}
-  <line x1="78" y1="560" x2="1134" y2="560" stroke="#2f3832" stroke-width="1.5"/>
-  <text x="78" y="592" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="17">${escapeXml(meta.instituicaoNome)}</text>
-  <text x="1134" y="592" text-anchor="end" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="16" font-weight="bold">${escapeXml(shortDisplayUrl(repo.pagesUrl || '', 44))}</text>
+  ${qrSvg ? `<rect x="950" y="252" width="184" height="274" rx="14" fill="#ffffff" stroke="#c0c9c1" stroke-width="1.5"/>${qrSvg}<text x="1042" y="460" text-anchor="middle" fill="#005306" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16" font-weight="bold">${escapeXml(qrLabel)}</text><text x="1042" y="484" text-anchor="middle" fill="#414943" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="13">Aponte a câmera</text><text x="1042" y="503" text-anchor="middle" fill="#414943" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="13">para acessar</text>` : ''}
+  <line x1="78" y1="542" x2="1134" y2="542" stroke="#2f3832" stroke-width="1.5"/>
+  <text x="78" y="571" fill="#c0c9c1" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="16.5">${escapeXml(meta.instituicaoNome)}</text>
+  <text x="1134" y="571" text-anchor="end" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="15.5" font-weight="bold">${escapeXml(shortDisplayUrl(repo.pagesUrl || '', 46))}</text>
+  ${watermarkSvg}
 </svg>`;
 }
 
 function buildStoryShareSvg(meta, defenseState, repo, logoIfsPath) {
   const logoB64 = getLogoBase64(logoIfsPath);
+  const tplLogoB64 = getTemplateLogoBase64();
   const isApproved = defenseState.isAprovado;
   const badgeText = isApproved ? 'TCC APROVADO' : 'CONVITE · DEFESA DE TCC';
   const badgeW = isApproved ? 340 : 450;
@@ -770,7 +873,6 @@ function buildStoryShareSvg(meta, defenseState, repo, logoIfsPath) {
   const qrCaption = isApproved
     ? 'Acesse a monografia, slides e artefatos'
     : (defenseState.hasLiveLink ? `Acesse via ${defenseState.platformLabel || 'sala virtual'}` : 'Leia mais no Portal do TCC');
-  const qrSvg = qrTarget ? generateQrSvg(qrTarget, 248, { x: 416, y: 1358, quiet: 4, fg: '#000000', bg: '#ffffff' }) : '';
 
   const logoBlock = logoB64
     ? `<rect x="440" y="182" width="200" height="200" rx="24" fill="#fafbf9" stroke="#c0c9c1" stroke-width="2"/>
@@ -778,33 +880,55 @@ function buildStoryShareSvg(meta, defenseState, repo, logoIfsPath) {
     : '';
 
   const titleRaw = meta.titulo || 'Trabalho de Conclusão de Curso';
-  let fontSize = 52;
-  let maxChars = 24;
-  if (titleRaw.length > 105) { fontSize = 39; maxChars = 34; }
-  else if (titleRaw.length > 74) { fontSize = 44; maxChars = 30; }
-  const titleLines = wrapTextLines(titleRaw, maxChars, 5);
-  const lineH = Math.round(fontSize * 1.2);
-  const titleStartY = 588;
+  // Largura total útil (904px) centralizada, fluxo vertical dinâmico
+  let fontSize = 44;
+  let titleLines = wrapTextLines(titleRaw, 36, 99, { allowTruncate: false });
+  if (titleLines.length > 5) {
+    fontSize = 38;
+    titleLines = wrapTextLines(titleRaw, 42, 99, { allowTruncate: false });
+  }
+  const lineH = Math.round(fontSize * 1.18);
+  const titleStartY = 580;
+  const titleBottomY = titleStartY + (titleLines.length - 1) * lineH;
   const titleSvg = titleLines
     .map((line, i) => `<text x="540" y="${titleStartY + i * lineH}" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="${fontSize}" font-weight="bold">${escapeXml(line)}</text>`)
     .join('\n  ');
 
+  const coorMember = (meta.banca || []).find(m => m.papel === 'coorientador');
   const bancaMembers = (meta.banca || []).filter(m => m.papel !== 'orientador' && m.papel !== 'coorientador');
-  const bancaSvg = bancaMembers.slice(0, 3)
-    .map((m, i) => `<text x="128" y="${996 + i * 34}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="23">• ${escapeXml(m.nome)}</text>`)
-    .join('\n  ');
+  const authCardY = titleBottomY + 40;
+  const authLines = [];
+  let ay = authCardY + 48;
+  authLines.push(`<text x="128" y="${ay}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="25"><tspan font-weight="bold" fill="#79dd6b">Autor:</tspan> ${escapeXml(wrapTextLines(meta.autor, 48, 1)[0])}</text>`);
+  ay += 38;
+  authLines.push(`<text x="128" y="${ay}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24"><tspan font-weight="bold" fill="#79dd6b">${escapeXml(meta.rotuloOrientador)}:</tspan> ${escapeXml(wrapTextLines(meta.orientador, 44, 1)[0])}</text>`);
+  if (coorMember && coorMember.nome) {
+    ay += 36;
+    authLines.push(`<text x="128" y="${ay}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="23"><tspan font-weight="bold" fill="#79dd6b">${escapeXml(coorMember.rotuloPapel || 'Coorientação')}:</tspan> ${escapeXml(wrapTextLines(coorMember.nome, 42, 1)[0])}</text>`);
+  }
+  if (bancaMembers.length > 0) {
+    ay += 40;
+    authLines.push(`<text x="128" y="${ay}" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="bold">Banca Examinadora:</text>`);
+    bancaMembers.slice(0, 3).forEach(m => {
+      ay += 34;
+      authLines.push(`<text x="128" y="${ay}" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="23">• ${escapeXml(wrapTextLines(m.nome, 48, 1)[0])}</text>`);
+    });
+  }
+  const authCardH = (ay + 30) - authCardY;
 
+  const hlY = authCardY + authCardH + 26;
+  const hlH = 192;
   let highlightSvg = '';
   if (isApproved) {
     const dateLine = defenseState.effectiveDate || `${meta.local} · ${meta.data}`;
     highlightSvg = `
-      <rect x="88" y="1116" width="904" height="196" rx="20" fill="#005306" stroke="#79dd6b" stroke-width="2.5"/>
+      <rect x="88" y="${hlY}" width="904" height="${hlH}" rx="20" fill="#005306" stroke="#79dd6b" stroke-width="2.5"/>
       ${defenseState.notaDisplay
-        ? `<text x="540" y="1174" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="bold" letter-spacing="1.6">NOTA FINAL DA DEFESA</text>
-           <text x="540" y="1240" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="60" font-weight="bold">${escapeXml(defenseState.notaDisplay)}</text>
-           <text x="540" y="1282" text-anchor="middle" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22">${escapeXml(dateLine)}</text>`
-        : `<text x="540" y="1202" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="29" font-weight="bold">TRABALHO APROVADO PELA BANCA</text>
-           <text x="540" y="1252" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24">${escapeXml(dateLine)}</text>`}`;
+        ? `<text x="540" y="${hlY + 56}" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22" font-weight="bold" letter-spacing="1.6">NOTA FINAL DA DEFESA</text>
+           <text x="540" y="${hlY + 122}" text-anchor="middle" fill="#fafbf9" font-family="'Gelasio', Georgia, 'DejaVu Serif', serif" font-size="60" font-weight="bold">${escapeXml(defenseState.notaDisplay)}</text>
+           <text x="540" y="${hlY + 164}" text-anchor="middle" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="22">${escapeXml(dateLine)}</text>`
+        : `<text x="540" y="${hlY + 84}" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="29" font-weight="bold">TRABALHO APROVADO PELA BANCA</text>
+           <text x="540" y="${hlY + 134}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24">${escapeXml(dateLine)}</text>`}`;
   } else {
     const whenText = [defenseState.dataDefesa || 'Data a confirmar', defenseState.horarioDefesa ? `às ${defenseState.horarioDefesa}` : ''].filter(Boolean).join(' ');
     const modLocal = [defenseState.modalidadeDefesa, defenseState.localDefesa].filter(Boolean).join(' · ') || 'Local a confirmar';
@@ -812,12 +936,21 @@ function buildStoryShareSvg(meta, defenseState, repo, logoIfsPath) {
     const pillW = Math.min(820, Math.max(360, linkHint.length * 15.2 + 56));
     const pillX = 540 - pillW / 2;
     highlightSvg = `
-      <rect x="88" y="1116" width="904" height="196" rx="20" fill="#1e2621" stroke="#79dd6b" stroke-width="2.5"/>
-      <text x="540" y="1170" text-anchor="middle" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="bold">${escapeXml(whenText)}</text>
-      <text x="540" y="1216" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="27">${escapeXml(modLocal)}</text>
-      <rect x="${pillX}" y="1236" width="${pillW}" height="54" rx="12" fill="#005306" stroke="#79dd6b" stroke-width="1.8"/>
-      <text x="540" y="1271" text-anchor="middle" fill="#fafbf9" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="24" font-weight="bold">${escapeXml(linkHint)}</text>`;
+      <rect x="88" y="${hlY}" width="904" height="${hlH}" rx="20" fill="#1e2621" stroke="#79dd6b" stroke-width="2.5"/>
+      <text x="540" y="${hlY + 52}" text-anchor="middle" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="32" font-weight="bold">${escapeXml(whenText)}</text>
+      <text x="540" y="${hlY + 98}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="27">${escapeXml(modLocal)}</text>
+      <rect x="${pillX}" y="${hlY + 118}" width="${pillW}" height="54" rx="12" fill="#005306" stroke="#79dd6b" stroke-width="1.8"/>
+      <text x="540" y="${hlY + 153}" text-anchor="middle" fill="#fafbf9" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="24" font-weight="bold">${escapeXml(linkHint)}</text>`;
   }
+
+  const qrBoxY = hlY + hlH + 30;
+  const qrBoxSize = Math.min(276, Math.max(184, 1736 - qrBoxY));
+  const qrBoxX = Math.round(540 - qrBoxSize / 2);
+  const qrSize = qrBoxSize - 36;
+  const qrSvg = qrTarget ? generateQrSvg(qrTarget, qrSize, { x: qrBoxX + 18, y: qrBoxY + 18, quiet: 4, fg: '#000000', bg: '#ffffff' }) : '';
+  const qrCaptionY = qrBoxY + qrBoxSize + 46;
+  const portalUrlY = qrCaptionY + 44;
+  const watermarkSvg = buildTemplateWatermarkSvg({ centerX: 540, y: 1872, iconSize: 18, fontSize: 14.5 }, tplLogoB64);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1920" viewBox="0 0 1080 1920">
   <rect width="1080" height="1920" fill="#161d19"/>
@@ -830,13 +963,12 @@ function buildStoryShareSvg(meta, defenseState, repo, logoIfsPath) {
   <rect x="${540 - badgeW / 2}" y="468" width="${badgeW}" height="52" rx="26" fill="#005306" stroke="#79dd6b" stroke-width="2"/>
   <text x="540" y="502" text-anchor="middle" fill="#caffbb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="20" font-weight="bold" letter-spacing="1.2">${escapeXml(badgeText)}</text>
   ${titleSvg}
-  <rect x="88" y="838" width="904" height="248" rx="18" fill="#1e2621" stroke="#2f3832" stroke-width="2"/>
-  <text x="128" y="886" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="25"><tspan font-weight="bold" fill="#79dd6b">Autor:</tspan> ${escapeXml(meta.autor)}</text>
-  <text x="128" y="924" fill="#ebf3eb" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="24"><tspan font-weight="bold" fill="#79dd6b">${escapeXml(meta.rotuloOrientador)}:</tspan> ${escapeXml(meta.orientador)}</text>
-  ${bancaMembers.length > 0 ? `<text x="128" y="962" fill="#79dd6b" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="21" font-weight="bold">Banca Examinadora:</text>\n  ${bancaSvg}` : ''}
+  <rect x="88" y="${authCardY}" width="904" height="${authCardH}" rx="18" fill="#1e2621" stroke="#2f3832" stroke-width="2"/>
+  ${authLines.join('\n  ')}
   ${highlightSvg}
-  ${qrSvg ? `<rect x="398" y="1340" width="284" height="284" rx="20" fill="#ffffff" stroke="#c0c9c1" stroke-width="2"/>${qrSvg}<text x="540" y="1676" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="bold">${escapeXml(qrCaption)}</text>` : ''}
-  <text x="540" y="1726" text-anchor="middle" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="24" font-weight="bold">${escapeXml(shortDisplayUrl(repo.pagesUrl || '', 46))}</text>
+  ${qrSvg ? `<rect x="${qrBoxX}" y="${qrBoxY}" width="${qrBoxSize}" height="${qrBoxSize}" rx="20" fill="#ffffff" stroke="#c0c9c1" stroke-width="2"/>${qrSvg}<text x="540" y="${qrCaptionY}" text-anchor="middle" fill="#fafbf9" font-family="'PT Sans', 'DejaVu Sans', Arial, sans-serif" font-size="26" font-weight="bold">${escapeXml(qrCaption)}</text>` : ''}
+  <text x="540" y="${portalUrlY}" text-anchor="middle" fill="#79dd6b" font-family="'Red Hat Mono', 'DejaVu Sans Mono', monospace" font-size="24" font-weight="bold">${escapeXml(shortDisplayUrl(repo.pagesUrl || '', 46))}</text>
+  ${watermarkSvg}
 </svg>`;
 }
 
@@ -1077,8 +1209,11 @@ module.exports = {
   FEED_FILE,
   STORY_FILE,
   KIT_MD_FILE,
+  visualLen,
+  wrapTextLines,
   resolveDefenseState,
   generateQrSvg,
+  buildTemplateWatermarkSvg,
   buildPostShareSvg,
   buildFeedShareSvg,
   buildStoryShareSvg,
