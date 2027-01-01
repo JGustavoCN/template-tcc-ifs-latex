@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://jgustavocn.github.io/template-tcc-ifs-latex/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <image:image>
+      <image:loc>https://jgustavocn.github.io/template-tcc-ifs-latex/og-cover.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://jgustavocn.github.io/template-tcc-ifs-latex/main.pdf</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://jgustavocn.github.io/template-tcc-ifs-latex/apresentacao.pdf</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+</urlset>

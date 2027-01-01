@@ -1,0 +1,7 @@
+# Gerado por Template TCC IFS (LaTeX) — https://github.com/JGustavoCN/template-tcc-ifs-latex
+User-agent: *
+Allow: /
+Allow: /llms.txt
+
+Sitemap: https://jgustavocn.github.io/template-tcc-ifs-latex/sitemap.xml
+# Sumário estruturado para IAs / AEO / GEO: https://jgustavocn.github.io/template-tcc-ifs-latex/llms.txt

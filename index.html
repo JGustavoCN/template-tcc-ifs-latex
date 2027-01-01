@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('tcc-portal-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (e) {}
+  </script>
+  <title>Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA — José Gustavo Correia Nascimento | IFS Campus Lagarto</title>
+  <meta name="description" content="Trabalho de Conclusão de Curso de José Gustavo Correia Nascimento (Bacharelado em Sistemas de Informação, IFS – Campus Lagarto, 2026): O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens…">
+  <meta name="author" content="José Gustavo Correia Nascimento">
+  <meta name="generator" content="Template TCC IFS (LaTeX) v3.2 — https://github.com/JGustavoCN/template-tcc-ifs-latex">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="google-site-verification" content="fGnhCoJ5lgcF-IpSmn0SB_J4BO3pidWA-bSMS-qhUes">
+  <link rel="canonical" href="https://jgustavocn.github.io/template-tcc-ifs-latex/">
+
+  <!-- Open Graph / WhatsApp / Telegram / LinkedIn -->
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – Campus Lagarto">
+  <meta property="og:url" content="https://jgustavocn.github.io/template-tcc-ifs-latex/">
+  <meta property="og:title" content="Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA">
+  <meta property="og:description" content="Trabalho de Conclusão de Curso de José Gustavo Correia Nascimento (Bacharelado em Sistemas de Informação, IFS – Campus Lagarto, 2026): O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens…">
+  <meta property="og:image" content="https://jgustavocn.github.io/template-tcc-ifs-latex/og-cover.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Capa do trabalho: Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA — José Gustavo Correia Nascimento">
+  <meta property="article:author" content="José Gustavo Correia Nascimento">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA">
+  <meta name="twitter:description" content="Trabalho de Conclusão de Curso de José Gustavo Correia Nascimento (Bacharelado em Sistemas de Informação, IFS – Campus Lagarto, 2026): O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens…">
+  <meta name="twitter:image" content="https://jgustavocn.github.io/template-tcc-ifs-latex/og-cover.png">
+
+  <!-- Metadados Acadêmicos (Google Scholar / HighWire + JSON-LD Thesis) -->
+  <meta name="citation_title" content="Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA">
+  <meta name="citation_author" content="José Gustavo Correia Nascimento">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_dissertation_institution" content="Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – Campus Lagarto">
+  <meta name="citation_pdf_url" content="https://jgustavocn.github.io/template-tcc-ifs-latex/main.pdf">
+  <meta name="citation_abstract_html_url" content="https://jgustavocn.github.io/template-tcc-ifs-latex/">
+  <meta name="citation_language" content="pt-BR">
+  <meta name="citation_advisor" content="Prof. Me. Diego Armando de Oliveira Meneses">
+  <meta name="citation_keywords" content="TCC; LaTeX; Sistemas de Informação; IFS; Undergraduate Thesis; Information Systems">
+  <meta name="citation_reference" content="citation_author=Brasil; citation_title=Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS; citation_publication_date=2024">
+  <meta name="citation_reference" content="citation_author=Brasil; citation_title=Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências; citation_publication_date=2026">
+  <meta name="citation_reference" content="citation_author=Instituto Federal de Educação, Ciência e Tecnologia de Sergipe; citation_title=Sistema Unificado de Administração Pública: diretrizes de uso acadêmico; citation_publication_date=2024">
+  <meta name="citation_reference" content="citation_author=Microsoft; citation_title=Developing inside a Container; citation_publication_date=2026">
+  <meta name="citation_reference" content="citation_author=João da Silva; citation_title=O impacto do LaTeX na vida dos estudantes de TI; citation_journal_title=Revista de Tecnologia Educacional; citation_publication_date=2026">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Thesis","@id":"https://jgustavocn.github.io/template-tcc-ifs-latex/","mainEntityOfPage":"https://jgustavocn.github.io/template-tcc-ifs-latex/","name":"Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA","inLanguage":"pt-BR","datePublished":"2026","inSupportOf":"Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação)","author":{"@type":"Person","name":"José Gustavo Correia Nascimento","sameAs":["http://lattes.cnpq.br/8772961299363602","https://orcid.org/0000-0002-1825-0097","https://base-apoio-partiuif.vercel.app/"]},"contributor":[{"@type":"Person","name":"Prof. Me. Diego Armando de Oliveira Meneses","jobTitle":"Orientador","sameAs":["http://lattes.cnpq.br/2950891008842682","https://orcid.org/0000-0003-4768-5513"]},{"@type":"Person","name":"Profa. Dra. Ana Clara Mendes (Exemplo)","jobTitle":"Coorientadora","sameAs":["http://lattes.cnpq.br/0000000000000000","https://orcid.org/0000-0002-1825-0097","https://scholar.google.com/"]},{"@type":"Person","name":"Prof. Dr. Juno Vitorino Saraiva","jobTitle":"Avaliador","sameAs":["http://lattes.cnpq.br/2574782084008151"]},{"@type":"Person","name":"Prof. Me. José Solenir Lima Figuerêdo","jobTitle":"Avaliador","sameAs":["http://lattes.cnpq.br/2587393949674134","https://scholar.google.com/citations?user=3IyLRdkAAAAJ"]}],"sourceOrganization":{"@type":"CollegeOrUniversity","name":"Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – Campus Lagarto","logo":"https://jgustavocn.github.io/template-tcc-ifs-latex/logo_ifs.png"},"wordCount":1218,"abstract":"O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens dependem do tipo de resumo (informativo ou indicativo) e do tratamento que cada item recebe no documento original.","keywords":"TCC, LaTeX, Sistemas de Informação, IFS, Undergraduate Thesis, Information Systems","hasPart":[{"@type":"PresentationDigitalDocument","name":"Slides da Defesa — Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA","url":"https://jgustavocn.github.io/template-tcc-ifs-latex/apresentacao.pdf","encoding":{"@type":"MediaObject","encodingFormat":"application/pdf","contentUrl":"https://jgustavocn.github.io/template-tcc-ifs-latex/apresentacao.pdf"}},{"@type":"CreativeWork","name":"Base de Apoio PartiuIF (Web)","url":"https://base-apoio-partiuif.vercel.app/"},{"@type":"SoftwareSourceCode","name":"Template TCC IFS (LaTeX)","url":"https://github.com/JGustavoCN/template-tcc-ifs-latex"},{"@type":"SoftwareApplication","name":"Registro INPI — Plataforma Web (BR512026000001-0 — Exemplo)","url":"https://busca.inpi.gov.br/pePI/","applicationCategory":"Registro de Programa de Computador (INPI)"},{"@type":"Dataset","name":"Dossiê e Dados Experimentais (Exemplo)","url":"https://zenodo.org/"},{"@type":"CreativeWork","name":"Guias Metodológicos e Normas ABNT","url":"https://github.com/JGustavoCN/template-tcc-ifs-latex/tree/main/docs"}],"citation":[{"@type":"Legislation","name":"Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS","author":"Brasil","datePublished":"2024","sameAs":"https://sipac.ifs.edu.br/public/jsp/boletim_servico/busca_avancada.jsf"},{"@type":"Legislation","name":"Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências","author":"Brasil","datePublished":"2026","sameAs":"https://www.in.gov.br/web/dou/-/resolucao-cne/cp-n-1-de-11-de-novembro-de-2026-744136563"},{"@type":"TechArticle","name":"Sistema Unificado de Administração Pública: diretrizes de uso acadêmico","author":"Instituto Federal de Educação, Ciência e Tecnologia de Sergipe","datePublished":"2024","sameAs":"https://suap.ifs.edu.br/"},{"@type":"WebPage","name":"Developing inside a Container","author":"Microsoft","datePublished":"2026","sameAs":"https://code.visualstudio.com/docs/devcontainers/containers"},{"@type":"ScholarlyArticle","name":"O impacto do LaTeX na vida dos estudantes de TI","author":"João da Silva","datePublished":"2026"}],"image":"https://jgustavocn.github.io/template-tcc-ifs-latex/og-cover.png","url":"https://jgustavocn.github.io/template-tcc-ifs-latex/","encoding":{"@type":"MediaObject","encodingFormat":"application/pdf","contentUrl":"https://jgustavocn.github.io/template-tcc-ifs-latex/main.pdf"}}</script>
+
+  <!-- Favicons compatíveis com Google Search (PNG 1:1 >= 48x48) e navegadores modernos -->
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&family=PT+Sans:wght@400;700&family=Red+Hat+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&family=PT+Sans:wght@400;700&family=Red+Hat+Mono:wght@400;500&display=swap"></noscript>
+
+  <style>:root{color-scheme: light dark;--font-editorial: 'Gelasio',Georgia,'Times New Roman',serif;--font-body: 'PT Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;--font-mono: 'Red Hat Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ifs-green: #359830;--bg-base-light: #F3F6F2;--bg-surface-light: #FAFBF9;--bg-subtle-light: #EBF3EB;--bg-elevated-light: #DDE5DD;--text-main-light: #161D19;--text-secondary-light: #2C352F;--text-muted-light: #414943;--primary-light: #006E0C;--primary-hover-light: #005306;--on-primary-light: #FFFFFF;--primary-soft-light: #E9F4E0;--on-primary-soft-light: #005306;--phase-bg-light: #EFF6FF;--phase-fg-light: #1E3A8A;--phase-border-light: #BFDBFE;--status-bg-light: #FEF3C7;--status-fg-light: #7A4500;--status-border-light: #FCD34D;--border-subtle-light: #C0C9C1;--border-control-light: #717973;--shadow-paper-light: 0 1px 3px rgba(22,29,25,0.06),0 8px 24px rgba(22,29,25,0.05);--scrollbar-thumb-light: #717973;--scrollbar-track-light: #EBF3EB;--bg-base-dark: #111613;--bg-surface-dark: #161D19;--bg-subtle-dark: #1E2621;--bg-elevated-dark: #2B322D;--text-main-dark: #EBF3EB;--text-secondary-dark: #D5DDD6;--text-muted-dark: #C0C9C1;--primary-dark: #79DD6B;--primary-hover-dark: #94EA87;--on-primary-dark: #002201;--primary-soft-dark: #005306;--on-primary-soft-dark: #CAFFBB;--phase-bg-dark: #172554;--phase-fg-dark: #BFDBFE;--phase-border-dark: #3B82F6;--status-bg-dark: #451A03;--status-fg-dark: #FDE68A;--status-border-dark: #B45309;--border-subtle-dark: #2F3832;--border-control-dark: #8B938C;--shadow-paper-dark: 0 2px 6px rgba(0,0,0,0.35),0 10px 28px rgba(0,0,0,0.28);--scrollbar-thumb-dark: #6E7770;--scrollbar-track-dark: #1E2621;--bg-base: var(--bg-base-light);--bg-surface: var(--bg-surface-light);--bg-subtle: var(--bg-subtle-light);--bg-elevated: var(--bg-elevated-light);--text-main: var(--text-main-light);--text-secondary: var(--text-secondary-light);--text-muted: var(--text-muted-light);--primary: var(--primary-light);--primary-hover: var(--primary-hover-light);--on-primary: var(--on-primary-light);--primary-soft: var(--primary-soft-light);--on-primary-soft: var(--on-primary-soft-light);--phase-bg: var(--phase-bg-light);--phase-fg: var(--phase-fg-light);--phase-border: var(--phase-border-light);--status-bg: var(--status-bg-light);--status-fg: var(--status-fg-light);--status-border: var(--status-border-light);--border-subtle: var(--border-subtle-light);--border-control: var(--border-control-light);--shadow-paper: var(--shadow-paper-light);--scrollbar-thumb: var(--scrollbar-thumb-light);--scrollbar-track: var(--scrollbar-track-light);--topbar-height: 64px;--container-max: 1280px;--radius-sm: 6px;--radius-md: 8px;--radius-lg: 12px;--motion-fast: 150ms ease-out}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg-base: var(--bg-base-dark);--bg-surface: var(--bg-surface-dark);--bg-subtle: var(--bg-subtle-dark);--bg-elevated: var(--bg-elevated-dark);--text-main: var(--text-main-dark);--text-secondary: var(--text-secondary-dark);--text-muted: var(--text-muted-dark);--primary: var(--primary-dark);--primary-hover: var(--primary-hover-dark);--on-primary: var(--on-primary-dark);--primary-soft: var(--primary-soft-dark);--on-primary-soft: var(--on-primary-soft-dark);--phase-bg: var(--phase-bg-dark);--phase-fg: var(--phase-fg-dark);--phase-border: var(--phase-border-dark);--status-bg: var(--status-bg-dark);--status-fg: var(--status-fg-dark);--status-border: var(--status-border-dark);--border-subtle: var(--border-subtle-dark);--border-control: var(--border-control-dark);--shadow-paper: var(--shadow-paper-dark);--scrollbar-thumb: var(--scrollbar-thumb-dark);--scrollbar-track: var(--scrollbar-track-dark)}}:root:has(> head > meta[name="color-scheme"][content="light"]),:root[data-theme="light"]{color-scheme: light;--bg-base: var(--bg-base-light);--bg-surface: var(--bg-surface-light);--bg-subtle: var(--bg-subtle-light);--bg-elevated: var(--bg-elevated-light);--text-main: var(--text-main-light);--text-secondary: var(--text-secondary-light);--text-muted: var(--text-muted-light);--primary: var(--primary-light);--primary-hover: var(--primary-hover-light);--on-primary: var(--on-primary-light);--primary-soft: var(--primary-soft-light);--on-primary-soft: var(--on-primary-soft-light);--phase-bg: var(--phase-bg-light);--phase-fg: var(--phase-fg-light);--phase-border: var(--phase-border-light);--status-bg: var(--status-bg-light);--status-fg: var(--status-fg-light);--status-border: var(--status-border-light);--border-subtle: var(--border-subtle-light);--border-control: var(--border-control-light);--shadow-paper: var(--shadow-paper-light);--scrollbar-thumb: var(--scrollbar-thumb-light);--scrollbar-track: var(--scrollbar-track-light)}:root:has(> head > meta[name="color-scheme"][content="dark"]),:root[data-theme="dark"]{color-scheme: dark;--bg-base: var(--bg-base-dark);--bg-surface: var(--bg-surface-dark);--bg-subtle: var(--bg-subtle-dark);--bg-elevated: var(--bg-elevated-dark);--text-main: var(--text-main-dark);--text-secondary: var(--text-secondary-dark);--text-muted: var(--text-muted-dark);--primary: var(--primary-dark);--primary-hover: var(--primary-hover-dark);--on-primary: var(--on-primary-dark);--primary-soft: var(--primary-soft-dark);--on-primary-soft: var(--on-primary-soft-dark);--phase-bg: var(--phase-bg-dark);--phase-fg: var(--phase-fg-dark);--phase-border: var(--phase-border-dark);--status-bg: var(--status-bg-dark);--status-fg: var(--status-fg-dark);--status-border: var(--status-border-dark);--border-subtle: var(--border-subtle-dark);--border-control: var(--border-control-dark);--shadow-paper: var(--shadow-paper-dark);--scrollbar-thumb: var(--scrollbar-thumb-dark);--scrollbar-track: var(--scrollbar-track-dark)}@supports (color: light-dark(white,black)){:root{--bg-base: light-dark(var(--bg-base-light),var(--bg-base-dark));--bg-surface: light-dark(var(--bg-surface-light),var(--bg-surface-dark));--bg-subtle: light-dark(var(--bg-subtle-light),var(--bg-subtle-dark));--bg-elevated: light-dark(var(--bg-elevated-light),var(--bg-elevated-dark));--text-main: light-dark(var(--text-main-light),var(--text-main-dark));--text-secondary: light-dark(var(--text-secondary-light),var(--text-secondary-dark));--text-muted: light-dark(var(--text-muted-light),var(--text-muted-dark));--primary: light-dark(var(--primary-light),var(--primary-dark));--primary-hover: light-dark(var(--primary-hover-light),var(--primary-hover-dark));--on-primary: light-dark(var(--on-primary-light),var(--on-primary-dark));--primary-soft: light-dark(var(--primary-soft-light),var(--primary-soft-dark));--on-primary-soft: light-dark(var(--on-primary-soft-light),var(--on-primary-soft-dark));--phase-bg: light-dark(var(--phase-bg-light),var(--phase-bg-dark));--phase-fg: light-dark(var(--phase-fg-light),var(--phase-fg-dark));--phase-border: light-dark(var(--phase-border-light),var(--phase-border-dark));--status-bg: light-dark(var(--status-bg-light),var(--status-bg-dark));--status-fg: light-dark(var(--status-fg-light),var(--status-fg-dark));--status-border: light-dark(var(--status-border-light),var(--status-border-dark));--border-subtle: light-dark(var(--border-subtle-light),var(--border-subtle-dark));--border-control: light-dark(var(--border-control-light),var(--border-control-dark));--shadow-paper: light-dark(var(--shadow-paper-light),var(--shadow-paper-dark));--scrollbar-thumb: light-dark(var(--scrollbar-thumb-light),var(--scrollbar-thumb-dark));--scrollbar-track: light-dark(var(--scrollbar-track-light),var(--scrollbar-track-dark))}}*,*::before,*::after{box-sizing: border-box;margin: 0;padding: 0}:where([hidden]:not([hidden="until-found"])){display: none !important}html{scroll-behavior: smooth;scroll-padding-top: calc(var(--topbar-height) + 20px);accent-color: var(--primary);scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track)}body{font-family: var(--font-body);font-size-adjust: from-font;background-color: var(--bg-base);color: var(--text-main);min-height: 100vh;min-height: 100dvh;line-height: 1.55;overflow-x: hidden;-webkit-font-smoothing: antialiased;transition: background-color var(--motion-fast),color var(--motion-fast)}h1,h2,h3{text-wrap: balance}.visually-hidden:where(:not(:focus-within,:active)){position: absolute !important;clip-path: inset(50%) !important;overflow: hidden !important;width: 1px !important;height: 1px !important;margin: -1px !important;padding: 0 !important;border: 0 !important;white-space: nowrap !important}:where(a:any-link,button,input,[role="tab"]):focus-visible{outline: 2.5px solid var(--primary);outline-offset: 2px}.skip-link{position: fixed;top: 0;left: 0;z-index: 120;background: var(--primary);color: var(--on-primary);padding: 0.65rem 1rem;border-radius: 0 0 var(--radius-sm) 0;font-weight: 700;font-size: 0.875rem;text-decoration: none}.skip-link:not(:focus){clip-path: inset(50%);height: 1px;width: 1px;overflow: hidden;white-space: nowrap;padding: 0}.toc-list,.refs-scroll-shell,.modal-body,.share-text-box{scrollbar-width: thin;scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track)}@supports not (scrollbar-color: auto){.toc-list,.refs-scroll-shell,.modal-body,.share-text-box{scrollbar-width: auto}.toc-list::-webkit-scrollbar,.refs-scroll-shell::-webkit-scrollbar,.modal-body::-webkit-scrollbar,.share-text-box::-webkit-scrollbar{width: 10px;height: 10px}.toc-list::-webkit-scrollbar-thumb,.refs-scroll-shell::-webkit-scrollbar-thumb,.modal-body::-webkit-scrollbar-thumb,.share-text-box::-webkit-scrollbar-thumb{background: var(--scrollbar-thumb);border-radius: 9999px}.toc-list::-webkit-scrollbar-track,.refs-scroll-shell::-webkit-scrollbar-track,.modal-body::-webkit-scrollbar-track,.share-text-box::-webkit-scrollbar-track{background: var(--scrollbar-track)}}.topbar{position: sticky;top: 0;z-index: 40;background: var(--bg-surface);border-bottom: 1px solid var(--border-subtle);box-shadow: 0 1px 3px rgba(22,29,25,0.05)}.topbar::before{content: '';display: block;width: 100%;height: 4px;background: var(--ifs-green)}.topbar-inner{max-width: var(--container-max);height: var(--topbar-height);margin: 0 auto;padding: 0 1.25rem;display: flex;align-items: center;justify-content: space-between;gap: 1rem}.brand-link{display: inline-flex;align-items: center;gap: 0.6rem;text-decoration: none;color: var(--text-main);flex-shrink: 0}.brand-logo{width: 34px;height: 34px;border-radius: 7px;display: block;flex-shrink: 0;aspect-ratio: 1 / 1;object-fit: contain;padding: 2px;border: 1px solid var(--border-subtle);background: #FFFFFF}.brand-badge{display: inline-flex;align-items: center;gap: 0.35rem;padding: 0.22rem 0.65rem;background: var(--primary-soft);border: 1px solid var(--border-subtle);border-radius: 9999px;font-size: 0.72rem;font-weight: 700;color: var(--on-primary-soft);text-transform: uppercase;letter-spacing: 0.04em;white-space: nowrap;max-width: 100%;line-height: 1.2}.badge-phase{background: var(--phase-bg);border-color: var(--phase-border);color: var(--phase-fg)}.badge-status{background: var(--status-bg);border-color: var(--status-border);color: var(--status-fg)}.section-nav{display: flex;align-items: center;gap: 0.15rem;overflow-x: auto;scrollbar-width: none}.section-nav::-webkit-scrollbar{display: none}.section-nav a{text-decoration: none;font-size: 0.875rem;font-weight: 700;color: var(--text-muted);padding: 0.42rem 0.68rem;border-radius: var(--radius-sm);white-space: nowrap;transition: color var(--motion-fast),background-color var(--motion-fast)}.section-nav a:hover{color: var(--primary);background: var(--bg-subtle)}.header-actions{display: flex;align-items: center;gap: 0.42rem;flex-shrink: 0}.btn{display: inline-flex;align-items: center;justify-content: center;gap: 0.4rem;min-block-size: 38px;padding: 0.48rem 0.92rem;border-radius: var(--radius-sm);font-family: var(--font-body);font-size: 0.875rem;font-weight: 700;line-height: 1.2;text-decoration: none;cursor: pointer;border: 1px solid transparent;white-space: nowrap;transition: background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast)}.btn-primary{background: var(--primary);color: var(--on-primary);border-color: var(--primary)}.btn-primary:hover{background: var(--primary-hover);border-color: var(--primary-hover)}.btn-secondary{background: var(--bg-surface);color: var(--text-main);border-color: var(--border-control)}.btn-secondary:hover{background: var(--bg-subtle);border-color: var(--primary);color: var(--primary)}.btn-sm{min-block-size: 34px;padding: 0.34rem 0.72rem;font-size: 0.8rem}.btn-copy[data-copied]{background: var(--primary-soft);border-color: var(--primary);color: var(--on-primary-soft)}.btn-icon{min-inline-size: 36px;min-block-size: 36px;padding: 0 0.55rem;gap: 0.35rem;border-radius: var(--radius-sm);background: var(--bg-surface);border: 1px solid var(--border-control);color: var(--text-main);font-family: var(--font-body);font-size: 0.78rem;font-weight: 700;cursor: pointer;display: inline-flex;align-items: center;justify-content: center;transition: color var(--motion-fast),border-color var(--motion-fast),background-color var(--motion-fast)}.btn-icon:hover{color: var(--primary);border-color: var(--primary);background: var(--bg-subtle)}.theme-icon-sun,.theme-icon-moon{width: 16px;height: 16px;flex-shrink: 0}.theme-icon-sun{display: none}.theme-icon-moon{display: block}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .theme-icon-sun{display: block}:root:not([data-theme="light"]) .theme-icon-moon{display: none}}:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-sun,:root[data-theme="dark"] .theme-icon-sun{display: block}:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-moon,:root[data-theme="dark"] .theme-icon-moon{display: none}:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-sun,:root[data-theme="light"] .theme-icon-sun{display: none}:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-moon,:root[data-theme="light"] .theme-icon-moon{display: block}.portal-main{inline-size: 100%;min-inline-size: 0;max-width: var(--container-max);margin: 0 auto;padding: 2rem 1.25rem 3.5rem;display: flex;flex-direction: column;gap: 1.75rem}.content-card,.sidebar-card{min-inline-size: 0;background: var(--bg-surface);border: 1px solid var(--border-subtle);border-radius: var(--radius-md);padding: 1.5rem 1.6rem}.hero-section{background: var(--bg-surface);border: 1px solid var(--border-subtle);border-top: 3px solid var(--ifs-green);border-radius: var(--radius-md);padding: 2rem 2rem 1.85rem}.hero-grid{display: grid;grid-template-columns: minmax(0,1.85fr) minmax(300px,1fr);gap: 2rem;align-items: start}.hero-main{display: flex;flex-direction: column;gap: 0.9rem;min-width: 0;container-type: inline-size;container-name: hero-main}.hero-brand-row{display: flex;flex-wrap: wrap;align-items: center;gap: 0.75rem 1rem}.hero-inst-logo-wrap{display: inline-flex;align-items: center;justify-content: center;padding: 0.36rem 0.65rem;border-radius: var(--radius-md);background: #FFFFFF;border: 1px solid var(--border-subtle);flex-shrink: 0;max-width: 100%;overflow: hidden}.hero-inst-logo{display: block;width: auto;height: auto;max-height: 44px;max-width: min(120px,100%);object-fit: contain}.hero-inst-logo.is-horizontal{max-height: 38px;max-width: min(185px,100%)}.hero-badges{display: flex;flex-wrap: wrap;align-items: center;gap: 0.45rem}.thesis-title{font-family: var(--font-editorial);font-size: clamp(1.75rem,1.2rem + 1.9vw,2.55rem);font-weight: 700;line-height: 1.18;letter-spacing: -0.02em;color: var(--text-main);margin-top: 0.1rem}.hero-byline{font-size: 1rem;color: var(--text-secondary);display: flex;flex-wrap: wrap;gap: 0.3rem 1.1rem;line-height: 1.45}.hero-byline strong{color: var(--text-main);font-weight: 700}.inline-icon{width: 14px;height: 14px;flex-shrink: 0;vertical-align: -2px}.author-links{display: flex;flex-wrap: wrap;gap: 0.42rem;margin-top: 0.1rem}.hero-institution{font-size: 0.9rem;color: var(--text-muted);line-height: 1.45}.hero-actions{display: flex;flex-wrap: wrap;gap: 0.55rem;margin-top: 0.35rem}.hero-panel{background: var(--bg-base);border: 1px solid var(--border-subtle);border-radius: var(--radius-md);padding: 1.1rem 1.15rem;display: flex;flex-direction: column;gap: 1rem}.hero-panel-title{font-family: var(--font-body);font-size: 0.78rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.06em;color: var(--text-muted)}.hero-metrics{list-style: none;display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 0.55rem}.metric-pill{background: var(--bg-surface);border: 1px solid var(--border-subtle);border-radius: var(--radius-sm);padding: 0.6rem 0.72rem;font-family: var(--font-mono);font-size: 0.78rem;line-height: 1.38;color: var(--text-secondary);font-variant-numeric: tabular-nums;display: flex;flex-direction: column;gap: 0.1rem}.metric-pill strong{font-size: 1rem;font-weight: 700;color: var(--text-main)}.metric-pill-anchor{display: flex;flex-direction: column;gap: 0.1rem;color: inherit;text-decoration: none;border-radius: 4px}.metric-pill:has(.metric-pill-anchor){transition: border-color var(--motion-fast),background-color var(--motion-fast)}.metric-pill:has(.metric-pill-anchor):hover{border-color: var(--primary);background: var(--bg-subtle)}.metric-pill:has(.metric-pill-anchor):hover strong{color: var(--primary)}.artifacts-bar{display: flex;flex-direction: column;gap: 0.45rem;padding-top: 0.85rem;border-top: 1px solid var(--border-subtle)}.artifacts-bar-label{font-size: 0.72rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.06em;color: var(--text-muted)}.artifact-pill{display: flex;align-items: center;gap: 0.5rem;padding: 0.44rem 0.66rem;border-radius: var(--radius-sm);border: 1px solid var(--border-subtle);background: var(--bg-surface);color: var(--text-main);text-decoration: none;font-size: 0.82rem;line-height: 1.32;font-weight: 700;transition: border-color var(--motion-fast),background-color var(--motion-fast),color var(--motion-fast)}.artifact-pill:hover{border-color: var(--primary);background: var(--bg-subtle);color: var(--primary)}.artifact-pill.is-inpi:hover{border-color: var(--phase-fg)}.artifact-type{display: inline-flex;align-items: center;gap: 0.28rem;font-family: var(--font-mono);font-size: 0.68rem;font-weight: 500;text-transform: uppercase;color: var(--on-primary-soft);background: var(--primary-soft);padding: 0.14rem 0.44rem;border-radius: 4px;flex-shrink: 0}.artifact-type.is-inpi{background: var(--phase-bg);color: var(--phase-fg);border: 1px solid var(--phase-border)}.overview-grid{display: grid;grid-template-columns: minmax(0,7fr) minmax(0,5fr);gap: 1.5rem;align-items: stretch}#sumario.sidebar-card{display: flex;flex-direction: column;min-height: 0}.card-header{display: flex;align-items: center;justify-content: space-between;gap: 0.75rem;flex-wrap: wrap;min-inline-size: 0;margin-bottom: 1rem}.card-title{font-family: var(--font-editorial);font-size: clamp(1.25rem,1.05rem + 0.65vw,1.65rem);font-weight: 600;color: var(--text-main);letter-spacing: -0.015em;line-height: 1.25}.sidebar-title{font-family: var(--font-editorial);font-size: 1.3rem;font-weight: 600;color: var(--text-main);letter-spacing: -0.01em;line-height: 1.25}.count-badge{font-family: var(--font-mono);font-size: 0.73rem;font-weight: 500;color: var(--text-secondary);background: var(--bg-subtle);border: 1px solid var(--border-subtle);padding: 0.2rem 0.6rem;border-radius: 9999px;white-space: nowrap;font-variant-numeric: tabular-nums}.abstract-prose{font-family: var(--font-editorial);font-size: 1.03rem;line-height: 1.72;color: var(--text-main);text-wrap: pretty;hyphens: auto;max-width: 68ch}.chip-row{display: flex;flex-wrap: wrap;align-items: center;gap: 0.4rem 0.5rem;margin-top: 1rem}.chip-label{font-size: 0.78rem;font-weight: 700;color: var(--text-muted)}.chip-list{list-style: none;display: flex;flex-wrap: wrap;gap: 0.38rem}.chip{font-size: 0.76rem;font-weight: 700;color: var(--on-primary-soft);background: var(--primary-soft);border: 1px solid var(--border-subtle);border-radius: 9999px;padding: 0.18rem 0.62rem}.abstract-en{margin-top: 1.4rem;padding-top: 1.25rem;border-top: 1px solid var(--border-subtle)}.subcard-title{font-family: var(--font-editorial);font-size: 1.2rem;font-weight: 600;color: var(--text-main);margin-bottom: 0.55rem}.toc-search-wrap{position: relative;margin-bottom: 0.85rem}.toc-search-icon{position: absolute;left: 0.75rem;top: 50%;transform: translateY(-50%);color: var(--text-muted);pointer-events: none}.toc-search-input{width: 100%;min-block-size: 38px;padding: 0.48rem 2.1rem 0.48rem 2.2rem;border-radius: var(--radius-sm);border: 1px solid var(--border-control);background: var(--bg-base);color: var(--text-main);font-family: var(--font-body);font-size: 0.875rem;transition: border-color var(--motion-fast),background-color var(--motion-fast)}.toc-search-input::placeholder{color: var(--text-muted);opacity: 1}.toc-search-input:focus-visible{border-color: var(--primary);background: var(--bg-surface)}.toc-search-clear{position: absolute;right: 0.35rem;top: 50%;transform: translateY(-50%);min-inline-size: 28px;min-block-size: 28px;background: transparent;border: none;border-radius: 4px;color: var(--text-muted);cursor: pointer;font-size: 1.15rem;line-height: 1;display: none;align-items: center;justify-content: center}.toc-search-clear.visible{display: inline-flex}.toc-search-clear:hover{color: var(--text-main);background: var(--bg-subtle)}.toc-scroll-shell{position: relative;flex: 1 1 auto;min-height: 210px}.toc-list{position: absolute;inset: 0;list-style: none;display: flex;flex-direction: column;overflow-y: auto;padding-right: 0.25rem;border-top: 1px solid var(--border-subtle)}.toc-list > li{border-bottom: 1px solid var(--border-subtle)}.toc-list > li:last-child{border-bottom: none}.toc-part{padding: 0.7rem 0.35rem 0.3rem;font-size: 0.72rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.06em;color: var(--primary);background: var(--bg-base)}.toc-item{display: flex;align-items: baseline;justify-content: space-between;gap: 0.75rem;padding: 0.5rem 0.45rem;font-size: 0.875rem;color: var(--text-secondary);text-decoration: none;line-height: 1.36;transition: background-color var(--motion-fast),color var(--motion-fast)}.toc-item:hover{background: var(--bg-subtle);color: var(--primary)}.toc-item.chapter,.toc-item.appendix{font-weight: 700;color: var(--text-main)}.toc-item.appendix{border-left: 3px solid var(--ifs-green);padding-left: 0.6rem}.toc-item.section{padding-left: 1.25rem;font-size: 0.84rem}.toc-item.subsection{padding-left: 2rem;font-size: 0.8rem;color: var(--text-muted)}.toc-page{font-family: var(--font-mono);font-size: 0.76rem;font-weight: 500;color: var(--text-muted);font-variant-numeric: tabular-nums;white-space: nowrap;flex-shrink: 0}.toc-empty{padding: 1rem 0.75rem;font-size: 0.85rem;color: var(--text-muted);text-align: center;border-bottom: none !important}.viewer-card{padding: 0;overflow: hidden;box-shadow: var(--shadow-paper);container-type: inline-size;container-name: viewer-card}.viewer-toolbar{padding: 0.9rem 1.3rem;background: var(--bg-subtle);border-bottom: 1px solid var(--border-subtle);display: flex;align-items: center;justify-content: space-between;gap: 0.75rem;flex-wrap: wrap}.viewer-toolbar-left,.viewer-toolbar-right{display: flex;align-items: center;gap: 0.6rem;flex-wrap: wrap}.doc-switcher{display: inline-flex;align-items: center;gap: 0.15rem;padding: 0.2rem;max-width: 100%;overflow-x: auto;scrollbar-width: none;scroll-snap-type: inline proximity;background: var(--bg-surface);border: 1px solid var(--border-control);border-radius: var(--radius-sm)}.doc-switcher::-webkit-scrollbar{display: none}.doc-switch-btn{position: relative;flex: none;scroll-snap-align: start;border: none;background: transparent;color: var(--text-muted);font-family: var(--font-body);font-size: 0.82rem;font-weight: 700;min-block-size: 30px;padding: 0.3rem 0.78rem;border-radius: 4px;cursor: pointer;white-space: nowrap;font-variant-numeric: tabular-nums;transition: background-color var(--motion-fast),color var(--motion-fast)}.doc-switch-btn:hover{color: var(--text-main)}.doc-switch-btn[aria-selected="true"]{background: var(--primary-soft);color: var(--on-primary-soft)}.doc-switch-btn[aria-selected="true"]::after{content: '';position: absolute;inset: auto 0.45rem 0;border-block-end: 2.5px solid var(--primary)}.pdf-viewport{display: block;width: 100%;height: 88vh;height: 88dvh;min-height: 680px;border: none;background: var(--bg-elevated)}.viewer-card[data-doc-mode="slides"]:not(.is-fullscreen) .pdf-viewport{aspect-ratio: 16 / 10;height: auto;max-height: 82vh;max-height: 82dvh;min-height: 420px}.viewer-card.is-fullscreen{position: fixed;inset: 0;z-index: 95;border-radius: 0;border: none;display: flex;flex-direction: column}.viewer-card.is-fullscreen .pdf-viewport{display: block !important;flex: 1;height: auto;min-height: 0}.mobile-pdf-card{display: none;padding: 1.75rem 1.25rem;text-align: center;flex-direction: column;align-items: center;gap: 0.85rem;background: var(--bg-surface)}.mobile-pdf-icon{width: 54px;height: 54px;border-radius: 12px;background: var(--primary-soft);border: 1px solid var(--border-subtle);color: var(--on-primary-soft);display: flex;align-items: center;justify-content: center}.mobile-pdf-title{font-family: var(--font-editorial);font-size: 1.2rem;font-weight: 700;color: var(--text-main)}.mobile-pdf-meta{font-size: 0.9rem;color: var(--text-muted);max-width: 34ch}.mobile-pdf-actions{display: flex;flex-direction: column;gap: 0.55rem;width: 100%;max-width: 340px}.mobile-pdf-actions .btn{width: 100%}#banca.sidebar-card{padding: 1.5rem 1.6rem}.banca-grid{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr));gap: 1.15rem;align-items: stretch}@media (min-width: 680px) and (max-width: 1220px){.banca-grid[data-member-count="4"]{grid-template-columns: repeat(2,minmax(0,1fr))}}.member-card{background: var(--bg-base);border: 1px solid var(--border-subtle);border-left: 3px solid var(--ifs-green);border-radius: var(--radius-sm);padding: 1.1rem 1.2rem;display: flex;flex-direction: column;gap: 0.38rem;min-width: 0}.member-top{display: flex;flex-direction: column;align-items: flex-start;gap: 0.2rem}.member-role{font-size: 0.7rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.05em;color: var(--primary)}.member-name{font-family: var(--font-editorial);font-size: 1.02rem;font-weight: 700;color: var(--text-main);line-height: 1.3}.member-meta{font-size: 0.84rem;color: var(--text-secondary);line-height: 1.4}.member-area{font-size: 0.82rem;color: var(--text-muted);font-style: italic;line-height: 1.38}.member-links{display: flex;flex-wrap: wrap;gap: 0.4rem;margin-top: auto;padding-top: 0.45rem}.mini-link{display: inline-flex;align-items: center;gap: 0.35rem;font-size: 0.76rem;font-weight: 700;color: var(--primary);text-decoration: none;padding: 0.24rem 0.6rem;border-radius: 4px;border: 1px solid var(--border-control);background: var(--bg-surface);transition: border-color var(--motion-fast),background-color var(--motion-fast)}.mini-link:hover{border-color: var(--primary);background: var(--primary-soft);color: var(--on-primary-soft)}.refs-toolbar{display: flex;flex-direction: column;gap: 0.75rem;margin-bottom: 1.1rem}.refs-search-wrap{position: relative}.refs-filter-chips{display: flex;flex-wrap: wrap;gap: 0.42rem}.filter-chip{font-family: var(--font-body);font-size: 0.78rem;font-weight: 700;color: var(--text-secondary);background: var(--bg-base);border: 1px solid var(--border-control);border-radius: 9999px;min-block-size: 30px;padding: 0.22rem 0.75rem;cursor: pointer;white-space: nowrap;font-variant-numeric: tabular-nums;transition: background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast)}.filter-chip:hover{border-color: var(--primary);color: var(--primary);background: var(--bg-subtle)}.filter-chip[aria-pressed="true"]{background: var(--primary-soft);border-color: var(--primary);color: var(--on-primary-soft)}.refs-scroll-shell{position: relative;max-height: min(64vh,560px);max-height: min(64dvh,560px);overflow-y: auto;padding-right: 0.35rem;border-top: 1px solid var(--border-subtle);border-bottom: 1px solid var(--border-subtle);padding-block: 0.65rem;container-type: scroll-state}.refs-scroll-shell::before,.refs-scroll-shell::after{content: '';display: block;position: sticky;block-size: 0.75rem;z-index: 2;pointer-events: none;opacity: 0;transition: opacity 0.2s ease}.refs-scroll-shell::before{inset-block-start: -0.65rem;margin-block-end: -0.75rem;background: radial-gradient(farthest-side at 50% 0,rgba(22,29,25,0.16),transparent)}.refs-scroll-shell::after{inset-block-end: -0.65rem;margin-block-start: -0.75rem;background: radial-gradient(farthest-side at 50% 100%,rgba(22,29,25,0.16),transparent)}@container scroll-state(scrollable: block-start){.refs-scroll-shell::before{opacity: 1}}@container scroll-state(scrollable: block-end){.refs-scroll-shell::after{opacity: 1}}@supports not (container-type: scroll-state){.refs-scroll-shell::before,.refs-scroll-shell::after{animation: refs-show-shadow linear both;animation-timeline: scroll()}.refs-scroll-shell::before{animation-range: 0 2rem}.refs-scroll-shell::after{animation-direction: reverse;animation-range: calc(100% - 2rem) 100%}}@keyframes refs-show-shadow{to{opacity: 1}}.refs-list{list-style: none;display: flex;flex-direction: column;gap: 0.65rem}.ref-card{background: var(--bg-base);border: 1px solid var(--border-subtle);border-radius: var(--radius-sm);padding: 0.85rem 1.05rem;display: flex;flex-direction: column;gap: 0.3rem;cursor: pointer;transition: border-color var(--motion-fast),background-color var(--motion-fast)}.ref-card:hover,.ref-card:focus-within{border-color: var(--primary);background: var(--bg-subtle)}.ref-card-top{display: flex;align-items: center;justify-content: space-between;gap: 0.5rem 0.8rem;flex-wrap: wrap}.ref-badges{display: inline-flex;align-items: center;flex-wrap: wrap;gap: 0.36rem}.ref-type-badge{display: inline-flex;align-items: center;padding: 0.14rem 0.52rem;border-radius: 9999px;background: var(--primary-soft);border: 1px solid var(--border-subtle);color: var(--on-primary-soft);font-size: 0.7rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.04em}.ref-year{font-family: var(--font-mono);font-size: 0.74rem;font-weight: 500;color: var(--text-muted);font-variant-numeric: tabular-nums}.ref-key-chip{font-family: var(--font-mono);font-size: 0.7rem;color: var(--text-secondary);background: var(--bg-surface);border: 1px solid var(--border-subtle);border-radius: 4px;padding: 0.08rem 0.4rem}.ref-hint-pill{font-size: 0.68rem;font-weight: 700;color: var(--text-secondary);background: var(--bg-elevated);border-radius: 4px;padding: 0.08rem 0.38rem}.ref-links{display: flex;flex-wrap: wrap;align-items: center;gap: 0.34rem}.ref-detail-btn{cursor: pointer;font-family: var(--font-body)}.ref-title{font-family: var(--font-editorial);font-size: 0.98rem;font-weight: 600;line-height: 1.35;color: var(--text-main)}.ref-title cite{font-style: normal}.ref-authors{font-size: 0.85rem;font-weight: 700;color: var(--text-secondary);line-height: 1.38}.ref-venue{font-size: 0.8rem;color: var(--text-muted);line-height: 1.38}.reference-grid{display: grid;grid-template-columns: minmax(0,7fr) minmax(0,5fr);gap: 1.5rem;align-items: start}.cite-grid{display: flex;flex-direction: column;gap: 1.1rem;min-inline-size: 0}.cite-grid > *{min-inline-size: 0}.cite-block-head{display: flex;align-items: center;justify-content: space-between;flex-wrap: wrap;gap: 0.5rem;margin-bottom: 0.45rem}.cite-block-label{font-size: 0.8rem;font-weight: 700;color: var(--text-secondary);text-transform: uppercase;letter-spacing: 0.04em}.cite-box{max-inline-size: 100%;min-inline-size: 0;background: var(--bg-base);border: 1px solid var(--border-subtle);border-radius: var(--radius-sm);padding: 0.9rem 1rem;font-size: 0.9rem;line-height: 1.6;color: var(--text-main);word-break: break-word;overflow-wrap: anywhere;overflow-x: auto}.cite-box.mono{font-family: var(--font-mono);font-size: 0.78rem;line-height: 1.55;white-space: pre;overscroll-behavior-x: contain;scrollbar-width: thin}.ficha-dl{min-inline-size: 0;border: 1px solid var(--border-subtle);border-radius: var(--radius-sm);background: var(--bg-base);overflow: clip}.ficha-item{min-inline-size: 0;display: grid;grid-template-columns: minmax(108px,34%) minmax(0,1fr);gap: 0.85rem;padding: 0.65rem 0.9rem;border-bottom: 1px solid var(--border-subtle);align-items: baseline}.ficha-item:last-child{border-bottom: none}.ficha-label{font-size: 0.76rem;text-transform: uppercase;letter-spacing: 0.04em;color: var(--text-muted);font-weight: 700}.ficha-value{min-inline-size: 0;font-size: 0.86rem;font-weight: 700;color: var(--text-main);line-height: 1.4;text-align: right;word-break: break-word;overflow-wrap: anywhere;font-variant-numeric: tabular-nums}.ficha-value.mono{font-family: var(--font-mono);font-size: 0.8rem;font-weight: 500;color: var(--primary)}.ficha-value.muted{font-weight: 400;color: var(--text-secondary)}.site-footer{border-top: 1px solid var(--border-subtle);background: var(--bg-surface);padding: 1.6rem 1.25rem 2rem}.footer-inner{max-width: var(--container-max);margin: 0 auto;display: flex;flex-direction: column;gap: 0.7rem;align-items: center;text-align: center}.footer-work{font-size: 0.88rem;color: var(--text-secondary);display: flex;flex-wrap: wrap;justify-content: center;gap: 0.3rem 0.65rem}.footer-work a{color: var(--primary);text-decoration: none;font-weight: 700}.footer-work a:hover{text-decoration: underline}.template-credit{font-size: 0.8rem;color: var(--text-muted);display: flex;flex-wrap: wrap;justify-content: center;align-items: center;gap: 0.25rem 0.55rem;padding-top: 0.65rem;border-top: 1px solid var(--border-subtle);width: 100%;max-width: 820px}.ficha-emblem{width: 32px;height: 32px;object-fit: contain;border-radius: 6px;background: #ffffff;padding: 2px;border: 1px solid var(--border-subtle);flex-shrink: 0}.template-credit-logo{width: 22px;height: 22px;object-fit: contain;border-radius: 5px;background: #FFFFFF;border: 1px solid var(--border-subtle);flex-shrink: 0}.template-credit a{display: inline-flex;align-items: center;gap: 0.25rem;color: var(--text-secondary);text-decoration: underline;text-underline-offset: 2px;font-weight: 700}.template-credit a:hover{color: var(--primary)}dialog.cite-dialog{margin: auto;width: min(640px,calc(100vw - 2rem));max-height: calc(100dvh - 2rem);padding: 0;border: 1px solid var(--border-control);border-radius: var(--radius-md);background: var(--bg-surface);color: var(--text-main);box-shadow: 0 24px 60px rgba(0,0,0,0.35);overflow: hidden;contain: layout style paint}dialog.cite-dialog[open]{display: flex;flex-direction: column}dialog.cite-dialog:modal{overscroll-behavior: contain}dialog.cite-dialog::backdrop{background: rgba(17,22,19,0.62);overflow: hidden;overscroll-behavior: contain}.modal-header{padding: 1rem 1.25rem;border-bottom: 1px solid var(--border-subtle);display: flex;align-items: center;justify-content: space-between;gap: 0.75rem;background: var(--bg-subtle)}.modal-header h1,.modal-header h2{font-family: var(--font-editorial);font-size: 1.15rem;font-weight: 700;line-height: 1.32;color: var(--text-main)}.modal-body{padding: 1.2rem 1.25rem 1.3rem;display: flex;flex-direction: column;gap: 0.9rem;overflow-y: auto}dialog.ref-dialog{width: min(740px,calc(100vw - 2rem))}.ref-modal-body{max-height: min(72vh,620px);max-height: min(72dvh,620px)}.ref-modal-authors{font-size: 0.92rem;font-weight: 700;color: var(--text-secondary);line-height: 1.48}.ref-modal-section{display: flex;flex-direction: column;gap: 0.32rem}.ref-modal-label{font-size: 0.72rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.05em;color: var(--text-muted)}.ref-modal-note{background: var(--status-bg);border: 1px solid var(--status-border);color: var(--status-fg);border-radius: var(--radius-sm);padding: 0.65rem 0.85rem;font-size: 0.84rem;line-height: 1.45}.ref-modal-abstract{font-family: var(--font-editorial);font-size: 0.94rem;line-height: 1.65;color: var(--text-main);background: var(--bg-base);border: 1px solid var(--border-subtle);border-radius: var(--radius-sm);padding: 0.75rem 0.95rem}.ref-modal-keywords{list-style: none;display: flex;flex-wrap: wrap;gap: 0.35rem}.ref-detail-dl .ficha-value{text-align: left}.ref-bib-details summary{font-size: 0.82rem;font-weight: 700;color: var(--primary);cursor: pointer;width: fit-content;margin-bottom: 0.45rem}.ref-bib-details summary:hover{text-decoration: underline}.ref-modal-footer{padding: 0.9rem 1.25rem;border-top: 1px solid var(--border-subtle);background: var(--bg-subtle)}.ref-modal-footer-links{display: flex;flex-wrap: wrap;align-items: center;gap: 0.45rem}.cite-tabs{display: inline-flex;gap: 0.25rem;border-bottom: 1px solid var(--border-subtle)}.cite-tab{position: relative;padding: 0.5rem 0.9rem;border: none;background: transparent;color: var(--text-muted);font-family: var(--font-body);font-size: 0.85rem;font-weight: 700;cursor: pointer}.cite-tab:hover{color: var(--text-main)}.cite-tab[aria-selected="true"]{color: var(--primary)}.cite-tab[aria-selected="true"]::after{content: '';position: absolute;inset: auto 0 -1px;border-block-end: 2.5px solid var(--primary)}.modal-footer{display: flex;justify-content: space-between;align-items: center;gap: 0.75rem;flex-wrap: wrap}.cite-hint{font-size: 0.82rem;color: var(--text-muted)}.toast{position: fixed;bottom: 1.25rem;right: 1.25rem;background: var(--text-main);color: var(--bg-surface);padding: 0.72rem 1.15rem;border-radius: var(--radius-sm);font-size: 0.85rem;font-weight: 700;box-shadow: var(--shadow-paper);opacity: 0;transform: translateY(10px);pointer-events: none;transition: opacity 0.2s ease,transform 0.2s ease;z-index: 120}.toast.show{opacity: 1;transform: translateY(0)}@media (max-width: 1024px){.hero-grid,.overview-grid,.reference-grid{grid-template-columns: minmax(0,1fr)}.toc-scroll-shell{position: static;flex: none;min-height: 0}.toc-list{position: static;max-height: 420px}}@media (max-width: 960px){.section-nav{display: none}}@media (max-width: 768px){.portal-main{padding: 1.25rem 0.9rem 2.5rem;gap: 1.15rem}.hero-section,.content-card,.sidebar-card,#banca.sidebar-card{padding: 1.2rem 1.1rem}.viewer-card{padding: 0}.pdf-viewport{display: none}.pdf-viewport.mobile-expanded{display: block;height: 75dvh;min-height: 440px}.mobile-pdf-card{display: flex}.btn-fullscreen-toggle{display: none}.ficha-item{grid-template-columns: minmax(0,1fr);gap: 0.18rem}.ficha-value{text-align: left}}@media (max-width: 560px){.topbar-inner{padding: 0 0.85rem;gap: 0.5rem}.header-actions .btn-text-hide-sm{display: none}.header-actions .btn{padding: 0.4rem 0.55rem}.hero-metrics{grid-template-columns: repeat(2,minmax(0,1fr))}.cite-box{padding: 0.75rem 0.85rem}.cite-box.mono{font-size: 0.72rem}.ficha-item{padding: 0.6rem 0.8rem}}.brand-badge.badge-approved{background: var(--primary-soft);color: var(--on-primary-soft);border-color: var(--ifs-green)}.brand-badge.badge-grade{background: var(--primary);color: var(--on-primary);border-color: var(--primary);font-family: var(--font-mono);font-variant-numeric: tabular-nums;font-weight: 700}.brand-badge.badge-grade.is-pending{background: var(--bg-subtle);color: var(--text-muted);border-color: var(--border-subtle)}.brand-badge.badge-scheduled{background: var(--bg-subtle);color: var(--primary);border-color: var(--ifs-green)}.defense-banner{margin-top: 1.25rem;padding: 0.9rem 1.1rem;border-radius: var(--radius-md);border: 1px solid var(--border-subtle);background: var(--bg-surface);display: flex;flex-direction: column;gap: 0.7rem;container-type: inline-size;container-name: defense-banner}.defense-banner.is-scheduled{border-inline-start: 3px solid var(--ifs-green);background: var(--bg-base);color: var(--text-main)}.defense-banner.is-approved{border-inline-start: 3px solid var(--primary);background: var(--bg-base);color: var(--text-main)}.defense-banner-top{display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: 0.75rem 1rem}.defense-banner-side{display: flex;flex-wrap: wrap;align-items: center;gap: 0.55rem}.defense-banner-approved-row{display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: 0.9rem}.defense-banner-head{display: flex;flex-direction: column;gap: 0.15rem}.defense-kicker{font-size: 0.72rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.06em;color: var(--primary)}.defense-banner-title{font-family: var(--font-editorial);font-size: 1.15rem;font-weight: 700;color: var(--text-main)}.defense-grade-box{display: inline-flex;flex-direction: column;align-items: center;justify-content: center;padding: 0.45rem 0.95rem;border-radius: var(--radius-md);background: var(--primary);color: var(--on-primary);min-width: 96px}.defense-grade-label{font-size: 0.66rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.06em;opacity: 0.92}.defense-grade-value{font-family: var(--font-editorial);font-size: 1.35rem;line-height: 1.1;font-weight: 700;font-variant-numeric: tabular-nums}.defense-details-grid{display: grid;grid-template-columns: repeat(auto-fit,minmax(180px,1fr));gap: 0.65rem;margin: 0}@media (max-width: 768px){.viewer-toolbar{justify-content: space-between;gap: 0.65rem 0.6rem}.viewer-toolbar-left{display: contents}.viewer-toolbar-left .card-title{flex: 1 0 100%}}@media (max-width: 700px){.hero-brand-row{gap: 0.5rem clamp(0.5rem,2.2vw,1rem)}.hero-inst-logo-wrap{padding: clamp(0.24rem,0.95vw,0.36rem) clamp(0.46rem,1.6vw,0.65rem)}.hero-inst-logo{max-height: clamp(34px,7.2vw,44px);max-width: min(clamp(92px,19vw,120px),100%)}.hero-inst-logo.is-horizontal{max-height: clamp(30px,6.2vw,38px);max-width: min(clamp(138px,28vw,185px),100%)}.badge-phase-full{display: none}.hero-badges{gap: clamp(0.3rem,1.2vw,0.45rem)}.hero-badges .brand-badge{font-size: clamp(0.68rem,2vw,0.72rem);padding: clamp(0.18rem,0.58vw,0.22rem) clamp(0.46rem,1.6vw,0.65rem);letter-spacing: 0.03em}}@media (max-width: 560px){.defense-details-grid{grid-template-columns: minmax(0,1fr)}.defense-banner-side{gap: 0.45rem}.defense-banner-side .btn-sm{padding: 0.34rem 0.56rem;font-size: 0.78rem}}@supports (container-type: inline-size){@media (max-width: 768px){.viewer-toolbar{gap: 0.75rem}.viewer-toolbar-left{display: flex}.viewer-toolbar-left .card-title{flex: initial}}@media (max-width: 700px){.hero-brand-row{gap: 0.75rem 1rem}.hero-inst-logo-wrap{padding: 0.36rem 0.65rem}.hero-inst-logo{max-height: 44px;max-width: min(120px,100%)}.hero-inst-logo.is-horizontal{max-height: 38px;max-width: min(185px,100%)}.badge-phase-full{display: inline}.hero-badges{gap: 0.45rem}.hero-badges .brand-badge{font-size: 0.72rem;padding: 0.22rem 0.65rem;letter-spacing: 0.04em}}@media (max-width: 560px){.defense-details-grid{grid-template-columns: repeat(auto-fit,minmax(180px,1fr))}.defense-banner-side{gap: 0.55rem}.defense-banner-side .btn-sm{padding: 0.34rem 0.72rem;font-size: 0.8rem}}@container viewer-card (max-width: 780px){.viewer-toolbar{justify-content: space-between;gap: 0.65rem 0.6rem}.viewer-toolbar-left{display: contents}.viewer-toolbar-left .card-title{flex: 1 0 100%}}@container hero-main (max-width: 640px){.hero-brand-row{gap: 0.5rem clamp(0.5rem,2.2cqi,1rem)}.hero-inst-logo-wrap{padding: clamp(0.24rem,0.95cqi,0.36rem) clamp(0.46rem,1.6cqi,0.65rem)}.hero-inst-logo{max-height: clamp(34px,7.2cqi,44px);max-width: min(clamp(92px,19cqi,120px),100%)}.hero-inst-logo.is-horizontal{max-height: clamp(30px,6.2cqi,38px);max-width: min(clamp(138px,28cqi,185px),100%)}.badge-phase-full{display: none}.hero-badges{gap: clamp(0.3rem,1.2cqi,0.45rem)}.hero-badges .brand-badge{font-size: clamp(0.68rem,2cqi,0.72rem);padding: clamp(0.18rem,0.58cqi,0.22rem) clamp(0.46rem,1.6cqi,0.65rem);letter-spacing: 0.03em}}@container hero-main (max-width: 310px){.hero-badges .brand-badge{white-space: normal;text-wrap: balance}}@container defense-banner (max-width: 500px){.defense-details-grid{grid-template-columns: minmax(0,1fr)}.defense-banner-side{gap: 0.45rem}.defense-banner-side .btn-sm{padding: 0.34rem 0.56rem;font-size: 0.78rem}}}.defense-detail{padding: 0.55rem 0.75rem;border-radius: var(--radius-sm);background: var(--bg-surface);border: 1px solid var(--border-subtle);display: flex;flex-direction: column;gap: 0.12rem}.defense-detail-label{font-size: 0.7rem;text-transform: uppercase;letter-spacing: 0.05em;color: var(--text-muted);font-weight: 700}.defense-detail-value{font-size: 0.88rem;color: var(--text-main);word-break: break-word;font-variant-numeric: tabular-nums;margin: 0;font-weight: 700}.defense-banner-actions{display: flex;flex-wrap: wrap;gap: 0.55rem}.share-dialog{max-width: 780px;width: min(780px,calc(100vw - 2rem))}.share-modal-body{display: flex;flex-direction: column;gap: 1.1rem;max-height: 78dvh;overflow-y: auto}.share-media-section,.share-texts-section{display: flex;flex-direction: column;gap: 0.65rem;min-inline-size: 0}.share-section-head{display: flex;align-items: center;justify-content: space-between;gap: 0.65rem;flex-wrap: wrap}.share-section-label{font-size: 0.76rem;font-weight: 700;text-transform: uppercase;letter-spacing: 0.05em;color: var(--text-muted)}.share-preview-card{margin: 0;padding: 0.75rem;border: 1px solid var(--border-subtle);border-radius: var(--radius-md);background: var(--bg-base);display: flex;flex-direction: column;gap: 0.65rem}.share-preview-stage{display: flex;align-items: center;justify-content: center;background: #161d19;border-radius: var(--radius-sm);border: 1px solid var(--border-subtle);padding: 0.5rem;overflow: hidden}.share-preview-card img{display: block;width: auto;height: auto;max-width: 100%;max-height: 360px;object-fit: contain;border-radius: 4px;margin: 0 auto}.share-preview-meta{display: flex;align-items: center;justify-content: space-between;gap: 0.6rem;font-size: 0.8rem;color: var(--text-muted);flex-wrap: wrap}.share-text-box{white-space: pre-wrap;font-family: var(--font-body);font-size: 0.88rem;line-height: 1.5;max-height: 210px;overflow-y: auto}.share-modal-footer{display: flex;justify-content: space-between;align-items: center;gap: 0.6rem;flex-wrap: wrap}.share-footer-left{display: flex;gap: 0.5rem;flex-wrap: wrap}#banca,#referencias,#citacao,#ficha,.site-footer{content-visibility: auto;contain-intrinsic-size: auto none auto 26rem}.site-footer{contain-intrinsic-size: auto none auto 8rem}.ref-card{content-visibility: auto;contain-intrinsic-block-size: auto 7.5rem}@supports not (content-visibility: auto){#banca,#referencias,#citacao,#ficha,.site-footer{contain: layout style paint}}@media (forced-colors: active){.topbar::before{background: Highlight}.doc-switch-btn[aria-selected="true"]::after,.cite-tab[aria-selected="true"]::after{border-block-end-color: Highlight}.filter-chip[aria-pressed="true"]{border-color: Highlight}.btn-primary{border: 1px solid ButtonText}}@media (prefers-reduced-motion: reduce){html{scroll-behavior: auto}*,*::before,*::after{transition-duration: 0.01ms !important;animation-duration: 0.01ms !important}}</style>
+</head>
+<body>
+
+  <a href="#titulo-trabalho" class="skip-link">Pular para o conteúdo principal</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#conteudo-principal" class="brand-link" aria-label="Início do portal acadêmico">
+        <img src="brand-icon.png" alt="Logo do Template TCC IFS LaTeX" class="brand-logo" width="34" height="34" decoding="async">
+      </a>
+
+      <nav class="section-nav" aria-label="Seções do portal">
+        <a href="#resumo">Resumo</a>
+        <a href="#sumario">Sumário</a>
+        <a href="#leitor">Documento</a>
+        <a href="#banca">Banca</a>
+        <a href="#referencias">Referências</a>
+        <a href="#citacao">Como Citar</a>
+        <a href="#ficha">Ficha Técnica</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="citeBtn" title="Copiar citação ABNT ou BibTeX">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path>
+            <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"></path>
+          </svg>
+          <span class="btn-text-hide-sm">Citar</span>
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="shareBtn" title="Compartilhar link canônico do TCC">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span class="btn-text-hide-sm">Compartilhar</span>
+        </button>
+
+        <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" title="Acessar repositório deste TCC no GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+          </svg>
+          <span class="btn-text-hide-sm">GitHub</span>
+        </a>
+
+        <a href="main.pdf" download class="btn btn-primary btn-sm" id="topbarDownloadBtn" title="Baixar PDF Oficial">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="topbarDownloadLabel">PDF (235 KB)</span>
+        </a>
+
+        <button type="button" class="btn-icon" id="themeToggle" aria-label="Alternar tema Claro/Escuro">
+          <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span class="btn-text-hide-sm">Tema</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="portal-main">
+    <!-- Seção 1: Hero Acadêmico em Vitrine de 2 Colunas (único H1 da página) -->
+    <section class="hero-section" aria-labelledby="titulo-trabalho">
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="hero-brand-row">
+            <span class="hero-inst-logo-wrap"><img src="logo-instituicao-horizontal.png" alt="Identidade visual Instituto Federal de Educação, Ciência e Tecnologia de Sergipe" class="hero-inst-logo is-horizontal" width="600" height="172" loading="eager" decoding="async"></span>
+            <div class="hero-badges">
+              <span class="brand-badge badge-phase"><span class="badge-phase-full">Trabalho Final • </span>TCC 2</span>
+          <span class="brand-badge badge-scheduled">Defesa Agendada</span>
+          <span class="brand-badge badge-grade is-pending" title="Nota final da avaliação (preencha \notadefesa em src/metadados.tex após a defesa)">Nota: — / 10</span>
+            </div>
+          </div>
+
+          <h1 class="thesis-title" id="titulo-trabalho" tabindex="-1">Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA</h1>
+
+          <p class="hero-byline">
+            <span><strong>Autor:</strong> José Gustavo Correia Nascimento</span>
+            <span><strong>Orientador:</strong> Prof. Me. Diego Armando de Oliveira Meneses</span>
+            <span><strong>Coorientadora:</strong> Profa. Dra. Ana Clara Mendes (Exemplo)</span>
+          </p>
+          <div class="author-links" aria-label="Perfis e links públicos do autor">
+            <a class="mini-link" href="http://lattes.cnpq.br/8772961299363602" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de José Gustavo Correia Nascimento"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Lattes ↗</span></a>
+            <a class="mini-link" href="https://orcid.org/0000-0002-1825-0097" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de José Gustavo Correia Nascimento"><svg class="inline-icon icon-orcid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#A6CE39"/><path d="M8.1 7.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm-.9 3.6h1.8v6.1H7.2v-6.1zm3.7 0h3.1c2.5 0 4 1.3 4 3.05s-1.5 3.05-4 3.05h-3.1v-6.1zm1.8 1.4v3.3h1.2c1.5 0 2.3-.65 2.3-1.65s-.8-1.65-2.3-1.65h-1.2z" fill="#ffffff"/></svg><span>ORCID ↗</span></a>
+            <a class="mini-link" href="https://base-apoio-partiuif.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Site ou demonstração de José Gustavo Correia Nascimento"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Site ↗</span></a>
+          </div>
+          <p class="hero-institution">
+            Instituto Federal de Educação, Ciência e Tecnologia de Sergipe &bull; Campus Lagarto &bull; Bacharelado em Sistemas de Informação &bull; Lagarto – SE, 2026
+          </p>
+
+          <div class="hero-actions">
+            <a href="#leitor" class="btn btn-primary" data-doc-action="mono">Ler Monografia &amp; Slides</a>
+          <a href="main.pdf" download class="btn btn-secondary" id="heroDownloadBtn">Baixar PDF (235 KB)</a>
+          <button type="button" class="btn btn-secondary" id="heroCiteBtn">Citar (ABNT / BibTeX)</button>
+          <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Repositório GitHub ↗</a>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Métricas e artefatos da edição">
+          <span class="hero-panel-title">Métricas da Edição</span>
+          <ul class="hero-metrics" role="list" aria-label="Métricas do documento">
+            <li class="metric-pill"><strong>27</strong> páginas (235 KB)</li>
+            <li class="metric-pill"><strong>1.218</strong> palavras (~7 min)</li>
+            <li class="metric-pill"><a href="#referencias" class="metric-pill-anchor"><strong>5</strong><span>referências citadas</span></a></li>
+            <li class="metric-pill"><strong>15</strong> slides de defesa</li>
+          </ul>
+
+          <div class="artifacts-bar" aria-label="Artefatos e links públicos do projeto">
+          <span class="artifacts-bar-label">Artefatos:</span>
+          <a href="https://base-apoio-partiuif.vercel.app/" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>Demo</span></span><span>Base de Apoio PartiuIF (Web) ↗</span></a>
+          <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span>Software</span></span><span>Template TCC IFS (LaTeX) ↗</span></a>
+          <a href="https://busca.inpi.gov.br/pePI/" target="_blank" rel="noopener noreferrer" class="artifact-pill is-inpi"><span class="artifact-type is-inpi"><svg class="inline-icon icon-inpi" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" stroke="currentColor" stroke-width="1.8"/><rect x="6" y="6.5" width="2.4" height="11" rx="0.8" fill="currentColor"/><path d="M10.5 17.5v-11h2.2l3.3 6.2V6.5h2.2v11h-2.1l-3.4-6.4v6.4h-2.2z" fill="currentColor"/><circle cx="19.2" cy="4.8" r="2.2" fill="#359830"/></svg><span>INPI</span></span><span>Registro INPI — Plataforma Web (BR512026000001-0 — Exemplo) ↗</span></a>
+          <a href="https://zenodo.org/" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>Dados</span></span><span>Dossiê e Dados Experimentais (Exemplo) ↗</span></a>
+          <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex/tree/main/docs" target="_blank" rel="noopener noreferrer" class="artifact-pill"><span class="artifact-type"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Docs</span></span><span>Guias Metodológicos e Normas ABNT ↗</span></a>
+        </div>
+        </aside>
+      </div>
+      <section class="defense-banner is-scheduled" aria-labelledby="defenseBannerHeading">
+        <div class="defense-banner-top">
+          <div class="defense-banner-head">
+            <span class="defense-kicker">Defesa Pública Agendada</span>
+            <h2 class="defense-banner-title" id="defenseBannerHeading"><time>07 de janeiro de 2027</time> às 20h</h2>
+          </div>
+          <div class="defense-banner-side"><a href="https://meet.google.com/abc-defg-hij" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Acessar Sala (Google Meet) ↗</a><button type="button" class="btn btn-secondary btn-sm" data-open-share>Compartilhar</button></div>
+        </div>
+        <dl class="defense-details-grid"><div class="defense-detail"><dt class="defense-detail-label">Modalidade</dt><dd class="defense-detail-value">Online</dd></div><div class="defense-detail"><dt class="defense-detail-label">Local / Sala</dt><dd class="defense-detail-value">Videoconferência (Google Meet)</dd></div></dl>
+      </section>
+    </section>
+
+    <!-- Seção 2: Resumo + Abstract (7/12) e Sumário Filtrável (5/12) -->
+    <div class="overview-grid">
+      <section id="resumo" class="content-card" aria-labelledby="heading-resumo">
+          <div class="card-header">
+            <h2 class="card-title" id="heading-resumo">Resumo</h2>
+            <div class="doc-switcher" role="tablist" aria-label="Idioma do resumo">
+              <button type="button" class="doc-switch-btn active" id="tab-resumo-pt" role="tab" aria-selected="true" aria-controls="panel-resumo-pt" tabindex="0" data-abstract-tab="pt">Resumo (PT-BR)</button>
+              <button type="button" class="doc-switch-btn" id="tab-resumo-en" role="tab" aria-selected="false" aria-controls="panel-resumo-en" tabindex="-1" data-abstract-tab="en">Abstract (EN)</button>
+            </div>
+          </div>
+          <div id="panel-resumo-pt" class="abstract-panel" role="tabpanel" aria-labelledby="tab-resumo-pt">
+            <p class="abstract-prose">O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens dependem do tipo de resumo (informativo ou indicativo) e do tratamento que cada item recebe no documento original.</p>
+            <div class="chip-row"><span class="chip-label">Palavras-chave:</span><ul class="chip-list" role="list" aria-label="Palavras-chave">
+            <li class="chip">TCC</li>
+            <li class="chip">LaTeX</li>
+            <li class="chip">Sistemas de Informação</li>
+            <li class="chip">IFS</li>
+          </ul></div>
+          </div>
+          <div id="panel-resumo-en" class="abstract-panel" role="tabpanel" aria-labelledby="tab-resumo-en" lang="en" hidden="until-found">
+            <p class="abstract-prose">The abstract should highlight the objective, method, results, and conclusions of the document.</p>
+            <div class="chip-row"><span class="chip-label">Keywords:</span><ul class="chip-list" role="list" aria-label="Keywords">
+              <li class="chip">Undergraduate Thesis</li>
+              <li class="chip">LaTeX</li>
+              <li class="chip">Information Systems</li>
+              <li class="chip">IFS</li>
+            </ul></div>
+          </div>
+        </section>
+
+      <nav id="sumario" class="sidebar-card" aria-labelledby="heading-sumario">
+        <div class="card-header">
+          <h2 class="sidebar-title" id="heading-sumario">Sumário</h2>
+          <span class="count-badge" id="tocBadge">27 tópico(s)</span>
+        </div>
+        <search class="toc-search-wrap" aria-label="Filtrar sumário">
+          <label for="tocSearchInput" class="visually-hidden">Filtrar capítulos ou seções do sumário</label>
+          <svg class="toc-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="tocSearchInput" class="toc-search-input" placeholder="Filtrar capítulo ou seção..." autocomplete="off">
+          <button type="button" id="tocSearchClear" class="toc-search-clear" aria-label="Limpar filtro do sumário">&times;</button>
+        </search>
+        <div class="toc-scroll-shell">
+          <ol class="toc-list" id="tocList" role="list">
+            <li data-toc-type="chapter" data-search="1 Introdução p. 13"><a class="toc-item chapter" href="main.pdf#page=13" data-page="13"><span>1 Introdução</span><span class="toc-page">p. 13</span></a></li>
+            <li data-toc-type="section" data-search="1.1 Contextualização p. 13"><a class="toc-item section" href="main.pdf#page=13" data-page="13"><span>1.1 Contextualização</span><span class="toc-page">p. 13</span></a></li>
+            <li data-toc-type="section" data-search="1.2 Problema de Pesquisa p. 13"><a class="toc-item section" href="main.pdf#page=13" data-page="13"><span>1.2 Problema de Pesquisa</span><span class="toc-page">p. 13</span></a></li>
+            <li data-toc-type="section" data-search="1.3 Hipótese p. 13"><a class="toc-item section" href="main.pdf#page=13" data-page="13"><span>1.3 Hipótese</span><span class="toc-page">p. 13</span></a></li>
+            <li data-toc-type="section" data-search="1.4 Objetivos p. 14"><a class="toc-item section" href="main.pdf#page=14" data-page="14"><span>1.4 Objetivos</span><span class="toc-page">p. 14</span></a></li>
+            <li data-toc-type="subsection" data-search="1.4.1 Objetivo Geral p. 14"><a class="toc-item subsection" href="main.pdf#page=14" data-page="14"><span>1.4.1 Objetivo Geral</span><span class="toc-page">p. 14</span></a></li>
+            <li data-toc-type="subsection" data-search="1.4.2 Objetivos Específicos p. 14"><a class="toc-item subsection" href="main.pdf#page=14" data-page="14"><span>1.4.2 Objetivos Específicos</span><span class="toc-page">p. 14</span></a></li>
+            <li data-toc-type="section" data-search="1.5 Justificativa p. 14"><a class="toc-item section" href="main.pdf#page=14" data-page="14"><span>1.5 Justificativa</span><span class="toc-page">p. 14</span></a></li>
+            <li data-toc-type="chapter" data-search="2 Referencial Teórico p. 15"><a class="toc-item chapter" href="main.pdf#page=15" data-page="15"><span>2 Referencial Teórico</span><span class="toc-page">p. 15</span></a></li>
+            <li data-toc-type="section" data-search="2.1 Exemplos de Citações Diretas (Padrão ABNT) p. 15"><a class="toc-item section" href="main.pdf#page=15" data-page="15"><span>2.1 Exemplos de Citações Diretas (Padrão ABNT)</span><span class="toc-page">p. 15</span></a></li>
+            <li data-toc-type="section" data-search="2.2 Diferenciação entre Quadro e Tabela p. 15"><a class="toc-item section" href="main.pdf#page=15" data-page="15"><span>2.2 Diferenciação entre Quadro e Tabela</span><span class="toc-page">p. 15</span></a></li>
+            <li data-toc-type="chapter" data-search="3 Metodologia p. 17"><a class="toc-item chapter" href="main.pdf#page=17" data-page="17"><span>3 Metodologia</span><span class="toc-page">p. 17</span></a></li>
+            <li data-toc-type="section" data-search="3.1 Exemplo de Listagem de Código-Fonte p. 17"><a class="toc-item section" href="main.pdf#page=17" data-page="17"><span>3.1 Exemplo de Listagem de Código-Fonte</span><span class="toc-page">p. 17</span></a></li>
+            <li data-toc-type="section" data-search="3.2 Declaração de Uso de Inteligência Artificial p. 18"><a class="toc-item section" href="main.pdf#page=18" data-page="18"><span>3.2 Declaração de Uso de Inteligência Artificial</span><span class="toc-page">p. 18</span></a></li>
+            <li data-toc-type="chapter" data-search="4 Cronograma de Execução p. 19"><a class="toc-item chapter" href="main.pdf#page=19" data-page="19"><span>4 Cronograma de Execução</span><span class="toc-page">p. 19</span></a></li>
+            <li data-toc-type="chapter" data-search="5 Resultados e Discussão p. 20"><a class="toc-item chapter" href="main.pdf#page=20" data-page="20"><span>5 Resultados e Discussão</span><span class="toc-page">p. 20</span></a></li>
+            <li data-toc-type="chapter" data-search="6 Conclusão p. 21"><a class="toc-item chapter" href="main.pdf#page=21" data-page="21"><span>6 Conclusão</span><span class="toc-page">p. 21</span></a></li>
+            <li data-toc-type="chapter" data-search="REFERÊNCIAS p. 22"><a class="toc-item chapter" href="main.pdf#page=22" data-page="22"><span>REFERÊNCIAS</span><span class="toc-page">p. 22</span></a></li>
+            <li class="toc-part" data-toc-type="part">APÊNDICES</li>
+            <li data-toc-type="appendix" data-search="Apêndice A Roteiro de Entrevista Semiestruturada p. 24"><a class="toc-item appendix" href="main.pdf#page=24" data-page="24"><span>Apêndice A Roteiro de Entrevista Semiestruturada</span><span class="toc-page">p. 24</span></a></li>
+            <li data-toc-type="section" data-search="A.1 Objetivo da Coleta p. 24"><a class="toc-item section" href="main.pdf#page=24" data-page="24"><span>A.1 Objetivo da Coleta</span><span class="toc-page">p. 24</span></a></li>
+            <li data-toc-type="section" data-search="A.2 Blocos de Questões p. 24"><a class="toc-item section" href="main.pdf#page=24" data-page="24"><span>A.2 Blocos de Questões</span><span class="toc-page">p. 24</span></a></li>
+            <li data-toc-type="subsection" data-search="A.2.1 Bloco 1: Perfil e Experiência do Participante p. 24"><a class="toc-item subsection" href="main.pdf#page=24" data-page="24"><span>A.2.1 Bloco 1: Perfil e Experiência do Participante</span><span class="toc-page">p. 24</span></a></li>
+            <li data-toc-type="subsection" data-search="A.2.2 Bloco 2: Avaliação da Arquitetura e Usabilidade p. 24"><a class="toc-item subsection" href="main.pdf#page=24" data-page="24"><span>A.2.2 Bloco 2: Avaliação da Arquitetura e Usabilidade</span><span class="toc-page">p. 24</span></a></li>
+            <li data-toc-type="subsection" data-search="A.2.3 Bloco 3: Considerações Finais e Sugestões p. 24"><a class="toc-item subsection" href="main.pdf#page=24" data-page="24"><span>A.2.3 Bloco 3: Considerações Finais e Sugestões</span><span class="toc-page">p. 24</span></a></li>
+            <li class="toc-part" data-toc-type="part">ANEXOS</li>
+            <li data-toc-type="appendix" data-search="Anexo A Documento de Regulamentação Institucional p. 26"><a class="toc-item appendix" href="main.pdf#page=26" data-page="26"><span>Anexo A Documento de Regulamentação Institucional</span><span class="toc-page">p. 26</span></a></li>
+            <li data-toc-type="section" data-search="A.1 Identificação da Fonte Reguladora p. 26"><a class="toc-item section" href="main.pdf#page=26" data-page="26"><span>A.1 Identificação da Fonte Reguladora</span><span class="toc-page">p. 26</span></a></li>
+            <li data-toc-type="section" data-search="A.2 Síntese dos Critérios de Conformidade p. 26"><a class="toc-item section" href="main.pdf#page=26" data-page="26"><span>A.2 Síntese dos Critérios de Conformidade</span><span class="toc-page">p. 26</span></a></li>
+          </ol>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Seção 3: Leitor de Documento Completo (Monografia | Slides — 88dvh no desktop) -->
+    <section id="leitor" class="content-card viewer-card" aria-labelledby="heading-leitor">
+      <div class="viewer-toolbar">
+        <div class="viewer-toolbar-left">
+          <h2 class="card-title" id="heading-leitor">Documento Completo</h2>
+          <div class="doc-switcher" role="tablist" aria-label="Alternar documento">
+                <button type="button" class="doc-switch-btn active" id="tab-doc-mono" role="tab" aria-selected="true" tabindex="0" data-doc-switch="mono">Monografia (27)</button>
+                <button type="button" class="doc-switch-btn" id="tab-doc-slides" role="tab" aria-selected="false" tabindex="-1" data-doc-switch="slides">Slides (15)</button>
+              </div>
+        </div>
+        <div class="viewer-toolbar-right">
+          <a href="main.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="openNewTabBtn" aria-label="Abrir documento completo em PDF em nova aba">Abrir PDF ↗</a>
+          <button type="button" class="btn btn-secondary btn-sm btn-fullscreen-toggle" id="fullscreenBtn">Tela cheia</button>
+          <a href="main.pdf" download class="btn btn-primary btn-sm" id="viewerDownloadBtn" aria-label="Baixar documento completo em PDF">Baixar PDF</a>
+        </div>
+      </div>
+
+      <!-- Card nativo mobile (<= 768px) evitando iframe travado -->
+      <div class="mobile-pdf-card" id="mobilePdfCard">
+        <div class="mobile-pdf-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+        </div>
+        <p class="mobile-pdf-title">Leitura otimizada para celular</p>
+        <p class="mobile-pdf-meta">Abra diretamente no leitor nativo do seu dispositivo (27 páginas, 235 KB) ou expanda a visualização embutida.</p>
+        <div class="mobile-pdf-actions">
+          <a href="main.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="mobileOpenMainBtn">Abrir Monografia em PDF</a>
+          <a href="main.pdf" download class="btn btn-secondary" id="mobileDownloadMainBtn">Baixar Monografia (235 KB)</a>
+          <a href="apresentacao.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Abrir Slides da Defesa (15, 208 KB)</a>
+          <button type="button" class="btn btn-secondary" id="toggleMobileIframeBtn">Visualizar leitor embutido aqui</button>
+        </div>
+      </div>
+
+      <iframe class="pdf-viewport" id="pdfFrame" src="main.pdf#toolbar=1&navpanes=0&zoom=page-width" title="Documento em PDF: Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA" loading="lazy"></iframe>
+    </section>
+
+    <!-- Seção 4: Banca Examinadora (grade inteligente sem sobras) -->
+    <section id="banca" class="sidebar-card" aria-labelledby="heading-banca">
+          <div class="card-header">
+            <h2 class="sidebar-title" id="heading-banca">Banca Examinadora</h2>
+            <span class="count-badge">4 membro(s)</span>
+          </div>
+          <div class="banca-grid" data-member-count="4">
+            <article class="member-card">
+            <div class="member-top">
+              <span class="member-name">Prof. Me. Diego Armando de Oliveira Meneses</span>
+              <span class="member-role">Orientador</span>
+            </div>
+            <span class="member-meta">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS</span>
+            <span class="member-area">Engenharia de Software; Arquitetura de Sistemas; Representação da Informação; IA Generativa</span>
+            <div class="member-links"><a class="mini-link" href="http://lattes.cnpq.br/2950891008842682" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de Prof. Me. Diego Armando de Oliveira Meneses"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Lattes ↗</span></a><a class="mini-link" href="https://orcid.org/0000-0003-4768-5513" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de Prof. Me. Diego Armando de Oliveira Meneses"><svg class="inline-icon icon-orcid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#A6CE39"/><path d="M8.1 7.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm-.9 3.6h1.8v6.1H7.2v-6.1zm3.7 0h3.1c2.5 0 4 1.3 4 3.05s-1.5 3.05-4 3.05h-3.1v-6.1zm1.8 1.4v3.3h1.2c1.5 0 2.3-.65 2.3-1.65s-.8-1.65-2.3-1.65h-1.2z" fill="#ffffff"/></svg><span>ORCID ↗</span></a></div>
+          </article>
+          <article class="member-card">
+            <div class="member-top">
+              <span class="member-name">Profa. Dra. Ana Clara Mendes (Exemplo)</span>
+              <span class="member-role">Coorientadora</span>
+            </div>
+            <span class="member-meta">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS</span>
+            <span class="member-area">Engenharia de Software Experimental; Propriedade Intelectual e Transferência de Tecnologia</span>
+            <div class="member-links"><a class="mini-link" href="http://lattes.cnpq.br/0000000000000000" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de Profa. Dra. Ana Clara Mendes (Exemplo)"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Lattes ↗</span></a><a class="mini-link" href="https://orcid.org/0000-0002-1825-0097" target="_blank" rel="noopener noreferrer" aria-label="Perfil ORCID de Profa. Dra. Ana Clara Mendes (Exemplo)"><svg class="inline-icon icon-orcid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#A6CE39"/><path d="M8.1 7.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2zm-.9 3.6h1.8v6.1H7.2v-6.1zm3.7 0h3.1c2.5 0 4 1.3 4 3.05s-1.5 3.05-4 3.05h-3.1v-6.1zm1.8 1.4v3.3h1.2c1.5 0 2.3-.65 2.3-1.65s-.8-1.65-2.3-1.65h-1.2z" fill="#ffffff"/></svg><span>ORCID ↗</span></a><a class="mini-link" href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Perfil Google Scholar de Profa. Dra. Ana Clara Mendes (Exemplo)"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg><span>Google Scholar ↗</span></a></div>
+          </article>
+          <article class="member-card">
+            <div class="member-top">
+              <span class="member-name">Prof. Dr. Juno Vitorino Saraiva</span>
+              <span class="member-role">Avaliador</span>
+            </div>
+            <span class="member-meta">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS</span>
+            <span class="member-area">Computação Inteligente; IHC; Otimização e Redes Sem Fio; Aprendizado por Reforço Profundo</span>
+            <div class="member-links"><a class="mini-link" href="http://lattes.cnpq.br/2574782084008151" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de Prof. Dr. Juno Vitorino Saraiva"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Lattes ↗</span></a></div>
+          </article>
+          <article class="member-card">
+            <div class="member-top">
+              <span class="member-name">Prof. Me. José Solenir Lima Figuerêdo</span>
+              <span class="member-role">Avaliador</span>
+            </div>
+            <span class="member-meta">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS</span>
+            <span class="member-area">Recuperação da Informação; Aprendizado de Máquina; PLN; Visão Computacional; XAI</span>
+            <div class="member-links"><a class="mini-link" href="http://lattes.cnpq.br/2587393949674134" target="_blank" rel="noopener noreferrer" aria-label="Currículo Lattes de Prof. Me. José Solenir Lima Figuerêdo"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Lattes ↗</span></a><a class="mini-link" href="https://scholar.google.com/citations?user=3IyLRdkAAAAJ" target="_blank" rel="noopener noreferrer" aria-label="Perfil Google Scholar de Prof. Me. José Solenir Lima Figuerêdo"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg><span>Google Scholar ↗</span></a></div>
+          </article>
+          </div>
+        </section>
+
+    <!-- Seção 4.5: Referências Utilizadas (apenas obras citadas) -->
+    <section id="referencias" class="content-card" aria-labelledby="heading-referencias">
+          <div class="card-header">
+            <h2 class="card-title" id="heading-referencias">Referências Utilizadas</h2>
+            <span class="count-badge" id="refsCountBadge">5 obra(s) citada(s)</span>
+          </div>
+          <search class="refs-toolbar" aria-label="Pesquisar e filtrar referências utilizadas">
+            <div class="refs-search-wrap">
+              <label for="refsSearchInput" class="visually-hidden">Filtrar referências utilizadas</label>
+              <svg class="toc-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="refsSearchInput" class="toc-search-input" placeholder="Filtrar por autor, título, ano, DOI, veículo ou resumo..." autocomplete="off">
+              <button type="button" id="refsSearchClear" class="toc-search-clear" aria-label="Limpar busca de referências">&times;</button>
+            </div>
+            <div class="refs-filter-chips" role="toolbar" aria-label="Filtrar referências por tipo">
+              <button type="button" class="filter-chip" data-ref-filter="all" aria-pressed="true">Todas (5)</button>
+              <button type="button" class="filter-chip" data-ref-filter="norma" aria-pressed="false">Normas (2)</button>
+              <button type="button" class="filter-chip" data-ref-filter="manual" aria-pressed="false">Manuais / Docs (1)</button>
+              <button type="button" class="filter-chip" data-ref-filter="online" aria-pressed="false">Online (1)</button>
+              <button type="button" class="filter-chip" data-ref-filter="artigo" aria-pressed="false">Artigos (1)</button>
+            </div>
+          </search>
+          <div class="refs-scroll-shell" id="refsScrollShell">
+            <ol class="refs-list" id="refsList" role="list">
+              <li class="ref-card" data-ref-cat="norma" data-has-doi="0" data-ref-key="brasil2024in06" data-search="brasil2024in06 legislation Legislação / Norma Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS Brasil 2024 Instituto Federal de Educação, Ciência e Tecnologia de Sergipe Aracaju">
+            <div class="ref-card-top">
+              <div class="ref-badges">
+                <span class="ref-type-badge">Legislação / Norma</span>
+                <span class="ref-year">2024</span>
+                <span class="ref-key-chip">@legislation · brasil2024in06</span>
+                
+              </div>
+              <div class="ref-links"><a class="mini-link" href="https://sipac.ifs.edu.br/public/jsp/boletim_servico/busca_avancada.jsf" target="_blank" rel="noopener noreferrer" aria-label="Acessar fonte de Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS"><span>Fonte ↗</span></a><button type="button" class="mini-link ref-detail-btn" data-open-ref="brasil2024in06" aria-haspopup="dialog">Detalhes</button></div>
+            </div>
+            <h3 class="ref-title"><cite>Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS</cite></h3>
+            <p class="ref-authors">Brasil</p>
+            <p class="ref-venue">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe — Aracaju</p>
+          </li>
+          <li class="ref-card" data-ref-cat="norma" data-has-doi="0" data-ref-key="brasil2026cne1" data-search="brasil2026cne1 legislation Legislação / Norma Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências Brasil 2026 Ministério da Educação. Conselho Nacional de Educação. Conselho Pleno Brasília, DF Diário Oficial da União: edição 213-B, seção 1 – Extra B, p. 7, 12 nov. 2026">
+            <div class="ref-card-top">
+              <div class="ref-badges">
+                <span class="ref-type-badge">Legislação / Norma</span>
+                <span class="ref-year">2026</span>
+                <span class="ref-key-chip">@legislation · brasil2026cne1</span>
+                <span class="ref-hint-pill">Nota</span>
+              </div>
+              <div class="ref-links"><a class="mini-link" href="https://www.in.gov.br/web/dou/-/resolucao-cne/cp-n-1-de-11-de-novembro-de-2026-744136563" target="_blank" rel="noopener noreferrer" aria-label="Acessar fonte de Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências"><span>Fonte ↗</span></a><button type="button" class="mini-link ref-detail-btn" data-open-ref="brasil2026cne1" aria-haspopup="dialog">Detalhes</button></div>
+            </div>
+            <h3 class="ref-title"><cite>Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências</cite></h3>
+            <p class="ref-authors">Brasil</p>
+            <p class="ref-venue">Ministério da Educação. Conselho Nacional de Educação. Conselho Pleno — Brasília, DF</p>
+          </li>
+          <li class="ref-card" data-ref-cat="manual" data-has-doi="0" data-ref-key="ifs2024suap" data-search="ifs2024suap manual Manual / Doc Sistema Unificado de Administração Pública: diretrizes de uso acadêmico Instituto Federal de Educação, Ciência e Tecnologia de Sergipe IFS 2024 Aracaju">
+            <div class="ref-card-top">
+              <div class="ref-badges">
+                <span class="ref-type-badge">Manual / Doc</span>
+                <span class="ref-year">2024</span>
+                <span class="ref-key-chip">@manual · ifs2024suap</span>
+                
+              </div>
+              <div class="ref-links"><a class="mini-link" href="https://suap.ifs.edu.br/" target="_blank" rel="noopener noreferrer" aria-label="Acessar fonte de Sistema Unificado de Administração Pública: diretrizes de uso acadêmico"><span>Fonte ↗</span></a><button type="button" class="mini-link ref-detail-btn" data-open-ref="ifs2024suap" aria-haspopup="dialog">Detalhes</button></div>
+            </div>
+            <h3 class="ref-title"><cite>Sistema Unificado de Administração Pública: diretrizes de uso acadêmico</cite></h3>
+            <p class="ref-authors">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe</p>
+            <p class="ref-venue">Aracaju</p>
+          </li>
+          <li class="ref-card" data-ref-cat="online" data-has-doi="0" data-ref-key="devcontainer" data-search="devcontainer online Recurso Online Developing inside a Container Microsoft 2026">
+            <div class="ref-card-top">
+              <div class="ref-badges">
+                <span class="ref-type-badge">Recurso Online</span>
+                <span class="ref-year">2026</span>
+                <span class="ref-key-chip">@online · devcontainer</span>
+                
+              </div>
+              <div class="ref-links"><a class="mini-link" href="https://code.visualstudio.com/docs/devcontainers/containers" target="_blank" rel="noopener noreferrer" aria-label="Acessar fonte de Developing inside a Container"><span>Fonte ↗</span></a><button type="button" class="mini-link ref-detail-btn" data-open-ref="devcontainer" aria-haspopup="dialog">Detalhes</button></div>
+            </div>
+            <h3 class="ref-title"><cite>Developing inside a Container</cite></h3>
+            <p class="ref-authors">Microsoft</p>
+            
+          </li>
+          <li class="ref-card" data-ref-cat="artigo" data-has-doi="0" data-ref-key="exemplo2026" data-search="exemplo2026 article Artigo O impacto do LaTeX na vida dos estudantes de TI João da Silva 2026 Revista de Tecnologia Educacional v. 10 · n. 2 · p. 45–60">
+            <div class="ref-card-top">
+              <div class="ref-badges">
+                <span class="ref-type-badge">Artigo</span>
+                <span class="ref-year">2026</span>
+                <span class="ref-key-chip">@article · exemplo2026</span>
+                
+              </div>
+              <div class="ref-links"><button type="button" class="mini-link ref-detail-btn" data-open-ref="exemplo2026" aria-haspopup="dialog">Detalhes</button></div>
+            </div>
+            <h3 class="ref-title"><cite>O impacto do LaTeX na vida dos estudantes de TI</cite></h3>
+            <p class="ref-authors">João da Silva</p>
+            <p class="ref-venue">Revista de Tecnologia Educacional — v. 10 · n. 2 · p. 45–60</p>
+          </li>
+            </ol>
+          </div>
+        </section>
+
+    <!-- Seção 5: Como Citar (7/12) e Ficha Técnica (5/12) -->
+    <div class="reference-grid">
+      <section id="citacao" class="content-card" aria-labelledby="heading-citacao">
+          <div class="card-header">
+            <h2 class="card-title" id="heading-citacao">Como Citar este Trabalho</h2>
+          </div>
+          <div class="cite-grid">
+            <div>
+              <div class="cite-block-head">
+                <span class="cite-block-label">ABNT (NBR 6023)</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-cite="abnt">Copiar ABNT</button>
+              </div>
+              <div class="cite-box">NASCIMENTO, José Gustavo Correia. Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA. 2026. 27 f. Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação) – Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto, Lagarto, 2026. Disponível em: https://jgustavocn.github.io/template-tcc-ifs-latex/.</div>
+            </div>
+            <div>
+              <div class="cite-block-head">
+                <span class="cite-block-label">BibTeX (LaTeX)</span>
+                <button type="button" class="btn btn-secondary btn-sm" data-copy-cite="bibtex">Copiar BibTeX</button>
+              </div>
+              <pre class="cite-box mono" role="region" aria-label="Entrada BibTeX deste trabalho" tabindex="0"><code>@monography{nascimento2026,
+    author = {José Gustavo Correia Nascimento},
+    title = {Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA},
+    type = {Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação)},
+    school = {Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto},
+    address = {Lagarto},
+    year = {2026},
+    pages = {27},
+    url = {https://jgustavocn.github.io/template-tcc-ifs-latex/}
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+      <section id="ficha" class="content-card" aria-labelledby="heading-ficha">
+        <div class="card-header">
+          <h2 class="card-title" id="heading-ficha">Ficha Técnica</h2>
+          <img src="logo_ifs.png" alt="Brasão IFS" class="ficha-emblem" width="32" height="32" loading="lazy">
+        </div>
+        <dl class="ficha-dl">
+          <div class="ficha-item">
+            <dt class="ficha-label">Instituição</dt>
+            <dd class="ficha-value">Instituto Federal de Educação, Ciência e Tecnologia de Sergipe</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Campus</dt>
+            <dd class="ficha-value">Campus Lagarto</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Fase</dt>
+            <dd class="ficha-value">Trabalho Final (TCC 2)</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Defesa</dt>
+            <dd class="ficha-value muted">Defesa Agendada · 07 de janeiro de 2027 às 20h</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Nota Final</dt>
+            <dd class="ficha-value mono">— / 10</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Curso</dt>
+            <dd class="ficha-value">Bacharelado em Sistemas de Informação</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Normas</dt>
+            <dd class="ficha-value muted">ABNT NBR 14724 / 6023 / 10520:2023</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Referências</dt>
+            <dd class="ficha-value muted">5 citadas / 5 na base</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Extensão</dt>
+            <dd class="ficha-value muted">1.218 palavras (~7 min)</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Commit</dt>
+            <dd class="ficha-value mono">5e24d50</dd>
+          </div>
+          <div class="ficha-item">
+            <dt class="ficha-label">Compilação</dt>
+            <dd class="ficha-value muted">01/01/2027 às 12:52 (Horário de Brasília)</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-work">
+        <span><strong>José Gustavo Correia Nascimento</strong> (2026)</span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Instituto Federal de Educação, Ciência e Tecnologia de Sergipe &ndash; Campus Lagarto</span>
+        <span aria-hidden="true">&bull;</span>
+        <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer">Repositório deste trabalho ↗</a>
+      </div>
+
+      <!-- Crédito ESTÁTICO do template (isolado com data-nosnippet e fora de citation_author / Thesis.author) -->
+      <div class="template-credit" data-nosnippet>
+        <img src="brand-icon.png" alt="Logo do Template TCC IFS LaTeX" class="template-credit-logo" width="22" height="22" loading="lazy" decoding="async">
+        <span>Estrutura gerada com o <a href="https://github.com/JGustavoCN/template-tcc-ifs-latex" target="_blank" rel="noopener noreferrer">Template TCC IFS em LaTeX (ABNT)</a></span>
+        <span aria-hidden="true">&bull;</span>
+        <span>Desenvolvido por José Gustavo <a href="https://github.com/JGustavoCN" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GitHub</a> &middot; <a href="https://www.linkedin.com/in/jgustavocn/" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>LinkedIn</a> &middot; <a href="http://lattes.cnpq.br/8772961299363602" target="_blank" rel="noopener noreferrer"><svg class="inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Lattes</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Nativo: Citar este Trabalho -->
+  <dialog class="cite-dialog" id="citeDialog" closedby="any" aria-labelledby="citeModalTitle">
+    <div class="modal-header">
+      <h1 id="citeModalTitle">Citar este Trabalho</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Fechar modal de citação">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <div class="cite-tabs" role="tablist" aria-label="Formato de citação">
+        <button type="button" class="cite-tab" role="tab" aria-selected="true" tabindex="0" data-cite-tab="abnt">ABNT (NBR 6023)</button>
+        <button type="button" class="cite-tab" role="tab" aria-selected="false" tabindex="-1" data-cite-tab="bibtex">BibTeX (LaTeX)</button>
+      </div>
+      <div class="cite-box" id="citeModalBox">NASCIMENTO, José Gustavo Correia. Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA. 2026. 27 f. Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação) – Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto, Lagarto, 2026. Disponível em: https://jgustavocn.github.io/template-tcc-ifs-latex/.</div>
+      <div class="modal-footer">
+        <span class="cite-hint" id="citeModalHint">Formatado conforme a ABNT NBR 6023.</span>
+        <button type="button" class="btn btn-primary btn-sm btn-copy" id="copyCiteModalBtn">Copiar Citação</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal Nativo: Detalhes Completos da Referência Citada -->
+  <dialog class="cite-dialog ref-dialog" id="refDetailDialog" closedby="any" aria-labelledby="refModalTitle">
+    <div class="modal-header">
+      <h1 id="refModalTitle">Detalhes da Referência</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Fechar detalhes da referência">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="modal-body ref-modal-body">
+      <div class="ref-badges" id="refModalBadges"></div>
+      <p class="ref-modal-authors" id="refModalAuthors" hidden></p>
+      <div class="ref-modal-note" id="refModalNoteBox" hidden></div>
+      <div class="ref-modal-section" id="refModalAbstractBox" hidden>
+        <span class="ref-modal-label">Resumo da obra</span>
+        <p class="ref-modal-abstract" id="refModalAbstractText"></p>
+      </div>
+      <div class="ref-modal-section" id="refModalKeywordsBox" hidden>
+        <span class="ref-modal-label">Palavras-chave</span>
+        <ul class="ref-modal-keywords" id="refModalKeywordsList" role="list"></ul>
+      </div>
+      <dl class="ficha-dl ref-detail-dl" id="refModalDl"></dl>
+      <details class="ref-bib-details" id="refModalBibDetails">
+        <summary>Ver entrada BibTeX completa</summary>
+        <pre class="cite-box mono" role="region" aria-label="Código BibTeX da referência" tabindex="0"><code id="refModalBibCode"></code></pre>
+      </details>
+    </div>
+    <div class="modal-footer ref-modal-footer">
+      <div class="ref-modal-footer-links">
+        <a class="btn btn-secondary btn-sm" id="refModalDoiLink" target="_blank" rel="noopener noreferrer" hidden>Abrir DOI ↗</a>
+        <a class="btn btn-secondary btn-sm" id="refModalUrlLink" target="_blank" rel="noopener noreferrer" hidden>Acessar fonte ↗</a>
+        <button type="button" class="btn btn-primary btn-sm btn-copy" id="refModalCopyBibBtn">Copiar BibTeX</button>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary btn-sm">Fechar</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="cite-dialog share-dialog" id="shareDialog" closedby="any" aria-labelledby="shareModalTitle">
+    <div class="modal-header">
+      <h1 id="shareModalTitle">Compartilhar Convite da Defesa</h1>
+      <form method="dialog">
+        <button type="submit" class="btn-icon" aria-label="Fechar modal de compartilhamento">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+    <div class="modal-body share-modal-body">
+      <section class="share-media-section" aria-label="Cartões de divulgação">
+        <div class="share-section-head">
+          <span class="share-section-label">Cartão</span>
+          <div class="doc-switcher" role="tablist" aria-label="Formato da imagem de compartilhamento">
+          <button type="button" class="doc-switch-btn" id="tab-share-img-post" role="tab" aria-selected="true" tabindex="0" data-share-img-tab="post">Post 4:5</button>
+          <button type="button" class="doc-switch-btn" id="tab-share-img-feed" role="tab" aria-selected="false" tabindex="-1" data-share-img-tab="feed">Horizontal</button>
+          <button type="button" class="doc-switch-btn" id="tab-share-img-story" role="tab" aria-selected="false" tabindex="-1" data-share-img-tab="story">Story 9:16</button>
+          </div>
+        </div>
+        <div class="share-img-panel" role="tabpanel" aria-labelledby="tab-share-img-post" data-share-img-panel="post">
+          <figure class="share-preview-card">
+            <div class="share-preview-stage">
+              <img src="convite-defesa-post.png" alt="Card vertical 4:5 (1080×1350) para Feed do Instagram, LinkedIn e grupos de WhatsApp" width="1080" height="1350" loading="lazy" fetchpriority="low" decoding="async">
+            </div>
+            <figcaption class="share-preview-meta">
+              <span>Feed Instagram, LinkedIn e WhatsApp (1080×1350)</span>
+              <a href="convite-defesa-post.png" download="convite-defesa-post.png" class="btn btn-secondary btn-sm">Baixar PNG</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="share-img-panel" role="tabpanel" aria-labelledby="tab-share-img-feed" data-share-img-panel="feed" hidden>
+          <figure class="share-preview-card">
+            <div class="share-preview-stage">
+              <img src="convite-defesa-feed.png" alt="Card horizontal 1200×630 para LinkedIn horizontal, apresentações e banner" width="1200" height="630" loading="lazy" fetchpriority="low" decoding="async">
+            </div>
+            <figcaption class="share-preview-meta">
+              <span>LinkedIn horizontal e apresentações (1200×630)</span>
+              <a href="convite-defesa-feed.png" download="convite-defesa-feed.png" class="btn btn-secondary btn-sm">Baixar PNG</a>
+            </figcaption>
+          </figure>
+        </div>
+        <div class="share-img-panel" role="tabpanel" aria-labelledby="tab-share-img-story" data-share-img-panel="story" hidden>
+          <figure class="share-preview-card">
+            <div class="share-preview-stage">
+              <img src="convite-defesa-story.png" alt="Card vertical 9:16 (1080×1920) para WhatsApp Status e Instagram Stories" width="1080" height="1920" loading="lazy" fetchpriority="low" decoding="async">
+            </div>
+            <figcaption class="share-preview-meta">
+              <span>WhatsApp Status e Instagram Stories (1080×1920)</span>
+              <a href="convite-defesa-story.png" download="convite-defesa-story.png" class="btn btn-secondary btn-sm">Baixar PNG</a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="share-texts-section" aria-label="Textos prontos por canal">
+        <div class="share-section-head">
+          <span class="share-section-label">Texto</span>
+          <div class="doc-switcher" role="tablist" aria-label="Canal do texto para compartilhamento">
+            <button type="button" class="doc-switch-btn" id="tab-share-txt-whatsapp" role="tab" aria-selected="true" tabindex="0" data-share-tab="whatsapp">WhatsApp</button>
+            <button type="button" class="doc-switch-btn" id="tab-share-txt-story" role="tab" aria-selected="false" tabindex="-1" data-share-tab="story">Stories</button>
+            <button type="button" class="doc-switch-btn" id="tab-share-txt-linkedin" role="tab" aria-selected="false" tabindex="-1" data-share-tab="linkedin">LinkedIn</button>
+          </div>
+        </div>
+        <div class="share-txt-panel" role="tabpanel" aria-labelledby="tab-share-txt-whatsapp" data-share-panel="whatsapp" tabindex="0">
+          <div class="cite-box share-text-box">🎓 *Convite — Defesa Pública de TCC*
+
+Gostaria de convidar você para assistir à defesa do meu TCC: *&quot;Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA&quot;* (Bacharelado em Sistemas de Informação — IFS Campus Lagarto).
+
+📅 *Data e horário:* 07 de janeiro de 2027 às 20h
+📍 *Local/Modalidade:* Online — Videoconferência (Google Meet)
+🔗 *Sala (Google Meet):* https://meet.google.com/abc-defg-hij
+👨‍🏫 *Orientador:* Prof. Me. Diego Armando de Oliveira Meneses
+👥 *Banca:* Prof. Dr. Juno Vitorino Saraiva, Prof. Me. José Solenir Lima Figuerêdo
+
+📄 Monografia e resumo disponíveis em: https://jgustavocn.github.io/template-tcc-ifs-latex/</div>
+        </div>
+        <div class="share-txt-panel" role="tabpanel" aria-labelledby="tab-share-txt-story" data-share-panel="story" hidden="until-found">
+          <div class="cite-box share-text-box">Convite aberto para a defesa do meu TCC!
+07 de janeiro de 2027 às 20h · Online — Videoconferência (Google Meet).
+Sala: https://meet.google.com/abc-defg-hij</div>
+        </div>
+        <div class="share-txt-panel" role="tabpanel" aria-labelledby="tab-share-txt-linkedin" data-share-panel="linkedin" hidden="until-found">
+          <div class="cite-box share-text-box">Convido colegas, docentes e a comunidade acadêmica para a defesa pública do meu Trabalho de Conclusão de Curso (TCC) no Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – Campus Lagarto.
+
+Título: &quot;Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA&quot;
+
+O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens dependem do tipo de resumo (informativo ou indicativo) e do tratamento que cada item recebe no documento original.
+
+Data e horário: 07 de janeiro de 2027 às 20h
+Modalidade / Local: Online — Videoconferência (Google Meet)
+Link da sala (Google Meet): https://meet.google.com/abc-defg-hij
+Orientador: Prof. Me. Diego Armando de Oliveira Meneses
+Banca examinadora: Prof. Dr. Juno Vitorino Saraiva, Prof. Me. José Solenir Lima Figuerêdo
+
+Versão de defesa e resumo: https://jgustavocn.github.io/template-tcc-ifs-latex/
+
+Artefatos disponíveis:
+• Base de Apoio PartiuIF (Web): https://base-apoio-partiuif.vercel.app/
+• Template TCC IFS (LaTeX): https://github.com/JGustavoCN/template-tcc-ifs-latex
+• [Registro INPI] Registro INPI — Plataforma Web (BR512026000001-0 — Exemplo): https://busca.inpi.gov.br/pePI/
+• Dossiê e Dados Experimentais (Exemplo): https://zenodo.org/
+• Guias Metodológicos e Normas ABNT: https://github.com/JGustavoCN/template-tcc-ifs-latex/tree/main/docs
+
+#TCC #DefesaDeTCC #IFS #SistemasDeInformacao</div>
+        </div>
+        <div class="modal-footer share-modal-footer">
+          <div class="share-footer-left">
+            <button type="button" class="btn btn-secondary btn-sm btn-copy" id="copyShareLinkBtn">Copiar link</button>
+            <a href="kits-compartilhamento.md" download="kits-compartilhamento.md" class="btn btn-secondary btn-sm">Baixar .md</a>
+            <button type="button" class="btn btn-secondary btn-sm" id="nativeShareCardBtn" title="Compartilhar via dispositivo" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg><span>Enviar</span></button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-copy" id="copyShareTextBtn" data-copy-share="whatsapp">Copiar texto</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+  </div>
+
+  <script id="tcc-portal-data" type="application/json">{"defenseState":{"state":"agendada"},"shareKit":{"enabled":true,"state":"agendada"},"stats":{"pages":27,"sizeFormatted":"235 KB"},"slides":{"hasSlides":true,"pages":15,"sizeFormatted":"208 KB"},"citedRefs":[{"key":"brasil2024in06","type":"legislation","cat":"norma","label":"Legislação / Norma","filterLabel":"Normas","schemaType":"Legislation","title":"Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS","authors":"Brasil","authorsList":["Brasil"],"authorsPreview":"Brasil","shortAuthor":"","year":"2024","month":"","venue":"","organization":"Instituto Federal de Educação, Ciência e Tecnologia de Sergipe","publisher":"","school":"","degreeType":"","edition":"","volume":"","number":"","articleno":"","pages":"","address":"Aracaju","isbn":"","issn":"","details":"Aracaju","doi":"","doiUrl":"","arxivId":"","arxivUrl":"","url":"https://sipac.ifs.edu.br/public/jsp/boletim_servico/busca_avancada.jsf","urldate":"25/12/2026","note":"","abstract":"","keywords":[],"bibtex":"@legislation{brasil2024in06,\n    author = {Brasil},\n    title = {Portaria n{\\textordmasculine} 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa n{\\textordmasculine} 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do {IFS}},\n    organization = {Instituto Federal de Educação, Ciência e Tecnologia de Sergipe},\n    address = {Aracaju},\n    year = {2024},\n    url = {https://sipac.ifs.edu.br/public/jsp/boletim_servico/busca_avancada.jsf},\n    urldate = {2026-12-25}\n}"},{"key":"brasil2026cne1","type":"legislation","cat":"norma","label":"Legislação / Norma","filterLabel":"Normas","schemaType":"Legislation","title":"Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências","authors":"Brasil","authorsList":["Brasil"],"authorsPreview":"Brasil","shortAuthor":"","year":"2026","month":"","venue":"","organization":"Ministério da Educação. Conselho Nacional de Educação. Conselho Pleno","publisher":"","school":"","degreeType":"","edition":"","volume":"","number":"","articleno":"","pages":"","address":"Brasília, DF","isbn":"","issn":"","details":"Brasília, DF","doi":"","doiUrl":"","arxivId":"","arxivUrl":"","url":"https://www.in.gov.br/web/dou/-/resolucao-cne/cp-n-1-de-11-de-novembro-de-2026-744136563","urldate":"26/12/2026","note":"Diário Oficial da União: edição 213-B, seção 1 – Extra B, p. 7, 12 nov. 2026","abstract":"","keywords":[],"bibtex":"@legislation{brasil2026cne1,\n    author = {Brasil},\n    title = {Resolução {CNE/CP} n{\\textordmasculine} 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial -- {IA} na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências},\n    organization = {Ministério da Educação. Conselho Nacional de Educação. Conselho Pleno},\n    address = {Brasília, DF},\n    year = {2026},\n    note = {Diário Oficial da União: edição 213-B, seção 1 -- Extra B, p. 7, 12 nov. 2026},\n    url = {https://www.in.gov.br/web/dou/-/resolucao-cne/cp-n-1-de-11-de-novembro-de-2026-744136563},\n    urldate = {2026-12-26}\n}"},{"key":"ifs2024suap","type":"manual","cat":"manual","label":"Manual / Doc","filterLabel":"Manuais / Docs","schemaType":"TechArticle","title":"Sistema Unificado de Administração Pública: diretrizes de uso acadêmico","authors":"Instituto Federal de Educação, Ciência e Tecnologia de Sergipe","authorsList":["Instituto Federal de Educação, Ciência e Tecnologia de Sergipe"],"authorsPreview":"Instituto Federal de Educação, Ciência e Tecnologia de Sergipe","shortAuthor":"IFS","year":"2024","month":"","venue":"","organization":"","publisher":"","school":"","degreeType":"","edition":"","volume":"","number":"","articleno":"","pages":"","address":"Aracaju","isbn":"","issn":"","details":"Aracaju","doi":"","doiUrl":"","arxivId":"","arxivUrl":"","url":"https://suap.ifs.edu.br/","urldate":"25/12/2026","note":"","abstract":"","keywords":[],"bibtex":"@manual{ifs2024suap,\n    author = {{Instituto Federal de Educação, Ciência e Tecnologia de Sergipe}},\n    shortauthor = {{IFS}},\n    title = {Sistema Unificado de Administração Pública: diretrizes de uso acadêmico},\n    address = {Aracaju},\n    year = {2024},\n    url = {https://suap.ifs.edu.br},\n    urldate = {2026-12-25}\n}"},{"key":"devcontainer","type":"online","cat":"online","label":"Recurso Online","filterLabel":"Online","schemaType":"WebPage","title":"Developing inside a Container","authors":"Microsoft","authorsList":["Microsoft"],"authorsPreview":"Microsoft","shortAuthor":"","year":"2026","month":"","venue":"","organization":"","publisher":"","school":"","degreeType":"","edition":"","volume":"","number":"","articleno":"","pages":"","address":"","isbn":"","issn":"","details":"","doi":"","doiUrl":"","arxivId":"","arxivUrl":"","url":"https://code.visualstudio.com/docs/devcontainers/containers","urldate":"24/05/2026","note":"","abstract":"","keywords":[],"bibtex":"@online{devcontainer,\n    author = {Microsoft},\n    title = {Developing inside a Container},\n    year = {2026},\n    url = {https://code.visualstudio.com/docs/devcontainers/containers},\n    urldate = {2026-05-24}\n}"},{"key":"exemplo2026","type":"article","cat":"artigo","label":"Artigo","filterLabel":"Artigos","schemaType":"ScholarlyArticle","title":"O impacto do LaTeX na vida dos estudantes de TI","authors":"João da Silva","authorsList":["João da Silva"],"authorsPreview":"João da Silva","shortAuthor":"","year":"2026","month":"","venue":"Revista de Tecnologia Educacional","organization":"","publisher":"","school":"","degreeType":"","edition":"","volume":"10","number":"2","articleno":"","pages":"45–60","address":"","isbn":"","issn":"","details":"v. 10 · n. 2 · p. 45–60","doi":"","doiUrl":"","arxivId":"","arxivUrl":"","url":"","urldate":"","note":"","abstract":"","keywords":[],"bibtex":"@article{exemplo2026,\n    author = {João da Silva},\n    title = {O impacto do LaTeX na vida dos estudantes de TI},\n    journal = {Revista de Tecnologia Educacional},\n    volume = {10},\n    number = {2},\n    pages = {45--60},\n    year = {2026}\n}"}],"citation":{"bibKey":"nascimento2026","abnt":"NASCIMENTO, José Gustavo Correia. Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA. 2026. 27 f. Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação) – Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto, Lagarto, 2026. Disponível em: https://jgustavocn.github.io/template-tcc-ifs-latex/.","bibtex":"@monography{nascimento2026,\n    author = {José Gustavo Correia Nascimento},\n    title = {Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA},\n    type = {Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação)},\n    school = {Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto},\n    address = {Lagarto},\n    year = {2026},\n    pages = {27},\n    url = {https://jgustavocn.github.io/template-tcc-ifs-latex/}\n}"}}</script>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById('themeToggle');
+      const systemDarkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getRenderedTheme() {
+        const metaVal = colorSchemeMeta ? colorSchemeMeta.content : 'light dark';
+        if (metaVal === 'light' || metaVal === 'dark') return metaVal;
+        return systemDarkQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncThemeUI() {
+        if (!themeToggle) return;
+        const rendered = getRenderedTheme();
+        themeToggle.setAttribute(
+          'aria-label',
+          rendered === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'
+        );
+        themeToggle.setAttribute('aria-pressed', rendered === 'dark' ? 'true' : 'false');
+      }
+
+      function applyStoredThemeFromStorage() {
+        let saved = null;
+        try { saved = localStorage.getItem('tcc-portal-theme'); } catch (e) {}
+        if (saved === 'light' || saved === 'dark') {
+          if (colorSchemeMeta) colorSchemeMeta.content = saved;
+          html.setAttribute('data-theme', saved);
+        } else {
+          if (colorSchemeMeta) colorSchemeMeta.content = 'light dark';
+          html.removeAttribute('data-theme');
+        }
+        syncThemeUI();
+      }
+
+      syncThemeUI();
+
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const target = getRenderedTheme() === 'dark' ? 'light' : 'dark';
+          const systemTheme = systemDarkQuery.matches ? 'dark' : 'light';
+          if (target === systemTheme) {
+            try { localStorage.removeItem('tcc-portal-theme'); } catch (e) {}
+            if (colorSchemeMeta) colorSchemeMeta.content = 'light dark';
+            html.removeAttribute('data-theme');
+          } else {
+            try { localStorage.setItem('tcc-portal-theme', target); } catch (e) {}
+            if (colorSchemeMeta) colorSchemeMeta.content = target;
+            html.setAttribute('data-theme', target);
+          }
+          syncThemeUI();
+        });
+      }
+
+      if (systemDarkQuery.addEventListener) {
+        systemDarkQuery.addEventListener('change', syncThemeUI);
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'tcc-portal-theme') applyStoredThemeFromStorage();
+      });
+
+      // Toast (Live Region com truque de \u00A0 para reanúncio no VoiceOver)
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      let toastTimer = null;
+      let lastToastText = '';
+
+      function showToast(msg) {
+        if (!toast || !toastMessage) return;
+        let finalMsg = msg;
+        if (finalMsg === lastToastText) finalMsg += '\u00A0';
+        lastToastText = finalMsg;
+        toastMessage.textContent = '';
+        requestAnimationFrame(() => { toastMessage.textContent = finalMsg; });
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+      }
+
+      const copyTimers = new WeakMap();
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          if (previousFocus && previousFocus.focus) previousFocus.focus({ preventScroll: true });
+        }
+      }
+
+      function markButtonCopied(button, ok) {
+        if (!button) return;
+        if (!button.dataset.originalLabel) {
+          button.dataset.originalLabel = button.textContent.trim();
+        }
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        if (ok) button.textContent = '✓ Copiado';
+        copyTimers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (button.dataset.originalLabel) button.textContent = button.dataset.originalLabel;
+        }, 2000));
+      }
+
+      async function copyText(text, successMsg, triggerBtn) {
+        if (!text) return;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          } else {
+            ok = legacyCopy(text);
+          }
+        } catch (err) {
+          ok = legacyCopy(text);
+        }
+        markButtonCopied(triggerBtn, ok);
+        showToast(ok ? successMsg : 'Não foi possível copiar automaticamente.');
+      }
+
+      // Navegação por teclado para tablists acessíveis (ArrowLeft/ArrowRight/Home/End)
+      function wireTablistKeyboard(tablistEl, onSelect) {
+        if (!tablistEl) return;
+        const tabs = Array.from(tablistEl.querySelectorAll('[role="tab"]'));
+        if (tabs.length < 2) return;
+        tablistEl.addEventListener('keydown', (e) => {
+          const currentIdx = tabs.indexOf(document.activeElement);
+          if (currentIdx === -1) return;
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx === -1) return;
+          e.preventDefault();
+          const nextTab = tabs[nextIdx];
+          nextTab.focus();
+          onSelect(nextTab);
+        });
+      }
+
+      // Dados pré-carregados
+      const dataEl = document.getElementById('tcc-portal-data');
+      let portalData = {};
+      if (dataEl) {
+        try { portalData = JSON.parse(dataEl.textContent); } catch (e) {}
+      }
+      const citationPayload = portalData.citation || { abnt: '', bibtex: '' };
+
+      // Seletor acessível Resumo (PT-BR) | Abstract (EN)
+      const abstractTablist = document.querySelector('#resumo .doc-switcher[role="tablist"]');
+      const abstractTabs = Array.from(document.querySelectorAll('[data-abstract-tab]'));
+      const abstractHeading = document.getElementById('heading-resumo');
+
+      function setActiveAbstractTab(tab) {
+        const lang = tab.dataset.abstractTab;
+        abstractTabs.forEach(t => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.setAttribute('tabindex', active ? '0' : '-1');
+          const panelId = t.getAttribute('aria-controls');
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (panel) {
+            if (active) panel.removeAttribute('hidden');
+            else panel.setAttribute('hidden', 'until-found');
+          }
+        });
+        if (abstractHeading) {
+          abstractHeading.textContent = lang === 'en' ? 'Abstract' : 'Resumo';
+        }
+      }
+
+      abstractTabs.forEach(tab => {
+        tab.addEventListener('click', () => setActiveAbstractTab(tab));
+        const panelId = tab.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (panel) {
+          panel.addEventListener('beforematch', () => setActiveAbstractTab(tab));
+        }
+      });
+      wireTablistKeyboard(abstractTablist, setActiveAbstractTab);
+
+      // Alternador Monografia | Slides
+      const pdfFrame = document.getElementById('pdfFrame');
+      const viewerCard = document.getElementById('leitor');
+      const topbarDownloadBtn = document.getElementById('topbarDownloadBtn');
+      const topbarDownloadLabel = document.getElementById('topbarDownloadLabel');
+      const viewerDownloadBtn = document.getElementById('viewerDownloadBtn');
+      const openNewTabBtn = document.getElementById('openNewTabBtn');
+      const switchBtns = document.querySelectorAll('[data-doc-switch]');
+      const docTablist = document.querySelector('.doc-switcher[role="tablist"]');
+
+      function setActiveDoc(mode, page) {
+        const isSlides = mode === 'slides' && portalData.slides && portalData.slides.hasSlides;
+        switchBtns.forEach(btn => {
+          const active = btn.dataset.docSwitch === (isSlides ? 'slides' : 'mono');
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.setAttribute('tabindex', active ? '0' : '-1');
+        });
+
+        if (viewerCard) {
+          viewerCard.dataset.docMode = isSlides ? 'slides' : 'mono';
+        }
+
+        if (isSlides) {
+          pdfFrame.src = 'apresentacao.pdf#toolbar=1&navpanes=0&view=Fit';
+          topbarDownloadBtn.href = 'apresentacao.pdf';
+          viewerDownloadBtn.href = 'apresentacao.pdf';
+          openNewTabBtn.href = 'apresentacao.pdf';
+          topbarDownloadLabel.textContent = 'Slides (' + portalData.slides.sizeFormatted + ')';
+        } else {
+          const hash = page ? 'page=' + page + '&' : '';
+          pdfFrame.src = 'main.pdf#' + hash + 'toolbar=1&navpanes=0&zoom=page-width';
+          topbarDownloadBtn.href = 'main.pdf';
+          viewerDownloadBtn.href = 'main.pdf';
+          openNewTabBtn.href = 'main.pdf';
+          topbarDownloadLabel.textContent = 'PDF (' + (portalData.stats ? portalData.stats.sizeFormatted : '') + ')';
+        }
+      }
+
+      switchBtns.forEach(btn => {
+        btn.addEventListener('click', () => setActiveDoc(btn.dataset.docSwitch));
+      });
+      wireTablistKeyboard(docTablist, (tab) => setActiveDoc(tab.dataset.docSwitch));
+
+      document.querySelectorAll('[data-doc-action]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const action = el.dataset.docAction;
+          if (window.matchMedia('(max-width: 768px)').matches && action === 'slides') {
+            return;
+          }
+          if (action === 'slides') {
+            e.preventDefault();
+            setActiveDoc('slides');
+            viewerCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else if (action === 'mono') {
+            setActiveDoc('mono');
+          }
+        });
+      });
+
+      // Tela cheia do leitor
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+      if (fullscreenBtn) {
+        fullscreenBtn.addEventListener('click', () => {
+          const active = viewerCard.classList.toggle('is-fullscreen');
+          fullscreenBtn.textContent = active ? 'Sair da tela cheia' : 'Tela cheia';
+          document.body.style.overflow = active ? 'hidden' : '';
+        });
+      }
+
+      // Expansão opcional do iframe no mobile
+      const toggleMobileIframeBtn = document.getElementById('toggleMobileIframeBtn');
+      if (toggleMobileIframeBtn) {
+        toggleMobileIframeBtn.addEventListener('click', () => {
+          const expanded = pdfFrame.classList.toggle('mobile-expanded');
+          toggleMobileIframeBtn.textContent = expanded
+            ? 'Ocultar leitor embutido'
+            : 'Visualizar leitor embutido aqui';
+        });
+      }
+
+      // Navegação do Sumário
+      document.querySelectorAll('#tocList a[data-page]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (window.matchMedia('(max-width: 768px)').matches && !pdfFrame.classList.contains('mobile-expanded')) {
+            return;
+          }
+          e.preventDefault();
+          const page = link.dataset.page;
+          setActiveDoc('mono', page);
+          viewerCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Filtro do Sumário sobre os itens SSR já existentes
+      const tocSearchInput = document.getElementById('tocSearchInput');
+      const tocSearchClear = document.getElementById('tocSearchClear');
+      const tocBadge = document.getElementById('tocBadge');
+      const tocItems = Array.from(document.querySelectorAll('#tocList li[data-toc-type]'));
+      const totalNavigable = tocItems.filter(li => li.dataset.tocType !== 'part').length;
+      const defaultBadgeText = tocBadge ? tocBadge.textContent : '';
+      const tocList = document.getElementById('tocList');
+      let emptyNotice = null;
+
+      function normalize(str) {
+        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      function filterToc(rawQuery) {
+        const q = normalize(rawQuery.trim());
+        tocSearchClear.classList.toggle('visible', rawQuery.length > 0);
+        let visible = 0;
+
+        tocItems.forEach(li => {
+          if (li.dataset.tocType === 'part') {
+            li.style.display = q ? 'none' : '';
+            return;
+          }
+          const hay = normalize(li.dataset.search || li.textContent);
+          const match = !q || hay.includes(q);
+          li.style.display = match ? '' : 'none';
+          if (match) visible++;
+        });
+
+        if (tocBadge) {
+          tocBadge.textContent = q ? (visible + ' de ' + totalNavigable + ' tópicos') : defaultBadgeText;
+        }
+
+        if (q && visible === 0) {
+          if (!emptyNotice) {
+            emptyNotice = document.createElement('li');
+            emptyNotice.className = 'toc-empty';
+            tocList.appendChild(emptyNotice);
+          }
+          emptyNotice.textContent = 'Nenhum tópico encontrado para "' + rawQuery.trim() + '".';
+          emptyNotice.style.display = '';
+        } else if (emptyNotice) {
+          emptyNotice.style.display = 'none';
+        }
+      }
+
+      if (tocSearchInput) {
+        tocSearchInput.addEventListener('input', () => filterToc(tocSearchInput.value));
+        tocSearchClear.addEventListener('click', () => {
+          tocSearchInput.value = '';
+          filterToc('');
+          tocSearchInput.focus();
+        });
+      }
+
+      // Modal Nativo <dialog> (Citar) + fallback light-dismiss quando closedby não existe
+      const citeDialog = document.getElementById('citeDialog');
+      const citeBtn = document.getElementById('citeBtn');
+      const heroCiteBtn = document.getElementById('heroCiteBtn');
+      const closeCiteModalBtn = document.getElementById('closeCiteModalBtn');
+      const citeModalBox = document.getElementById('citeModalBox');
+      const citeModalHint = document.getElementById('citeModalHint');
+      const copyCiteModalBtn = document.getElementById('copyCiteModalBtn');
+      const citeTabs = document.querySelectorAll('.cite-tab');
+      const citeTablist = document.querySelector('.cite-tabs[role="tablist"]');
+      let activeCiteTab = 'abnt';
+
+      function renderCiteModal() {
+        const isBib = activeCiteTab === 'bibtex';
+        citeModalBox.textContent = (isBib ? citationPayload.bibtex : citationPayload.abnt) || 'Citação indisponível.';
+        citeModalBox.classList.toggle('mono', isBib);
+        citeModalHint.textContent = isBib
+          ? 'Cole diretamente no seu arquivo referencias.bib (biblatex-abnt).'
+          : 'Formatado conforme a ABNT NBR 6023.';
+      }
+
+      function setActiveCiteTab(tab) {
+        activeCiteTab = tab.dataset.citeTab;
+        citeTabs.forEach(t => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.setAttribute('tabindex', active ? '0' : '-1');
+        });
+        renderCiteModal();
+      }
+
+      function openCiteModal() {
+        renderCiteModal();
+        if (citeDialog && typeof citeDialog.showModal === 'function') {
+          if (!citeDialog.open) citeDialog.showModal();
+        } else if (citeDialog) {
+          citeDialog.setAttribute('open', '');
+        }
+      }
+
+      function closeCiteModal() {
+        if (!citeDialog) return;
+        if (typeof citeDialog.close === 'function' && citeDialog.open) citeDialog.close();
+        else citeDialog.removeAttribute('open');
+      }
+
+      if (citeBtn) citeBtn.addEventListener('click', openCiteModal);
+      if (heroCiteBtn) heroCiteBtn.addEventListener('click', openCiteModal);
+      if (closeCiteModalBtn) closeCiteModalBtn.addEventListener('click', closeCiteModal);
+
+      // Fallback light-dismiss generalizado para todos os <dialog closedby="any">
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach(dlg => {
+          let pressedOutside = false;
+          dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dlg); });
+          dlg.addEventListener('pointerup', (e) => {
+            if (pressedOutside && outside(e, dlg) && typeof dlg.close === 'function') dlg.close();
+            pressedOutside = false;
+          });
+        });
+      }
+
+      citeTabs.forEach(tab => {
+        tab.addEventListener('click', () => setActiveCiteTab(tab));
+      });
+      wireTablistKeyboard(citeTablist, setActiveCiteTab);
+
+      if (copyCiteModalBtn) {
+        copyCiteModalBtn.addEventListener('click', () => {
+          copyText(
+            citeModalBox.textContent,
+            activeCiteTab === 'bibtex' ? 'BibTeX copiado!' : 'Referência ABNT copiada!',
+            copyCiteModalBtn
+          );
+        });
+      }
+
+      // Filtro, scrollbox e modal de detalhes das Referências Utilizadas (100% DOM seguro, zero innerHTML)
+      const refsSearchInput = document.getElementById('refsSearchInput');
+      const refsSearchClear = document.getElementById('refsSearchClear');
+      const refsCountBadge = document.getElementById('refsCountBadge');
+      const refsScrollShell = document.getElementById('refsScrollShell');
+      const refsList = document.getElementById('refsList');
+      const refsFilterChips = Array.from(document.querySelectorAll('[data-ref-filter]'));
+      const refsCards = Array.from(document.querySelectorAll('#refsList .ref-card'));
+      const defaultRefsBadge = refsCountBadge ? refsCountBadge.textContent : '';
+      let activeRefFilter = 'all';
+      let refsEmptyNotice = null;
+
+      function applyRefsFilter() {
+        const rawQuery = refsSearchInput ? refsSearchInput.value : '';
+        const q = normalize(rawQuery.trim());
+        if (refsSearchClear) refsSearchClear.classList.toggle('visible', rawQuery.length > 0);
+        const filtering = Boolean(q || activeRefFilter !== 'all');
+        let visible = 0;
+
+        refsCards.forEach(card => {
+          const catMatch = activeRefFilter === 'all'
+            || (activeRefFilter === 'doi' ? card.dataset.hasDoi === '1' : card.dataset.refCat === activeRefFilter);
+          const textMatch = !q || normalize(card.dataset.search || card.textContent).includes(q);
+          const match = catMatch && textMatch;
+          card.hidden = !match;
+          if (match) visible++;
+        });
+
+        if (refsScrollShell) refsScrollShell.scrollTop = 0;
+
+        if (refsCountBadge) {
+          refsCountBadge.textContent = filtering
+            ? (visible + ' de ' + refsCards.length + ' obra(s)')
+            : defaultRefsBadge;
+        }
+
+        if (filtering && visible === 0 && refsList) {
+          if (!refsEmptyNotice) {
+            refsEmptyNotice = document.createElement('li');
+            refsEmptyNotice.className = 'toc-empty';
+            refsList.appendChild(refsEmptyNotice);
+          }
+          refsEmptyNotice.textContent = 'Nenhuma referência encontrada para os filtros selecionados.';
+          refsEmptyNotice.hidden = false;
+        } else if (refsEmptyNotice) {
+          refsEmptyNotice.hidden = true;
+        }
+      }
+
+      if (refsSearchInput) {
+        refsSearchInput.addEventListener('input', applyRefsFilter);
+      }
+      if (refsSearchClear && refsSearchInput) {
+        refsSearchClear.addEventListener('click', () => {
+          refsSearchInput.value = '';
+          applyRefsFilter();
+          refsSearchInput.focus();
+        });
+      }
+      refsFilterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          activeRefFilter = chip.dataset.refFilter || 'all';
+          refsFilterChips.forEach(c => {
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+          });
+          applyRefsFilter();
+        });
+      });
+
+      const refDetailDialog = document.getElementById('refDetailDialog');
+      const refModalTitle = document.getElementById('refModalTitle');
+      const refModalBadges = document.getElementById('refModalBadges');
+      const refModalAuthors = document.getElementById('refModalAuthors');
+      const refModalNoteBox = document.getElementById('refModalNoteBox');
+      const refModalAbstractBox = document.getElementById('refModalAbstractBox');
+      const refModalAbstractText = document.getElementById('refModalAbstractText');
+      const refModalKeywordsBox = document.getElementById('refModalKeywordsBox');
+      const refModalKeywordsList = document.getElementById('refModalKeywordsList');
+      const refModalDl = document.getElementById('refModalDl');
+      const refModalBibDetails = document.getElementById('refModalBibDetails');
+      const refModalBibCode = document.getElementById('refModalBibCode');
+      const refModalDoiLink = document.getElementById('refModalDoiLink');
+      const refModalUrlLink = document.getElementById('refModalUrlLink');
+      const refModalCopyBibBtn = document.getElementById('refModalCopyBibBtn');
+
+      const citedRefsArr = Array.isArray(portalData.citedRefs) ? portalData.citedRefs : [];
+      const citedRefsByKey = new Map(citedRefsArr.map(r => [r.key, r]));
+      let activeRefBibtex = '';
+
+      function addDetailRow(dl, label, value, isMono) {
+        if (!value || !dl) return;
+        const row = document.createElement('div');
+        row.className = 'ficha-item';
+        const dt = document.createElement('dt');
+        dt.className = 'ficha-label';
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.className = isMono ? 'ficha-value mono' : 'ficha-value muted';
+        dd.textContent = value;
+        row.appendChild(dt);
+        row.appendChild(dd);
+        dl.appendChild(row);
+      }
+
+      function makeBadgeSpan(cls, txt) {
+        const s = document.createElement('span');
+        s.className = cls;
+        s.textContent = txt;
+        return s;
+      }
+
+      function openRefDetailModal(key) {
+        const ref = citedRefsByKey.get(key);
+        if (!ref || !refDetailDialog) return;
+
+        if (refModalTitle) refModalTitle.textContent = ref.title || ref.key;
+
+        if (refModalBadges) {
+          refModalBadges.textContent = '';
+          if (ref.label) refModalBadges.appendChild(makeBadgeSpan('ref-type-badge', ref.label));
+          if (ref.year) refModalBadges.appendChild(makeBadgeSpan('ref-year', ref.month ? ref.month + ' ' + ref.year : ref.year));
+          refModalBadges.appendChild(makeBadgeSpan('ref-key-chip', '@' + ref.type + '{' + ref.key + '}'));
+          if (ref.shortAuthor) refModalBadges.appendChild(makeBadgeSpan('ref-key-chip', ref.shortAuthor));
+        }
+
+        if (refModalAuthors) {
+          refModalAuthors.textContent = ref.authors || '';
+          refModalAuthors.hidden = !ref.authors;
+        }
+
+        if (refModalNoteBox) {
+          refModalNoteBox.textContent = ref.note || '';
+          refModalNoteBox.hidden = !ref.note;
+        }
+
+        if (refModalAbstractBox && refModalAbstractText) {
+          refModalAbstractText.textContent = ref.abstract || '';
+          refModalAbstractBox.hidden = !ref.abstract;
+        }
+
+        if (refModalKeywordsBox && refModalKeywordsList) {
+          refModalKeywordsList.textContent = '';
+          const kws = Array.isArray(ref.keywords) ? ref.keywords : [];
+          kws.forEach(kw => {
+            const li = document.createElement('li');
+            li.className = 'chip';
+            li.textContent = kw;
+            refModalKeywordsList.appendChild(li);
+          });
+          refModalKeywordsBox.hidden = kws.length === 0;
+        }
+
+        if (refModalDl) {
+          refModalDl.textContent = '';
+          addDetailRow(refModalDl, 'Periódico / Evento', ref.venue, false);
+          addDetailRow(refModalDl, 'Natureza / Tipo', ref.degreeType, false);
+          addDetailRow(refModalDl, 'Instituição', ref.school || ref.organization, false);
+          addDetailRow(refModalDl, 'Organização', ref.school && ref.organization ? ref.organization : '', false);
+          addDetailRow(refModalDl, 'Editora', ref.publisher, false);
+          addDetailRow(refModalDl, 'Edição', ref.edition ? ref.edition + ' ed.' : '', false);
+          const volParts = [
+            ref.volume ? 'v. ' + ref.volume : '',
+            ref.number ? 'n. ' + ref.number : '',
+            ref.articleno ? 'art. ' + ref.articleno : '',
+            ref.pages ? 'p. ' + ref.pages : ''
+          ].filter(Boolean).join(' · ');
+          addDetailRow(refModalDl, 'Localização', volParts, false);
+          addDetailRow(refModalDl, 'Local', ref.address, false);
+          addDetailRow(refModalDl, 'Data', [ref.month, ref.year].filter(Boolean).join(' '), false);
+          addDetailRow(refModalDl, 'DOI', ref.doi, true);
+          addDetailRow(refModalDl, 'arXiv', ref.arxivId, true);
+          addDetailRow(refModalDl, 'ISBN / ISSN', [ref.isbn ? 'ISBN ' + ref.isbn : '', ref.issn ? 'ISSN ' + ref.issn : ''].filter(Boolean).join(' · '), true);
+          addDetailRow(refModalDl, 'Acesso em', ref.urldate, false);
+          refModalDl.hidden = refModalDl.children.length === 0;
+        }
+
+        activeRefBibtex = ref.bibtex || '';
+        if (refModalBibCode) refModalBibCode.textContent = activeRefBibtex;
+        if (refModalBibDetails) refModalBibDetails.open = false;
+
+        if (refModalDoiLink) {
+          if (ref.doiUrl) {
+            refModalDoiLink.href = ref.doiUrl;
+            refModalDoiLink.hidden = false;
+          } else if (ref.arxivUrl) {
+            refModalDoiLink.href = ref.arxivUrl;
+            refModalDoiLink.textContent = 'Abrir arXiv ↗';
+            refModalDoiLink.hidden = false;
+          } else {
+            refModalDoiLink.hidden = true;
+          }
+          if (ref.doiUrl) refModalDoiLink.textContent = 'Abrir DOI ↗';
+        }
+        if (refModalUrlLink) {
+          if (ref.url) {
+            refModalUrlLink.href = ref.url;
+            refModalUrlLink.hidden = false;
+          } else {
+            refModalUrlLink.hidden = true;
+          }
+        }
+
+        if (typeof refDetailDialog.showModal === 'function') {
+          if (!refDetailDialog.open) refDetailDialog.showModal();
+        } else {
+          refDetailDialog.setAttribute('open', '');
+        }
+      }
+
+      if (refModalCopyBibBtn) {
+        refModalCopyBibBtn.addEventListener('click', () => {
+          copyText(activeRefBibtex, 'BibTeX da referência copiado!', refModalCopyBibBtn);
+        });
+      }
+
+      refsCards.forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('a[href]') || e.target.closest('button:not([data-open-ref])')) return;
+          const sel = window.getSelection ? String(window.getSelection()) : '';
+          if (sel.length > 0 && !e.target.closest('[data-open-ref]')) return;
+          openRefDetailModal(card.dataset.refKey);
+        });
+      });
+
+      // Botões de cópia da seção inline #citacao
+      document.querySelectorAll('[data-copy-cite]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.copyCite;
+          const text = kind === 'bibtex' ? citationPayload.bibtex : citationPayload.abnt;
+          copyText(text, kind === 'bibtex' ? 'BibTeX copiado!' : 'Referência ABNT copiada!', btn);
+        });
+      });
+
+      // Compartilhar link canônico (ou abrir modal completo quando disponível em Agendada/Aprovado)
+      const shareBtn = document.getElementById('shareBtn');
+      const shareDialog = document.getElementById('shareDialog');
+      const shareData = portalData && portalData.shareKit && portalData.shareKit.enabled ? portalData.shareKit : null;
+      const copyShareTextBtn = document.getElementById('copyShareTextBtn');
+      const copyShareLinkBtn = document.getElementById('copyShareLinkBtn');
+      const nativeShareCardBtn = document.getElementById('nativeShareCardBtn');
+      const shareImgTabs = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-img-tab]')) : [];
+      const shareImgPanels = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-img-panel]')) : [];
+      const shareImgTablist = shareDialog ? shareDialog.querySelector('.share-media-section .doc-switcher[role="tablist"]') : null;
+      const shareTxtTabs = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-tab]')) : [];
+      const shareTxtPanels = shareDialog ? Array.from(shareDialog.querySelectorAll('[data-share-panel]')) : [];
+      const shareTablist = shareDialog ? shareDialog.querySelector('.share-texts-section .doc-switcher[role="tablist"]') : null;
+      let activeShareImgTab = shareImgTabs[0] ? shareImgTabs[0].dataset.shareImgTab : 'post';
+      let activeShareTab = 'whatsapp';
+
+      function getCanonicalUrl() {
+        const canonical = document.querySelector('link[rel="canonical"]');
+        return canonical ? canonical.href : window.location.href.split('#')[0];
+      }
+
+      function setShareImgTab(tabKey) {
+        if (!shareImgTabs.length) return;
+        activeShareImgTab = tabKey;
+        const isOpen = Boolean(shareDialog && shareDialog.open);
+        shareImgTabs.forEach(btn => {
+          const selected = btn.dataset.shareImgTab === tabKey;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.setAttribute('tabindex', selected ? '0' : '-1');
+          if (selected && isOpen) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+        shareImgPanels.forEach(panel => {
+          const active = panel.dataset.shareImgPanel === tabKey;
+          panel.hidden = !active;
+        });
+      }
+
+      function setShareTab(tabKey) {
+        if (!shareTxtTabs.length) return;
+        activeShareTab = tabKey;
+        const isOpen = Boolean(shareDialog && shareDialog.open);
+        shareTxtTabs.forEach(btn => {
+          const selected = btn.dataset.shareTab === tabKey;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.setAttribute('tabindex', selected ? '0' : '-1');
+          if (selected && isOpen) btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        });
+        shareTxtPanels.forEach(panel => {
+          const active = panel.dataset.sharePanel === tabKey;
+          if (active) {
+            panel.removeAttribute('hidden');
+            panel.setAttribute('tabindex', '0');
+          } else {
+            panel.setAttribute('hidden', 'until-found');
+            panel.removeAttribute('tabindex');
+          }
+        });
+        if (copyShareTextBtn) copyShareTextBtn.dataset.copyShare = tabKey;
+      }
+
+      function openShareDialog() {
+        if (!shareDialog) return;
+        if (typeof shareDialog.showModal === 'function') {
+          if (!shareDialog.open) shareDialog.showModal();
+        } else {
+          shareDialog.setAttribute('open', '');
+        }
+      }
+
+      if (shareBtn) {
+        shareBtn.addEventListener('click', async () => {
+          if (shareDialog && shareData) {
+            openShareDialog();
+            return;
+          }
+          const url = getCanonicalUrl();
+          const titleEl = document.getElementById('titulo-trabalho');
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: titleEl ? titleEl.textContent : document.title, url });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          copyText(url, 'Link oficial do TCC copiado!', shareBtn);
+        });
+      }
+
+      if (shareDialog && shareData) {
+        document.querySelectorAll('[data-open-share]').forEach(btn => {
+          btn.addEventListener('click', openShareDialog);
+        });
+
+        shareImgTabs.forEach(btn => {
+          btn.addEventListener('click', () => setShareImgTab(btn.dataset.shareImgTab));
+        });
+        wireTablistKeyboard(shareImgTablist, (tab) => setShareImgTab(tab.dataset.shareImgTab));
+
+        shareTxtTabs.forEach(btn => {
+          btn.addEventListener('click', () => setShareTab(btn.dataset.shareTab));
+        });
+        shareTxtPanels.forEach(panel => {
+          panel.addEventListener('beforematch', () => setShareTab(panel.dataset.sharePanel));
+        });
+        wireTablistKeyboard(shareTablist, (tab) => setShareTab(tab.dataset.shareTab));
+
+        if (copyShareTextBtn) {
+          copyShareTextBtn.addEventListener('click', () => {
+            const activePanel = shareTxtPanels.find(p => p.dataset.sharePanel === activeShareTab);
+            const activeBox = activePanel ? activePanel.querySelector('.share-text-box') : null;
+            const text = activeBox ? activeBox.textContent : '';
+            copyText(text, 'Texto pronto copiado!', copyShareTextBtn);
+          });
+        }
+
+        if (copyShareLinkBtn) {
+          copyShareLinkBtn.addEventListener('click', () => {
+            copyText(getCanonicalUrl(), 'Link oficial do TCC copiado!', copyShareLinkBtn);
+          });
+        }
+
+        if (nativeShareCardBtn && navigator.share) {
+          nativeShareCardBtn.hidden = false;
+          nativeShareCardBtn.addEventListener('click', async () => {
+            const storyBox = shareDialog.querySelector('[data-share-panel="story"] .share-text-box');
+            try {
+              await navigator.share({
+                title: document.title,
+                text: storyBox ? storyBox.textContent : '',
+                url: getCanonicalUrl()
+              });
+            } catch (err) {
+              if (err && err.name !== 'AbortError') showToast('Não foi possível abrir o compartilhamento nativo.');
+            }
+          });
+        }
+      }
+
+      // Tecla ESC sai da tela cheia do leitor quando o modal não está aberto
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if ((citeDialog && citeDialog.open) || (refDetailDialog && refDetailDialog.open) || (shareDialog && shareDialog.open)) return;
+        if (viewerCard && viewerCard.classList.contains('is-fullscreen')) {
+          viewerCard.classList.remove('is-fullscreen');
+          if (fullscreenBtn) fullscreenBtn.textContent = 'Tela cheia';
+          document.body.style.overflow = '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

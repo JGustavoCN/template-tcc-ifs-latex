@@ -1,0 +1,100 @@
+# Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA
+
+> Trabalho de Conclusão de Curso (TCC 2) de **José Gustavo Correia Nascimento**, sob orientação de **Prof. Me. Diego Armando de Oliveira Meneses** (Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – Campus Lagarto, Bacharelado em Sistemas de Informação, 2026).
+
+## Acesso Direto
+
+- Portal Web: https://jgustavocn.github.io/template-tcc-ifs-latex/
+- Monografia (PDF, 27 págs, 235 KB): https://jgustavocn.github.io/template-tcc-ifs-latex/main.pdf
+- Slides da Defesa (PDF, 15 slides, 208 KB): https://jgustavocn.github.io/template-tcc-ifs-latex/apresentacao.pdf
+- Repositório: https://github.com/JGustavoCN/template-tcc-ifs-latex
+- Extensão: 1.218 palavras textuais (~7 min)
+
+## Resumo (PT-BR)
+
+O resumo deve ressaltar o objetivo, o método, os resultados e as conclusões do documento. A ordem e a extensão destes itens dependem do tipo de resumo (informativo ou indicativo) e do tratamento que cada item recebe no documento original.
+
+**Palavras-chave:** TCC; LaTeX; Sistemas de Informação; IFS.
+
+## Abstract (EN)
+
+The abstract should highlight the objective, method, results, and conclusions of the document.
+
+**Keywords:** Undergraduate Thesis; LaTeX; Information Systems; IFS.
+
+## Sumário
+
+- 1 Introdução (p. 13)
+  - 1.1 Contextualização (p. 13)
+  - 1.2 Problema de Pesquisa (p. 13)
+  - 1.3 Hipótese (p. 13)
+  - 1.4 Objetivos (p. 14)
+    - 1.4.1 Objetivo Geral (p. 14)
+    - 1.4.2 Objetivos Específicos (p. 14)
+  - 1.5 Justificativa (p. 14)
+- 2 Referencial Teórico (p. 15)
+  - 2.1 Exemplos de Citações Diretas (Padrão ABNT) (p. 15)
+  - 2.2 Diferenciação entre Quadro e Tabela (p. 15)
+- 3 Metodologia (p. 17)
+  - 3.1 Exemplo de Listagem de Código-Fonte (p. 17)
+  - 3.2 Declaração de Uso de Inteligência Artificial (p. 18)
+- 4 Cronograma de Execução (p. 19)
+- 5 Resultados e Discussão (p. 20)
+- 6 Conclusão (p. 21)
+- REFERÊNCIAS (p. 22)
+- **APÊNDICES**
+- Apêndice A Roteiro de Entrevista Semiestruturada (p. 24)
+  - A.1 Objetivo da Coleta (p. 24)
+  - A.2 Blocos de Questões (p. 24)
+    - A.2.1 Bloco 1: Perfil e Experiência do Participante (p. 24)
+    - A.2.2 Bloco 2: Avaliação da Arquitetura e Usabilidade (p. 24)
+    - A.2.3 Bloco 3: Considerações Finais e Sugestões (p. 24)
+- **ANEXOS**
+- Anexo A Documento de Regulamentação Institucional (p. 26)
+  - A.1 Identificação da Fonte Reguladora (p. 26)
+  - A.2 Síntese dos Critérios de Conformidade (p. 26)
+
+## Banca Examinadora
+
+- Prof. Me. Diego Armando de Oliveira Meneses — Orientador — Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS (http://lattes.cnpq.br/2950891008842682 · https://orcid.org/0000-0003-4768-5513)
+- Profa. Dra. Ana Clara Mendes (Exemplo) — Coorientadora — Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS (http://lattes.cnpq.br/0000000000000000 · https://orcid.org/0000-0002-1825-0097 · https://scholar.google.com/)
+- Prof. Dr. Juno Vitorino Saraiva — Avaliador — Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS (http://lattes.cnpq.br/2574782084008151)
+- Prof. Me. José Solenir Lima Figuerêdo — Avaliador — Instituto Federal de Educação, Ciência e Tecnologia de Sergipe – IFS (http://lattes.cnpq.br/2587393949674134 · https://scholar.google.com/citations?user=3IyLRdkAAAAJ)
+
+## Artefatos Públicos
+
+- [Base de Apoio PartiuIF (Web)](https://base-apoio-partiuif.vercel.app/) (demo)
+- [Template TCC IFS (LaTeX)](https://github.com/JGustavoCN/template-tcc-ifs-latex) (software)
+- [Registro INPI — Plataforma Web (BR512026000001-0 — Exemplo)](https://busca.inpi.gov.br/pePI/) (Registro de Software — INPI)
+- [Dossiê e Dados Experimentais (Exemplo)](https://zenodo.org/) (dataset)
+- [Guias Metodológicos e Normas ABNT](https://github.com/JGustavoCN/template-tcc-ifs-latex/tree/main/docs) (docs)
+
+## Como Citar (ABNT NBR 6023)
+
+NASCIMENTO, José Gustavo Correia. Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA. 2026. 27 f. Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação) – Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto, Lagarto, 2026. Disponível em: https://jgustavocn.github.io/template-tcc-ifs-latex/.
+
+```bibtex
+@monography{nascimento2026,
+    author = {José Gustavo Correia Nascimento},
+    title = {Template LaTeX ABNT para TCC: Ambiente Integrado de Escrita, Auditoria, Banca, Slides e Portal Web com IA},
+    type = {Trabalho de Conclusão de Curso (Bacharelado em Sistemas de Informação)},
+    school = {Instituto Federal de Educação, Ciência e Tecnologia de Sergipe, Campus Lagarto},
+    address = {Lagarto},
+    year = {2026},
+    pages = {27},
+    url = {https://jgustavocn.github.io/template-tcc-ifs-latex/}
+}
+```
+
+## Referências Utilizadas (5)
+
+- **Portaria nº 1.279, de 06 de junho de 2024. Aprova a Instrução Normativa nº 06/2024, que regulamenta a elaboração de Trabalho de Conclusão de Curso no âmbito do IFS** — Brasil (2024) · https://sipac.ifs.edu.br/public/jsp/boletim_servico/busca_avancada.jsf
+- **Resolução CNE/CP nº 1, de 11 de novembro de 2026. Institui as Diretrizes para a Utilização da Inteligência Artificial – IA na Educação Brasileira, em todos os níveis, etapas e modalidades de ensino, e dá outras providências** — Brasil (2026) · https://www.in.gov.br/web/dou/-/resolucao-cne/cp-n-1-de-11-de-novembro-de-2026-744136563
+- **Sistema Unificado de Administração Pública: diretrizes de uso acadêmico** — Instituto Federal de Educação, Ciência e Tecnologia de Sergipe (2024) · https://suap.ifs.edu.br/
+- **Developing inside a Container** — Microsoft (2026) · https://code.visualstudio.com/docs/devcontainers/containers
+- **O impacto do LaTeX na vida dos estudantes de TI** — João da Silva (2026) Revista de Tecnologia Educacional
+
+## Sobre o Template
+
+- Estrutura gerada com o **Template TCC IFS em LaTeX (ABNT)**: https://github.com/JGustavoCN/template-tcc-ifs-latex
+- Desenvolvido por **José Gustavo** (GitHub: https://github.com/JGustavoCN · LinkedIn: https://www.linkedin.com/in/jgustavocn/ · Lattes: http://lattes.cnpq.br/8772961299363602)
