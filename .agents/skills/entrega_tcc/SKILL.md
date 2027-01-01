@@ -33,9 +33,11 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    - `src/referencias.bib` em conformidade com a **ABNT NBR 10520:2023** (`Brasil` em vez de `BRASIL`, poupando siglas reais);
    - Sincronia validada entre `banca.json`, `src/metadados.tex` e `slides/apresentacao.tex`.
 4. **Vitrine e Apresentação:**
-   - Compile, audite estritamente e gere o roteiro de fala dos slides seguindo a skill [`slide_deck_workflow`](../slide_deck_workflow/SKILL.md) e [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) (10–14 slides, `\slidefonte{...}`, `\note{[Tempo: ... | Origem: ...]}`, ensaio cronometrado para **15–20 min** — IN 06/2024, Art. 18, IV — e 1 página de Referências antes do `Obrigado!`):
+   - Compile, audite estritamente (versão normal + com notas) e gere o roteiro de fala dos slides seguindo a skill [`slide_deck_workflow`](../slide_deck_workflow/SKILL.md) e [`docs/guias/guia-preparacao-defesa-e-slides.md`](../../../docs/guias/guia-preparacao-defesa-e-slides.md) (10–14 slides, `\slidefonte{...}`, `\ifsnota[Tempo: ... | Origem: ...]` + `\ifsencerramentonota`, ensaio cronometrado para **15–20 min** — IN 06/2024, Art. 18, IV — e 1 página de Referências antes do `Obrigado!`):
      ```bash
-     .\make.bat slides-check --strict
+     .\make.bat slides-all --strict
+     # ou individualmente:
+     .\make.bat slides-check --all --strict
      .\make.bat slides-roteiro
      ```
    - Gere o Portal Web (`.\make.bat portal`) e valide toggle `Monografia | Slides`, Resumo, Banca e links de artefatos (`\linkartefato`, incluindo `[inpi]`/`[registro]` se houver). Se a defesa já estiver marcada, preencha `\defesastatus{Agendada}`, `\datadefesa`, `\horariodefesa`, `\modalidadedefesa`, `\localdefesa` e `\linkdefesa` para gerar automaticamente o banner e o kit social (`convite-defesa-post/feed/story.png` + `kits-compartilhamento.md`).
@@ -65,7 +67,7 @@ Conduzir o fechamento técnico e normativo do **TCC 2 (Monografia Final)** para 
    - Solicite a Ficha Catalográfica à Biblioteca do campus;
    - Salve o PDF em `src/figuras/ficha-catalografica.pdf` e descomente `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em `src/main.tex`.
 5. **Reauditar e publicar versão definitiva:**
-   - Rode `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat check-refs --strict`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`;
+   - Rode `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat check-refs --strict`, `.\make.bat slides-all --strict` e `.\make.bat portal`;
    - Preencha o **Termo de Consentimento para Disponibilização de Livre Acesso** (Apêndice 8 — RIFS: `https://repositorio.ifs.edu.br/biblioteca`);
    - Crie a tag final:
      ```bash

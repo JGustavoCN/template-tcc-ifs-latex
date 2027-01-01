@@ -1,4 +1,4 @@
-# Agent Project Specification: Template TCC IFS (LaTeX) & TCC-Bridge (`v3.1.0`)
+# Agent Project Specification: Template TCC IFS (LaTeX) & TCC-Bridge (`v3.2.0`)
 
 Este arquivo define as diretrizes, limites de autonomia, fluxos integrados e padrões operacionais para agentes de Inteligência Artificial atuando neste repositório.
 
@@ -35,9 +35,9 @@ O arquivo [`src/referencias.bib`](file:///c:/Projetos/latex/template-tcc-ifs-lat
 ## 🔒 Limites de Autonomia e Consentimento
 
 1. **Ações Autônomas (NÃO precisam de permissão prévia):**
-   - Compilar LaTeX (`make build`, `make all`, `make slides`, `make slides-all`, `make portal`).
+   - Compilar LaTeX (`make build`, `make all`, `make slides`, `make slides-notas`, `make slides-all`, `make portal`).
    - Compilar diagramas Mermaid em PDF vetorial (`make figures`).
-   - Rodar diagnósticos e roteiro (`make check`, `make check --strict`, `make check-refs`, `make check-refs --strict`, `make slides-check`, `make slides-check --strict`, `make slides-roteiro`, `make doctor`, `node scripts/check.js --json`, `node scripts/check_refs.js --json`, `node scripts/check_slides.js --json`).
+   - Rodar diagnósticos e roteiro (`make check`, `make check --strict`, `make check-refs`, `make check-refs --strict`, `make slides-check`, `make slides-check --all --strict`, `make slides-roteiro`, `make doctor`, `node scripts/check.js --json`, `node scripts/check_refs.js --json`, `node scripts/check_slides.js --json`).
    - Limpar artefatos temporários (`make clean`, `make slides-clean`).
    - Corrigir erros de sintaxe LaTeX que quebrem a compilação e inspecionar arquivos.
 2. **Ações Restritas (EXIGEM aprovação explícita antes de executar):**
@@ -63,11 +63,10 @@ Sempre utilize o Makefile (ou `make.bat` no Windows). **Nunca execute `pdflatex 
 | `.\make.bat check-refs` / `--strict` | `make check-refs` / `ARGS="--strict"` | Auditoria online determinística de `src/referencias.bib` (CrossRef/OpenAlex/DataCite/arXiv + Oasisbr/BDTD IBICT + `doiRA` + Semantic Scholar via `S2_API_KEY`): DOIs, retratações, `--claims` offline e `--md`. |
 | `.\make.bat doctor` | `make doctor` | Verifica dependências (LaTeX, Biber, Perl, Node, Git, Poppler, Ghostscript, Beamer, PyMuPDF). |
 | `.\make.bat preview <pag>` | `make preview PAGES=<pag>` | Renderiza páginas do PDF em PNG (`src/build/previews/`) — suporta intervalos e `--issues`. |
-| `.\make.bat slides` | `make slides` | Compila slides Beamer 16:9 (`slides/apresentacao.tex`) consumindo `src/metadados.tex`, `.bib` e figuras. |
-| `.\make.bat slides-check` / `--strict` | `make slides-check` / `ARGS="--strict"` | Audita slides Beamer: log, ativos, hyperlinks, `\slidefonte`, `\note` (15–20 min) e metadados. |
-| `.\make.bat slides-roteiro` | `make slides-roteiro` | Gera roteiro de fala em `slides/build/roteiro-fala.md` direto das macros `\note{...}` (sem build prévio). |
-| `.\make.bat slides-all` | `make slides-all` | Pipeline dos slides: `slides` -> `slides-check` -> `slides-roteiro` -> `slides-clean`. |
-| `.\make.bat slides-clean` / `slides-cleanall` | `make slides-clean` / `slides-cleanall` | Limpa auxiliares e previews dos slides (ou tudo, incluindo PDF e roteiro, no `slides-cleanall`). |
+| `.\make.bat slides` / `slides-notas` / `slides-all` | `make slides` / `slides-notas` / `slides-all` | Compila slides Beamer sem/com notas (`secondscreen` 32:9 ou `intercalado` 16:9) e executa pipeline (`slides` → `slides-notas` → `slides-check --all` → `slides-roteiro` → `slides-clean`). |
+| `.\make.bat slides-check` / `--all --strict` | `make slides-check` / `ARGS="--all --strict"` | Audita slides Beamer (`normal`, `notas`, `secondscreen`, `intercalado`, `all`): log, MD5, ativos, vídeos, geometria, hyperlinks, `\slidefonte`, `\ifsnota`/`\note` (15–20 min) e metadados. |
+| `.\make.bat slides-roteiro` | `make slides-roteiro` | Gera roteiro de fala em `slides/build/roteiro-fala.md` a partir de `\ifsnota` / `\note`. |
+| `.\make.bat slides-clean` / `slides-cleanall` | `make slides-clean` / `slides-cleanall` | Limpa auxiliares e previews dos slides (ou toda `slides/build/` no `slides-cleanall`), sempre preservando `slides/resources/`. |
 | `.\make.bat portal` | `make portal` | Gera Portal Web 2.0 (`public/`): Monografia + Slides + Resumo + Banca + Artefatos + SEO Google Scholar. |
 | `.\make.bat diff` | `make diff` | Exibe word-diff por seção (`diff=tex`) e gera relatório visual Antes/Depois (`--html` / `--md`). |
 | `.\make.bat add-ref <DOI>` | `make add-ref DOI=<DOI>` | Consulta CrossRef/DataCite e adiciona referência normalizada (NBR 10520:2023) em `src/referencias.bib`. |

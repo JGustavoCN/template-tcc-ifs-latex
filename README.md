@@ -9,7 +9,9 @@ Este repositório fornece um ambiente pronto, profissional e altamente automatiz
 
 Além do suporte à compilação local ou conteinerizada, o grande diferencial deste template é a sua arquitetura preparada para o **Model Context Protocol (MCP)**. Utilizando o servidor **[mcp-gdocs-latex](https://github.com/JGustavoCN/mcp-gdocs-latex)**, agentes de IA podem orquestrar um fluxo supremo de ponta a ponta: lendo feedbacks do seu orientador no Google Docs, espelhando no código LaTeX local, recompilando e sincronizando as atualizações de forma mágica!
 
-## ✨ Novidades da `v3.1.0` (Fluxo Integrado Ponta a Ponta)
+## ✨ Novidades da `v3.2.0` (Fluxo Integrado Ponta a Ponta)
+
+- **Slides Duais (`normal` + `notas`) & Auditoria Multi-Variante:** a partir de um único `slides/apresentacao.tex`, gere a versão **sem notas** (`slides/build/apresentacao/apresentacao.pdf`) e **com notas** (`secondscreen` 32:9 ou `intercalado` 16:9 em `slides/build/notas/apresentacao-notas.pdf`), com `\ifsnota` em 5 camadas, `\ifsencerramentonota`, painel parametrizável `\ifsnota*`, referências ABNT em 1 página (2 colunas), pasta versionável `slides/resources/` (protegida na Zona 3) e auditoria `slides-check --all --strict` (MD5, `.bbl`, `.run.xml`, `.nav`, geometria 16:9/32:9 e vídeos).
 
 - **Fonte Única de Verdade (`src/metadados.tex`):** título, autor, orientação (com flexão automática *Orientador/Orientadora* e *Avaliador/Avaliadora*), banca examinadora, fase do trabalho e artefatos (`\linkartefato`) alimentam simultaneamente **LaTeX**, **Slides Beamer** (`\carregarmetadadostcc`) e **Portal Web 2.0**.
 - **TCC 1 (Projeto) ↔ TCC 2 (Monografia Final):** alterne `\modotcc{projeto}` ou `\modotcc{final}` (ou use `make init`) para ativar automaticamente o `src/projeto/cronograma.tex` ou a Folha de Aprovação/Resultados/Conclusão, com **listas condicionais** (oculta listas vazias!).
@@ -183,11 +185,12 @@ Incluímos suporte completo multiplataforma via `Makefile` (Linux/macOS/Git Bash
 | `.\make.bat check-refs` | `make check-refs` | **Auditoria de Referências, Retratações & Afirmações:** Valida existência real, DOIs, metadados, retratações e preprints em `src/referencias.bib` via CrossRef/OpenAlex/DataCite/arXiv + **Oasisbr/BDTD (IBICT)** (+ Semantic Scholar se `S2_API_KEY` estiver definida), e extrai afirmações verificáveis dos `.tex` com `--claims` (offline). Suporta `--strict`, `--cited-only`, `--check-urls`, `--md` e `--offline`. *(Requer Node.js)* |
 | `.\make.bat doctor` | `make doctor` | **Diagnóstico de Ambiente:** Verifica todas as dependências (LaTeX, Biber, Perl, Node, Git, Poppler, Ghostscript, Beamer) e indica exatamente quais recursos estão prontos (`--json`). *(Requer Node.js)* |
 | `.\make.bat preview 14` | `make preview PAGES=14` | **Prévia Visual em PNG:** Renderiza páginas específicas (ex: `14-16`) ou todas as páginas com alertas (`--issues`) em `src/build/previews/` via `pdftoppm`/Ghostscript/PyMuPDF. *(Requer Node.js)* |
-| `.\make.bat slides` | `make slides` | **Slides da Banca (Beamer 16:9):** Compila `slides/apresentacao.tex` no tema institucional do IFS reutilizando `src/metadados.tex`, `src/referencias.bib` e `src/figuras/`. |
-| `.\make.bat slides-check --strict` | `make slides-check ARGS="--strict"` | **Auditoria de Slides:** Valida log (`Overfull`/`Underfull`), ativos, hyperlinks, `\slidefonte`, cobertura/tempo de `\note` (15–20 min) e metadados. *(Requer Node.js)* |
-| `.\make.bat slides-roteiro` | `make slides-roteiro` | **Roteiro de Fala:** Extrai as macros `\note{...}` e `\slidefonte{...}` gerando `slides/build/roteiro-fala.md` pronto para ensaio (sem build prévio). *(Requer Node.js)* |
-| `.\make.bat slides-all` | `make slides-all` | **Pipeline dos Slides:** Executa `slides` → `slides-check` → `slides-roteiro` → `slides-clean`. |
-| `.\make.bat slides-clean` / `slides-cleanall` | `make slides-clean` / `slides-cleanall` | **Limpeza dos Slides:** Remove auxiliares e `previews/` (ou tudo, incluindo PDF e roteiro, no `slides-cleanall`). |
+| `.\make.bat slides` | `make slides` | **Slides da Banca (sem notas):** Compila `slides/apresentacao.tex` (16:9) em `slides/build/apresentacao/apresentacao.pdf`, copiando mídias de `slides/resources/`. |
+| `.\make.bat slides-notas [intercalado]` | `make slides-notas [NOTES_MODE=intercalado]` | **Slides com Notas do Orador:** Gera `slides/build/notas/apresentacao-notas.pdf` em `secondscreen` 32:9 (padrão) ou `intercalado` 16:9 sem arquivo temporário. |
+| `.\make.bat slides-check --all --strict` | `make slides-check ARGS="--all --strict"` | **Auditoria Multi-Variante de Slides:** Valida versões `normal` e `notas` (`--normal`, `--notas`, `--secondscreen`, `--intercalado`, `--all`): MD5, log, `.bbl`, `.run.xml`, `.nav`, geometria 16:9/32:9, vídeos, `\slidefonte` e `\ifsnota`/`\note`. *(Requer Node.js)* |
+| `.\make.bat slides-roteiro` | `make slides-roteiro` | **Roteiro de Fala:** Extrai `\ifsnota`/`\note` e `\slidefonte` gerando `slides/build/roteiro-fala.md` em 5 camadas (sem build prévio). *(Requer Node.js)* |
+| `.\make.bat slides-all --strict` | `make slides-all ARGS="--strict"` | **Pipeline dos Slides:** Executa `slides` → `slides-notas` → `slides-check --all` → `slides-roteiro` → `slides-clean`. |
+| `.\make.bat slides-clean` / `slides-cleanall` | `make slides-clean` / `slides-cleanall` | **Limpeza dos Slides:** Remove auxiliares e `previews/` (preservando PDFs, mídias e roteiro), ou toda `slides/build/` no `slides-cleanall` — sempre preservando `slides/resources/`. |
 | `.\make.bat portal` | `make portal` | **Portal Web Acadêmico:** Extrai dados 100% reais do LaTeX/PDF e gera a vitrine web com sumário dinâmico em `public/index.html` para o GitHub Pages. *(Requer Node.js)* |
 | `.\make.bat diff` | `make diff` | **Revisão Visual de Mudanças:** Mostra word-diff por `\section`, alertas de citações/números e gera comparador HTML Antes/Depois (`--html`). *(Requer Node.js + Git)* |
 | `.\make.bat add-ref <DOI>` | `make add-ref DOI=<DOI>` | **Importador via DOI:** Consulta CrossRef/DataCite e cadastra a referência formatada (ABNT) em `src/referencias.bib`. *(Requer Node.js)* |
@@ -264,6 +267,7 @@ O template foi projetado com separação estrita entre o conteúdo autoral do al
   - `src/apendices/` e `src/anexos/`
   - `src/referencias.bib` (Sua base bibliográfica)
   - `src/figuras/` (Seus diagramas e ilustrações)
+  - `slides/resources/` (Ativos versionáveis exclusivos dos slides, como vídeos curtos e imagens extras)
 - **Área de Infraestrutura do Template (Atualizada — Zona 1):**
   - `scripts/` (Linter ABNT `check.js`, gerador de portal `build_portal.js`, `banca.js`, `init_project.js`, etc.)
   - `web/` (`template.html` — visualizador web SSR/SEO/AEO/GEO e layout responsivo do GitHub Pages)

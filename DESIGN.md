@@ -89,6 +89,7 @@ O sistema substitui convenções frias ou carregadas por uma estética editorial
 - **Cabeçalho (`frametitle`):** `\vspace*{0.30cm}` no topo, `\vspace*{0.15cm}` antes/depois do bloco de título e `3pt` entre título e subtítulo → libera **~0,75 cm** extras de altura útil.
 - **Rodapé (`footline`):** ancorado a **`\vspace*{0.20cm}`** da borda inferior, com 3 caixas **matematicamente simétricas** (`0.35 / 0.30 / 0.35` de `\paperwidth`) para centralizar o texto do meio exatamente em **50%** da largura.
 - **Largura adaptativa dos cartões:** `\caveatnote`, `\keytakeaway`, `\metriccard`, `\stepitem` e `\calloutitem` sempre calculam `text width` a partir de `\linewidth` (nunca apenas `\textwidth`), adaptando-se automaticamente tanto à largura cheia quanto ao interior de colunas.
+- **Painel de Notas do Orador (`note page`, `v3.2`):** barra escura `0.74cm` (`\ifsnotaheaderheight`), filete verde `0.06cm` (`\ifsnotaaccentheight`), margens laterais `0.65cm` (`\ifsnotamarginx`), folga filete → título `0.24cm` (`\ifsnotacontenttop`), título → linha cinza `4pt` (`\ifsnotatitletobar`, `\hrule height 0.6pt`) e linha → metadados `6pt` (`\ifsnotabartonote`). Todos os espaçamentos e fontes (`\ifsnota*`) podem ser sobrescritos no preâmbulo de `apresentacao.tex`.
 
 ---
 
@@ -108,7 +109,12 @@ O sistema substitui convenções frias ou carregadas por uma estética editorial
 | `\metriccard[tam]{valor}{legenda}` | Cartão de indicador numérico de resultados | Padrão `[\LARGE]`; use `[\Large]` para valores extensos (ex.: `1,42×`, `p < 0,01`). |
 | `\stepitem[cor]{num}{título}{desc}` | Etapa numerada de metodologia ou cronograma (TCC 1) | Padrão `[IFSPrimaria]`; máximo de **4 etapas por coluna**. |
 | `\calloutitem{título}{desc}` | Leitura guiada ao lado de gráficos, diagramas ou prints | Ideal na coluna `0.38\textwidth` ao lado de mídia `0.58\textwidth` (**2–3 itens**). |
-| `\ifsbadge[variante]{texto}` | Chip inline para matrizes comparativas (`verde`, `neutro`, `aviso`, `alerta`) | Sempre combina texto + cor acessível em `tabularx`. |
+| `\ifsbadge[variante]{texto}` | Chip inline para matrizes comparativas (`verde`, `neutro`, `aviso`, `alerta`) | Sempre combina texto + cor acessível em `tabularx` ou slides principais. |
+| `\ifsbadgebar[rótulo]{badges}` | Faixa centralizada e espaçada de selos `\ifsbadge` | Ideal abaixo de gráficos ou para delimitar fronteiras de escopo. |
+| `\ifsvideobotoes[rótulo]{run_target}{web_url}` | Botão local (`run:<arquivo>`) + botão online opcional (`https://`) | Reprodução multi-leitor mantendo `\includegraphics` e `\slidefonte` explícitos. |
+| `\ifsconfigbibcompacta` / `\ifsprintbibcolunas` | Compactação e impressão ABNT em 2 colunas equilibradas | Permite encerrar Referências Bibliográficas em **1 única página**. |
+| `\ifsnota[Tempo \| Origem]{kw}{tela}{comp}{nao_esq}{trans}` | Cartão estruturado de fala em 5 camadas | Invisível sem notas; cartão editorial parametrizável (`\ifsnota*`) em `apresentacao-notas.pdf` e parseado em `roteiro-fala.md`. |
+| `\ifsencerramentonota{...}` | Injeta `\ifsnota` dentro de `\ifsslideencerramento` | Evita página extra fantasma no modo `secondscreen` (32:9). |
 | `\slidefonte{texto}` | Rastreabilidade obrigatória de imagens, gráficos e tabelas | Exigido pelo `slides-check --strict` em todo frame com `\includegraphics`. |
 | `\ifsnavbutton` / `\ifsreturnbutton` | Navegação bidirecional entre slide principal e `Backup Bn` | Usa `IFSVerdeProfundo` sobre `IFSVerdeSuave`. |
 
@@ -119,4 +125,4 @@ O sistema substitui convenções frias ou carregadas por uma estética editorial
 - **Máx. 4–5 linhas de dados** em tabelas principais (tabelas completas vão para `\backupbegin` com `\ifsnavbutton`).
 - **Máx. 4** itens `\stepitem` ou tópicos por lista/coluna.
 - **Zero** `Overfull`/`Underfull` em `.\make.bat slides-check --strict`.
-- Catálogo completo de 8 arquétipos copiáveis em [`.agents/skills/slide_deck_workflow/references/catalogo-layouts-slides.md`](./.agents/skills/slide_deck_workflow/references/catalogo-layouts-slides.md).
+- Catálogo completo de 9 arquétipos copiáveis em [`.agents/skills/slide_deck_workflow/references/catalogo-layouts-slides.md`](./.agents/skills/slide_deck_workflow/references/catalogo-layouts-slides.md).

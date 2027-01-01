@@ -17,6 +17,7 @@ if "%1"=="verify" goto check
 if "%1"=="doctor" goto doctor
 if "%1"=="preview" goto preview
 if "%1"=="slides" goto slides
+if "%1"=="slides-notas" goto slidesnotas
 if "%1"=="slides-check" goto slidescheck
 if "%1"=="slides-roteiro" goto slidesroteiro
 if "%1"=="slides-clean" goto slidesclean
@@ -142,14 +143,42 @@ node scripts\preview_page.js %2 %3 %4 %5 %6 %7 %8 %9
 exit /b %ERRORLEVEL%
 
 :slides
-echo Compilando slides da banca (%SLIDES_DIR%\%SLIDES_FILE%)...
+echo Compilando slides da banca SEM notas (%SLIDES_DIR%\%SLIDES_FILE%)...
+if not exist "%SLIDES_DIR%\%BUILD_DIR%\apresentacao" mkdir "%SLIDES_DIR%\%BUILD_DIR%\apresentacao"
 set max_print_line=10000
-latexmk -pdf -silent -interaction=nonstopmode -outdir=%BUILD_DIR% -cd %SLIDES_DIR%\%SLIDES_FILE%
+latexmk -pdf -silent -interaction=nonstopmode -outdir=%BUILD_DIR%/apresentacao -cd %SLIDES_DIR%\%SLIDES_FILE%
 if %ERRORLEVEL% NEQ 0 (
-    echo [ERRO] Falha na compilacao dos slides. Verifique %SLIDES_DIR%\%BUILD_DIR%\apresentacao.log.
+    echo [ERRO] Falha na compilacao dos slides sem notas. Verifique %SLIDES_DIR%\%BUILD_DIR%\apresentacao\apresentacao.log.
     exit /b %ERRORLEVEL%
 )
-echo Slides gerados com sucesso em: %SLIDES_DIR%\%BUILD_DIR%\apresentacao.pdf
+for %%E in (mp4 webm mkv mov) do (
+    if exist "%SLIDES_DIR%\resources\*.%%E" copy /y "%SLIDES_DIR%\resources\*.%%E" "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\" >nul 2>nul
+)
+echo Slides sem notas gerados com sucesso em: %SLIDES_DIR%\%BUILD_DIR%\apresentacao\apresentacao.pdf
+goto :eof
+
+:slidesnotas
+set NOTES_MODE=secondscreen
+if /i "%2"=="intercalado" set NOTES_MODE=intercalado
+if /i "%2"=="secondscreen" set NOTES_MODE=secondscreen
+if /i "%2"=="--intercalado" set NOTES_MODE=intercalado
+echo Compilando slides da banca COM notas (modo: %NOTES_MODE%)...
+if not exist "%SLIDES_DIR%\%BUILD_DIR%\notas" mkdir "%SLIDES_DIR%\%BUILD_DIR%\notas"
+set FORCE_NOTAS=-g
+if exist "%SLIDES_DIR%\%BUILD_DIR%\notas\.notes-mode" (
+    findstr /x /i "%NOTES_MODE%" "%SLIDES_DIR%\%BUILD_DIR%\notas\.notes-mode" >nul 2>nul && set FORCE_NOTAS=
+)
+set max_print_line=10000
+latexmk -pdf -silent -interaction=nonstopmode %FORCE_NOTAS% -usepretex="\def\ifscomnotas{1}\def\ifsnotamodo{%NOTES_MODE%}" -outdir=%BUILD_DIR%/notas -jobname=apresentacao-notas -cd %SLIDES_DIR%\%SLIDES_FILE%
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERRO] Falha na compilacao dos slides com notas. Verifique %SLIDES_DIR%\%BUILD_DIR%\notas\apresentacao-notas.log.
+    exit /b %ERRORLEVEL%
+)
+> "%SLIDES_DIR%\%BUILD_DIR%\notas\.notes-mode" echo %NOTES_MODE%
+for %%E in (mp4 webm mkv mov) do (
+    if exist "%SLIDES_DIR%\resources\*.%%E" copy /y "%SLIDES_DIR%\resources\*.%%E" "%SLIDES_DIR%\%BUILD_DIR%\notas\" >nul 2>nul
+)
+echo Slides com notas gerados com sucesso em: %SLIDES_DIR%\%BUILD_DIR%\notas\apresentacao-notas.pdf
 goto :eof
 
 :slidescheck
@@ -173,51 +202,77 @@ node scripts\check_slides.js --no-build --roteiro %2 %3 %4 %5 %6 %7 %8 %9
 exit /b %ERRORLEVEL%
 
 :slidesclean
-echo Limpando arquivos auxiliares dos slides...
-latexmk -c -outdir=%BUILD_DIR% -cd %SLIDES_DIR%\%SLIDES_FILE%
+echo Limpando arquivos auxiliares dos slides (sem notas e com notas)...
+latexmk -c -outdir=%BUILD_DIR%/apresentacao -cd %SLIDES_DIR%\%SLIDES_FILE%
+latexmk -c -outdir=%BUILD_DIR%/notas -jobname=apresentacao-notas -cd %SLIDES_DIR%\%SLIDES_FILE%
+for %%E in (aux bbl bcf blg fdb_latexmk fls log nav out run.xml snm toc vrb) do (
+    if exist "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\*.%%E" del /q "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\*.%%E" >nul 2>nul
+    if exist "%SLIDES_DIR%\%BUILD_DIR%\notas\*.%%E" del /q "%SLIDES_DIR%\%BUILD_DIR%\notas\*.%%E" >nul 2>nul
+)
+if exist "%SLIDES_DIR%\_notas_entry.tex" del /q "%SLIDES_DIR%\_notas_entry.tex" >nul 2>nul
 if exist "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\*-SAVE-ERROR" del /q "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\*-SAVE-ERROR" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%\notas\*-SAVE-ERROR" del /q "%SLIDES_DIR%\%BUILD_DIR%\notas\*-SAVE-ERROR" >nul 2>nul
 if exist "%SLIDES_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%\previews" >nul 2>nul
-echo Limpeza de auxiliares dos slides concluida (apresentacao.pdf e roteiro-fala.md preservados).
+if exist "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\previews" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%\apresentacao\previews" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%\notas\previews" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%\notas\previews" >nul 2>nul
+echo Limpeza concluida (PDFs finais, midias de resources/ e roteiro-fala.md preservados).
 goto :eof
 
 :slidescleanall
-echo Limpando todos os arquivos gerados dos slides (incluindo PDF e roteiro)...
-latexmk -C -outdir=%BUILD_DIR% -cd %SLIDES_DIR%\%SLIDES_FILE%
-if exist "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" del /q "%SLIDES_DIR%\%BUILD_DIR%\*-SAVE-ERROR" >nul 2>nul
-if exist "%SLIDES_DIR%\%BUILD_DIR%\previews" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%\previews" >nul 2>nul
-if exist "%SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md" del /q "%SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md" >nul 2>nul
+echo Limpando toda a pasta %SLIDES_DIR%\%BUILD_DIR%\ (pasta %SLIDES_DIR%\resources\ preservada)...
+if exist "%SLIDES_DIR%\_notas_entry.tex" del /q "%SLIDES_DIR%\_notas_entry.tex" >nul 2>nul
+if exist "%SLIDES_DIR%\%BUILD_DIR%" rmdir /s /q "%SLIDES_DIR%\%BUILD_DIR%" >nul 2>nul
 echo Limpeza total dos slides concluida.
 goto :eof
 
 :slidesall
-echo === [1/4] Compilando Slides da Banca ===
+set ALL_NOTES_MODE=secondscreen
+set ALL_CHECK_ARGS=%2 %3 %4 %5 %6 %7 %8
+if /i "%2"=="intercalado" (
+    set ALL_NOTES_MODE=intercalado
+    set ALL_CHECK_ARGS=%3 %4 %5 %6 %7 %8 %9
+)
+if /i "%2"=="secondscreen" (
+    set ALL_NOTES_MODE=secondscreen
+    set ALL_CHECK_ARGS=%3 %4 %5 %6 %7 %8 %9
+)
+echo === [1/5] Compilando Slides SEM Notas ===
 call :slides
 if %ERRORLEVEL% NEQ 0 (
     echo [ERRO] Interrompendo slides-all em slides devido a erro.
     exit /b %ERRORLEVEL%
 )
 echo.
-echo === [2/4] Auditando Slides ===
-call :slidescheck slides-check --no-build %2 %3 %4 %5 %6 %7 %8
+echo === [2/5] Compilando Slides COM Notas (modo: %ALL_NOTES_MODE%) ===
+call :slidesnotas slides-notas %ALL_NOTES_MODE%
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERRO] Interrompendo slides-all em slides-notas devido a erro.
+    exit /b %ERRORLEVEL%
+)
+echo.
+echo === [3/5] Auditando Slides (normal + notas) ===
+call :slidescheck slides-check --no-build --all %ALL_CHECK_ARGS%
 if %ERRORLEVEL% NEQ 0 (
     echo [ERRO] Interrompendo slides-all em slides-check devido a erro.
     exit /b %ERRORLEVEL%
 )
 echo.
-echo === [3/4] Gerando Roteiro de Fala ===
-call :slidesroteiro slides-roteiro %2 %3 %4 %5 %6 %7 %8
+echo === [4/5] Gerando Roteiro de Fala ===
+call :slidesroteiro slides-roteiro %ALL_CHECK_ARGS%
 if %ERRORLEVEL% NEQ 0 (
     echo [ERRO] Interrompendo slides-all em slides-roteiro devido a erro.
     exit /b %ERRORLEVEL%
 )
 echo.
-echo === [4/4] Limpando Arquivos Auxiliares dos Slides ===
+echo === [5/5] Limpando Arquivos Auxiliares dos Slides ===
 call :slidesclean
 echo.
 echo ========================================================
 echo Pipeline dos slides concluido com sucesso!
-echo PDF:     %SLIDES_DIR%\%BUILD_DIR%\apresentacao.pdf
-echo Roteiro: %SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md
+echo Sem notas: %SLIDES_DIR%\%BUILD_DIR%\apresentacao\apresentacao.pdf
+echo Com notas: %SLIDES_DIR%\%BUILD_DIR%\notas\apresentacao-notas.pdf
+echo Roteiro:   %SLIDES_DIR%\%BUILD_DIR%\roteiro-fala.md
 echo ========================================================
 goto :eof
 
@@ -308,12 +363,13 @@ echo   .\make.bat check           - Executa o diagnostico de build, layout, geom
 echo   .\make.bat check-refs      - Audita DOIs, retratacoes e afirmacoes (--claims / --strict / --md).
 echo   .\make.bat doctor          - Verifica todas as dependencias (LaTeX, Biber, Perl, Node, Poppler, Beamer).
 echo   .\make.bat preview         - Renderiza paginas do PDF em PNG (ex: .\make.bat preview 14 ou --issues).
-echo   .\make.bat slides          - Compila os slides Beamer da banca em slides\build\apresentacao.pdf.
-echo   .\make.bat slides-check    - Audita slides Beamer (log, ativos, links, \note e --strict).
-echo   .\make.bat slides-roteiro  - Gera roteiro de fala em slides\build\roteiro-fala.md via \note.
-echo   .\make.bat slides-all      - Executa slides -^> slides-check -^> slides-roteiro -^> slides-clean.
-echo   .\make.bat slides-clean    - Remove auxiliares e previews dos slides (preserva PDF e roteiro).
-echo   .\make.bat slides-cleanall - Remove todos os artefatos dos slides (PDF, previews e roteiro).
+echo   .\make.bat slides          - Compila os slides SEM notas em slides\build\apresentacao\apresentacao.pdf.
+echo   .\make.bat slides-notas    - Compila os slides COM notas em slides\build\notas\apresentacao-notas.pdf (secondscreen^|intercalado).
+echo   .\make.bat slides-check    - Audita slides Beamer (--normal^|--notas^|--secondscreen^|--intercalado^|--all^|--strict).
+echo   .\make.bat slides-roteiro  - Gera roteiro de fala em slides\build\roteiro-fala.md.
+echo   .\make.bat slides-all      - Executa slides -^> slides-notas -^> slides-check -^> slides-roteiro -^> slides-clean.
+echo   .\make.bat slides-clean    - Remove auxiliares e previews de ambos os builds (preserva PDFs, midias e roteiro).
+echo   .\make.bat slides-cleanall - Remove toda a pasta slides\build\ (preserva slides\resources\).
 echo   .\make.bat portal          - Gera o portal web interativo em public\ (GitHub Pages).
 echo   .\make.bat diff            - Exibe word-diff por secao e gera relatorio visual (--html / --md).
 echo   .\make.bat add-ref         - Importa referencia ABNT via DOI para src\referencias.bib.

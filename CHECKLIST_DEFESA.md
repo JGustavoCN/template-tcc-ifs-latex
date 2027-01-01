@@ -17,8 +17,7 @@
 - [ ] **Compilar diagramas, monografia e slides (com auditoria e roteiro de fala):**
   ```bash
   .\make.bat all
-  .\make.bat slides-all
-  .\make.bat slides-check --strict
+  .\make.bat slides-all --strict
   .\make.bat portal
   ```
 - [ ] **Executar auditoria estrita completa (LaTeX + Referências + Retratações) sem erros nem avisos:**
@@ -48,7 +47,7 @@
   git push origin main --tags
   ```
 - [ ] **Preparar a apresentação oral (15 a 20 minutos — Art. 18, IV):**
-  - [ ] Validar layout, `\slidefonte{...}`, `\note{...}` e orçamento de tempo com a skill `slide_deck_workflow` (`.\make.bat slides-check --strict` e `.\make.bat slides-roteiro`, gerando `slides/build/roteiro-fala.md`).
+  - [ ] Validar layout, `\slidefonte{...}`, `\ifsnota[...]` (e `\ifsencerramentonota`) e orçamento de tempo com a skill `slide_deck_workflow` (`.\make.bat slides-all --strict` ou `.\make.bat slides-check --all --strict` + `.\make.bat slides-roteiro`, gerando `slides/build/roteiro-fala.md`, `slides/build/apresentacao/apresentacao.pdf` e `slides/build/notas/apresentacao-notas.pdf`).
   - [ ] Treinar perguntas com a skill `banca_intelligence` (`auditar-slides`, `advogado-do-diabo`, `simular-banca`, `testar-narrativa` — com protocolo anti-bajulação em `references/protocolo-adversarial.md`).
   - [ ] Ter **Plano B** (vídeo curto gravado sem áudio embutido) fora do PDF caso haja falha de rede ou demonstração.
   - [ ] Lembrar que **apresentação oral é condição obrigatória para avaliação escrita** (Art. 20, § 4º) e média mínima é **6,0** (Art. 19, III).
@@ -66,7 +65,7 @@
 - [ ] **Atualizar `\dataaprovacao{...}`, `\defesastatus{Aprovado}` e `\notadefesa{...}` (opcional)** em [`src/metadados.tex`](./src/metadados.tex) — o `.\make.bat portal` passa a exibir a nota final e atualiza o kit social para modo Aprovação.
 - [ ] **Obter o Termo de Aprovação assinado** (Apêndice 6 com coorientador ou Apêndice 7 sem coorientador — Art. 13, III).
 - [ ] **Solicitar a Ficha Catalográfica à Biblioteca do campus** (Art. 13, IV e Art. 22, § 1º), salvar em `src/figuras/ficha-catalografica.pdf` e descomentar `\semodofinal{\inserirfichacatalografica{figuras/ficha-catalografica.pdf}}` em [`src/main.tex`](./src/main.tex).
-- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat check-refs --strict`, `.\make.bat slides-check --strict`, `.\make.bat slides-roteiro` e `.\make.bat portal`.**
+- [ ] **Reexecutar `.\make.bat all`, `.\make.bat check --strict --floats`, `.\make.bat check-refs --strict`, `.\make.bat slides-all --strict` e `.\make.bat portal`.**
 
 ---
 

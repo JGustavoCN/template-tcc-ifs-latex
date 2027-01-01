@@ -149,7 +149,9 @@ function runDoctor(rootDir) {
     { key: 'biblatex-abnt', file: 'abnt.bbx', required: true },
     { key: 'placeins', file: 'placeins.sty', required: true },
     { key: 'pdfpages', file: 'pdfpages.sty', required: true },
-    { key: 'beamer', file: 'beamer.cls', required: false }
+    { key: 'beamer', file: 'beamer.cls', required: false },
+    { key: 'pgfpages', file: 'pgfpages.sty', required: false },
+    { key: 'multicol', file: 'multicol.sty', required: false }
   ];
 
   for (const pkg of pkgList) {
@@ -232,7 +234,7 @@ function runDoctor(rootDir) {
       required: false,
       ready: tools.latexmk.available && latexPackages.beamer.available === true,
       detail: latexPackages.beamer.available === true
-        ? 'beamer.cls + biblatex prontos'
+        ? `beamer.cls + biblatex prontos${latexPackages.pgfpages.available === true ? ' + pgfpages (secondscreen)' : ''}${latexPackages.multicol.available === true ? ' + multicol' : ''}`
         : 'Instale o pacote LaTeX beamer no MiKTeX/TeX Live'
     },
     {

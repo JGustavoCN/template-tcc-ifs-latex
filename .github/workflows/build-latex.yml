@@ -40,7 +40,7 @@ jobs:
         with:
           working_directory: slides
           root_file: apresentacao.tex
-          args: -pdf -outdir=build -interaction=nonstopmode
+          args: -pdf -outdir=build/apresentacao -interaction=nonstopmode
 
       - name: Setup Node.js for Quality Audit
         uses: actions/setup-node@v4
@@ -58,7 +58,7 @@ jobs:
 
       - name: Create Overleaf ZIP Pack
         run: |
-          zip -r tcc-overleaf-import.zip Makefile src/ slides/ -x "src/build/*" "slides/build/*" "src/main.pdf" "*.aux" "*.log" "*.bbl" "*.bcf" "*.blg" "*.fdb_latexmk" "*.fls" "*.lof" "*.lot" "*.loq" "*.out" "*.toc" "*.run.xml" "*.nav" "*.snm" "*.vrb" "*.synctex*"
+          zip -r tcc-overleaf-import.zip Makefile src/ slides/ -x "src/build/*" "slides/build/*" "slides/_notas_entry.tex" "src/main.pdf" "*.aux" "*.log" "*.bbl" "*.bcf" "*.blg" "*.fdb_latexmk" "*.fls" "*.lof" "*.lot" "*.loq" "*.out" "*.toc" "*.run.xml" "*.nav" "*.snm" "*.vrb" "*.synctex*"
 
       - name: Prepare Files for GitHub Pages
         env:
@@ -67,7 +67,9 @@ jobs:
         run: |
           mkdir -p public
           cp src/main.pdf public/main.pdf
-          if [ -f slides/build/apresentacao.pdf ]; then
+          if [ -f slides/build/apresentacao/apresentacao.pdf ]; then
+            cp slides/build/apresentacao/apresentacao.pdf public/apresentacao.pdf
+          elif [ -f slides/build/apresentacao.pdf ]; then
             cp slides/build/apresentacao.pdf public/apresentacao.pdf
           fi
           node scripts/build_portal.js

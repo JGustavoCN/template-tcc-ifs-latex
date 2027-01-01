@@ -11,8 +11,8 @@
 %   é extrair os quadros extras para `slides/backups.tex` e incluí-los com \input.
 %
 % Compilação e auditoria (na raiz do projeto):
-%   Windows:   .\make.bat slides  |  .\make.bat slides-check --strict
-%   Linux/Mac: make slides        |  make slides-check ARGS="--strict"
+%   Windows:   .\make.bat slides | .\make.bat slides-notas [intercalado] | .\make.bat slides-check --all --strict | .\make.bat slides-all --strict
+%   Linux/Mac: make slides       | make slides-notas [NOTES_MODE=intercalado] | make slides-check ARGS="--all --strict" | make slides-all ARGS="--strict"
 % ==============================================================================
 \pdfminorversion=7
 \documentclass[aspectratio=169, 10pt]{beamer}
@@ -43,13 +43,16 @@
 %    Troque a linha \documentclass acima por:
 %    \documentclass[handout, aspectratio=169, 10pt]{beamer}
 %
-% 2. Notas do apresentador (\note{...}):
-%    Por padrão o Beamer oculta as notas (hide notes), mantendo o PDF limpo.
-%    Para exportar roteiro de ensaio ou tela dupla, descomente uma das opções:
-%    \usepackage{pgfpages}
-%    \setbeameroption{show only notes}
-%    % ou para leitores com duas telas (ex.: pdfpc / pympress):
-%    % \setbeameroption{show notes on second screen=right}
+% 2. Notas do apresentador (\ifsnota / \ifsencerramentonota):
+%    Por padrão o PDF principal oculta as notas. Para gerar a versão com notas
+%    sem editar este arquivo, execute:
+%      .\make.bat slides-notas                % secondscreen (32:9, Pympress/pdfpc)
+%      .\make.bat slides-notas intercalado    % intercalado (16:9, leitura/impressão)
+%    Painel de controle opcional (ajuste espaçamentos/fontes sem tocar no .sty):
+%    % \setlength{\ifsnotaheaderheight}{0.74cm}
+%    % \setlength{\ifsnotatitletobar}{4pt}
+%    % \setlength{\ifsnotabartonote}{6pt}
+%    % \renewcommand{\ifsnotafontbody}{\scriptsize}
 %
 % 3. Overlays intencionais (<2-> ou \only<2>{...}):
 %    Desativados por padrão para não duplicar páginas no Portal Web.
@@ -59,19 +62,19 @@
 %        \item<2-> Evidência revelada no segundo clique.
 %      \end{itemize}
 %
-% 4. Vídeo local de Plano B (sem áudio embutido, narrado ao vivo):
-%    \newcommand{\demoVideoTarget}{run:../../cache/demo.mp4}
+% 4. Vídeo local em slides/resources/ (copiado automaticamente para o build):
+%    \newcommand{\demoVideoTarget}{run:meu-video.mp4}
+%    \newcommand{\demoVideoWebUrl}{} % opcional: URL https:// para navegadores
 %    Uso em um frame:
-%      \href{\demoVideoTarget}{\beamergotobutton{Abrir demonstração offline (MP4)}}
+%      \ifsvideobotoes[Abrir vídeo local (MP4)]{\demoVideoTarget}{\demoVideoWebUrl}
 
-% Reaproveita automaticamente todas as figuras e diagramas do TCC (zero duplicação)
-\graphicspath{{../src/figuras/}{../src/figuras/diagramas/}{../src/figuras/graficos/}{../src/figuras/capturas/}{../src/}}
+% Reaproveita figuras do TCC e ativos exclusivos em slides/resources/ (zero duplicação)
+\graphicspath{{resources/}{../src/figuras/}{../src/figuras/diagramas/}{../src/figuras/graficos/}{../src/figuras/capturas/}{../src/}}
 
-% Reaproveita a mesma base bibliográfica do TCC no padrão ABNT (compacta para projeção)
+% Reaproveita a mesma base bibliográfica do TCC no padrão ABNT (compacta em 2 colunas)
 \usepackage[backend=biber, style=abnt, url=false, doi=false, isbn=false]{biblatex}
 \addbibresource{../src/referencias.bib}
-\setbeamertemplate{bibliography item}{}
-\renewcommand*{\bibfont}{\scriptsize}
+\ifsconfigbibcompacta
 
 % Coluna tabularx alinhada à esquerda (evita avisos Underfull \hbox em colunas estreitas)
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -96,7 +99,18 @@
 % ==============================================================================
 \begin{frame}[plain]
   \titlepage
-  \note{[Tempo: 30s | Origem: src/metadados.tex] Cumprimente a banca, apresente o título completo do TCC, seu nome, orientação e o curso/campus. Sinalize em uma frase a estrutura da apresentação.}
+  \ifsnota[Tempo: 30s | Origem: src/metadados.tex]{%
+    apresentação; título; orientação; roteiro%
+  }{%
+    Manter a capa estática enquanto cumprimenta a banca e o público.%
+  }{%
+    \item Identifique curso, campus e fase do trabalho (TCC 1 ou TCC 2).
+    \item Antecipe em uma frase os blocos: problema, método, resultados e conclusão.%
+  }{%
+    Não leia dados óbvios da capa; fale em tom objetivo e direto.%
+  }{%
+    Para iniciar, apresento o problema investigado e a lacuna que motivou esta pesquisa.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -128,7 +142,18 @@
   \end{columns}
   \vspace{0.20cm}
   \keytakeaway[Pergunta norteadora]{Formule aqui, em até duas linhas, a questão central que o experimento ou estudo de caso responde.}
-  \note{[Tempo: 90s | Origem: Cap. 1 — Introdução] Contextualize o cenário prático, destaque a lacuna objetiva frente aos trabalhos relacionados e encerre lendo a pergunta norteadora.}
+  \ifsnota[Tempo: 90s | Origem: Cap. 1 — Introdução]{%
+    contexto; lacuna; proposta; pergunta norteadora%
+  }{%
+    Aponte da esquerda para a direita: Problema, Lacuna e Proposta.%
+  }{%
+    \item Traga um exemplo concreto da dor prática antes de citar a literatura.
+    \item Destaque qual critério objetivo permitirá avaliar se a lacuna foi atendida.%
+  }{%
+    Mantenha a pergunta norteadora coerente com a conclusão final.%
+  }{%
+    Com esse problema delimitado, sintetizo agora os objetivos que orientaram o trabalho.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -147,7 +172,18 @@
     \item Conduzir avaliação controlada com coleta sistemática e rastreável de dados.
     \item Analisar comparativamente os resultados, documentando limites e recomendações.
   \end{enumerate}
-  \note{[Tempo: 60s | Origem: Cap. 1 — Objetivos] Conecte o objetivo geral diretamente à pergunta norteadora e percorra rapidamente os quatro objetivos específicos mostrando a progressão lógica.}
+  \ifsnota[Tempo: 60s | Origem: Cap. 1 — Objetivos]{%
+    objetivo geral; metas operacionais; progressão%
+  }{%
+    Mostre a ligação entre o bloco superior e a lista numerada abaixo.%
+  }{%
+    \item Explique como cada objetivo específico entrega uma evidência verificável.
+    \item Indique rapidamente onde cada meta é respondida na apresentação.%
+  }{%
+    Evite ler os quatro itens literalmente; resuma a lógica entre eles.%
+  }{%
+    Antes do método, reviso apenas os conceitos mínimos necessários para interpretar a proposta.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -182,7 +218,18 @@
   \caveatnote{\textbf{Dica de síntese:} evite transcrever definições longas de livros; cite apenas os pilares que reaparecerão nos slides de Metodologia e Resultados.}
   \vspace{0.12cm}
   \raggedleft\ifsnavbutton{b3}{Ver matriz de trabalhos relacionados (Backup B3)}
-  \note{[Tempo: 90s | Origem: Cap. 2 — Referencial Teórico] Apresente apenas os três pilares conceituais indispensáveis para entender a solução e os critérios de avaliação; evite ler citações longas.}
+  \ifsnota[Tempo: 90s | Origem: Cap. 2 — Referencial Teórico]{%
+    pilares conceituais; métricas; trabalhos relacionados%
+  }{%
+    Use as três colunas como mapa rápido e cite o atalho ao Backup B3.%
+  }{%
+    \item Explique por que cada conceito reaparece no protocolo ou na análise.
+    \item Reserve a comparação exaustiva com estudos correlatos para o Backup B3.%
+  }{%
+    Sem definições longas de livro-texto durante a fala principal.%
+  }{%
+    Com a base conceitual estabelecida, apresento o delineamento metodológico e experimental.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -216,7 +263,18 @@
   \end{columns}
   \vspace{0.10cm}
   \caveatnote{\textbf{Reprodutibilidade e sessão limpa:} registre versões, parâmetros fixos e reinício de estado entre execuções para evitar viés de cache ou contaminação entre cenários.}
-  \note{[Tempo: 150s | Origem: Cap. 3 — Metodologia] Explique o delineamento experimental, a comparação controle vs.\ intervenção sobre a mesma amostra, as três etapas e os cuidados de sessão limpa e reprodutibilidade.}
+  \ifsnota[Tempo: 150s | Origem: Cap. 3 — Metodologia]{%
+    controle vs. intervenção; amostra; piloto; reprodutibilidade%
+  }{%
+    Comece pela tabela comparativa e depois percorra as etapas 1 a 3.%
+  }{%
+    \item Justifique o tamanho da amostra e a unidade de análise independente.
+    \item Detalhe como o piloto calibrou instrumentos e evitou viés de cache ou ordem.%
+  }{%
+    Destaque explicitamente o que permaneceu fixo entre controle e intervenção.%
+  }{%
+    Aplicando esse protocolo, o próximo slide apresenta a arquitetura da solução e o plano de demonstração.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -246,7 +304,25 @@
   \begin{exampleblock}{Plano B para demonstração prática}
     Prefira um vídeo curto (60--90\,s, sem áudio embutido) narrado ao vivo e mantenha cópia local fora do PDF caso o leitor da banca não execute links externos.
   \end{exampleblock}
-  \note{[Tempo: 150s | Origem: Cap. 4 — Desenvolvimento] Percorra o fluxo da entrada ao processamento e às saídas. Se houver demonstração, narre o vídeo curto sem áudio mantendo o foco no que comprova a proposta.}
+  \ifsbadgebar[Boas práticas]{%
+    \ifsbadge[verde]{Reprodutível}\hspace{6pt}%
+    \ifsbadge[neutro]{Cópia offline (MP4)}\hspace{6pt}%
+    \ifsbadge[aviso]{Sem áudio embutido}%
+  }
+  % Exemplo opcional com vídeo salvo em slides/resources/:
+  % \ifsvideobotoes[Abrir vídeo local (MP4)]{run:meu-video.mp4}{}
+  \ifsnota[Tempo: 150s | Origem: Cap. 4 — Desenvolvimento]{%
+    arquitetura; fluxo de dados; plano B offline%
+  }{%
+    Percorra o diagrama da esquerda para a direita: entrada, núcleo e saídas.%
+  }{%
+    \item Nomeie apenas os componentes que explicam o ganho observado nos resultados.
+    \item Se exibir vídeo local em \texttt{slides/resources/}, narre ao vivo em 60--90s.%
+  }{%
+    Teste o clique real no leitor PDF da sala antes da defesa.%
+  }{%
+    A seguir, apresento os principais resultados obtidos na avaliação controlada.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -281,7 +357,18 @@
     \bottomrule
   \end{tabular}
   \slidefonte{Dados ilustrativos do template; espelhe exatamente os valores da tabela de resultados do TCC.}
-  \note{[Tempo: 120s | Origem: Cap. 5 — Resultados, Tabela principal] Destaque primeiro os indicadores-chave nos cartões e depois compare a solução proposta frente à linha de base e à abordagem intermediária.}
+  \ifsnota[Tempo: 120s | Origem: Cap. 5 — Resultados, Tabela principal]{%
+    indicadores-chave; comparação direta; ganhos%
+  }{%
+    Destaque primeiro os cartões no topo e depois a última linha da tabela.%
+  }{%
+    \item Confirme exatamente a unidade e o denominador de cada percentual.
+    \item Explique se houve compromisso entre qualidade, latência ou custo.%
+  }{%
+    Os números projetados devem coincidir literalmente com a monografia.%
+  }{%
+    Para facilitar a leitura visual da evolução entre cenários, observe o gráfico comparativo.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -338,7 +425,18 @@
       \calloutitem{Ponto de atenção}{Comente aqui qualquer variação, custo adicional ou caso atípico observado na coleta.}
     \end{column}
   \end{columns}
-  \note{[Tempo: 120s | Origem: Cap. 5 — Resultados, Gráfico comparativo] Guie o olhar da banca pelos eixos, aponte a tendência principal entre cenários e comente qualquer variação relevante observada.}
+  \ifsnota[Tempo: 120s | Origem: Cap. 5 — Resultados, Gráfico comparativo]{%
+    leitura dos eixos; tendência; variação%
+  }{%
+    Apresente primeiro os eixos e a legenda; depois os três callouts à direita.%
+  }{%
+    \item Aponte onde a diferença entre linha de base e proposta é mais expressiva.
+    \item Comente casos atípicos ou dispersão relevante para mostrar rigor crítico.%
+  }{%
+    Nunca omita custos adicionais ou limitações visíveis no gráfico.%
+  }{%
+    Na sequência, sintetizo o que esses achados significam frente à literatura e à prática.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -362,7 +460,18 @@
   \caveatnote{\textbf{Ressalva de interpretação:} separe claramente o que foi medido no experimento daquilo que depende de validação futura em escala produtiva.}
   \vspace{0.14cm}
   \raggedleft\ifsnavbutton{b1}{Ver detalhamento no Backup B1}
-  \note{[Tempo: 120s | Origem: Cap. 5 — Discussão] Sintetize os achados ligando cada evidência empírica à interpretação teórica ou prática. Sinalize que os casos detalhados estão no Backup B1 para eventual arguição.}
+  \ifsnota[Tempo: 120s | Origem: Cap. 5 — Discussão]{%
+    evidência; interpretação; casos de borda; B1%
+  }{%
+    Percorra os três achados ligando evidência empírica à implicação prática.%
+  }{%
+    \item Separe com clareza o que foi medido do que exige validação futura.
+    \item Sinalize que os casos detalhados estão no Backup B1 para eventual arguição.%
+  }{%
+    Evite afirmações causais que ultrapassem o recorte do experimento.%
+  }{%
+    Com base nesses achados, encerro apresentando contribuições, limitações e próximos passos.%
+  }
 \end{frame}
 
 % ==============================================================================
@@ -404,25 +513,55 @@
       \end{alertblock}
     \end{column}
   \end{columns}
-  \note{[Tempo: 90s | Origem: Cap. 6 — Conclusão] Retome a resposta à pergunta norteadora, separe contribuições principais de limitações reais e encerre apontando trabalhos futuros factíveis e salvaguardas.}
+  \ifsnota[Tempo: 90s | Origem: Cap. 6 — Conclusão]{%
+    resposta central; contribuições; limites; futuros%
+  }{%
+    Leia a síntese no topo e percorra os quatro blocos sem repetir detalhes.%
+  }{%
+    \item Diferencie resultados experimentais de artefatos ou subprodutos reutilizáveis.
+    \item Destaque salvaguardas éticas, privacidade e supervisão humana antes do uso real.%
+  }{%
+    Reconheça limitações com transparência; isso fortalece a defesa.%
+  }{%
+    Encerro indicando rapidamente as referências citadas e abrindo para a arguição.%
+  }
 \end{frame}
 
 % ==============================================================================
-% SLIDE 11 — REFERÊNCIAS (1 ÚNICA PÁGINA COMPACTA, SEM allowframebreaks)
+% SLIDE 11 — REFERÊNCIAS (1 ÚNICA PÁGINA COMPACTA, 2 COLUNAS EQUILIBRADAS)
 % ==============================================================================
 \begin{frame}{Referências}
   \hypertarget{refs}{}%
-  \renewcommand*{\bibfont}{\tiny}
-  \setlength{\bibitemsep}{2pt}
-  \printbibliography[heading=none]
-  \note{[Tempo: 10s | Origem: src/referencias.bib] Slide de passagem rápida: informe que estas são as referências diretamente citadas na apresentação, mantendo a lista completa na monografia.}
+  \ifsprintbibcolunas
+  \ifsnota[Tempo: 10s | Origem: src/referencias.bib]{%
+    referências citadas; passagem rápida%
+  }{%
+    Slide de passagem: confirme que a lista completa consta na monografia.%
+  }{%
+    \item Cite apenas que todas as chaves foram auditadas com o arquivo \texttt{referencias.bib}.%
+  }{%
+    Não leia as referências em voz alta.%
+  }{%
+    Agradeço a atenção da banca e passo ao slide de encerramento.%
+  }
 \end{frame}
 
 % ==============================================================================
 % SLIDE 12 — ENCERRAMENTO PADRONIZADO (Consome metadados.tex)
 % ==============================================================================
+\ifsencerramentonota{\ifsnota[Tempo: 20s | Origem: src/metadados.tex]{%
+  agradecimento; síntese final; backups B1--B3%
+}{%
+  Mantenha os atalhos de apoio visíveis para responder à arguição.%
+}{%
+  \item Agradeça à banca, à orientação e aos participantes envolvidos.
+  \item Use os atalhos B1, B2, B3 e Referências para apoiar respostas técnicas.%
+}{%
+  Aguarde as perguntas com calma e anote os pontos-chave de cada avaliador.%
+}{%
+  Fico à disposição para as perguntas e considerações da banca.%
+}}
 \ifsslideencerramento[\hyperlink{b1}{B1} $\cdot$ \hyperlink{b2}{B2} $\cdot$ \hyperlink{b3}{B3} $\cdot$ \hyperlink{refs}{Referências}]
-\note{[Tempo: 20s | Origem: src/metadados.tex] Feche com síntese de uma frase, agradeça à banca e à orientação e coloque-se à disposição para perguntas usando os atalhos de apoio B1, B2, B3 e Referências.}
 
 % ==============================================================================
 % BACKUPS (FORA DA CONTAGEM PRINCIPAL X/N — RESERVADOS PARA ARGUIÇÃO)
@@ -445,7 +584,18 @@
   \slidefonte{Modelo de apoio para arguição; mantenha consistência exata com os rótulos e números da monografia.}
   \vspace{0.25cm}
   \raggedright\ifsreturnbutton{resultados-sintese}{Voltar à síntese (Slide 9)}
-  \note{[Tempo: 60s | Origem: Cap. 5 / Apêndices] Uso exclusivo na arguição: detalhe casos de borda, parâmetros complementares ou registros de falha controlada mantendo consistência numérica com a monografia.}
+  \ifsnota[Tempo: 60s | Origem: Cap. 5 / Apêndices]{%
+    casos de borda; evidência detalhada; retorno ao Slide 9%
+  }{%
+    Use somente sob demanda na arguição; retorne pelo botão inferior.%
+  }{%
+    \item Aponte a tabela ou apêndice correspondente na monografia.
+    \item Mantenha consistência numérica exata com os slides principais.%
+  }{%
+    Não avance para outros backups sem necessidade.%
+  }{%
+    Retorno à síntese principal ou ao encerramento para a próxima pergunta.%
+  }
 \end{frame}
 
 \begin{frame}{Backup B2 — Reprodutibilidade, Versões e Uso de IA}
@@ -475,7 +625,18 @@
   \caveatnote{\textbf{Atenção:} consulte a Declaração de Uso de IA em \texttt{src/pre-textuais/declaracao-ia.tex} e verifique eventuais normas complementares do IFS ou do PPC.}
   \vspace{0.08cm}
   \raggedright\ifsreturnbutton{fim}{Voltar ao encerramento}
-  \note{[Tempo: 60s | Origem: src/pre-textuais/declaracao-ia.tex] Uso exclusivo na arguição: apresente tag/versões de reprodutibilidade e confirme a conformidade ética da Declaração de Uso de IA (Resolução CNE/CP n\textordmasculine\ 1/2026).}
+  \ifsnota[Tempo: 60s | Origem: src/pre-textuais/declaracao-ia.tex]{%
+    reprodutibilidade; versões; CNE/CP nº 1/2026%
+  }{%
+    Destaque a tag congelada à esquerda e a declaração ética à direita.%
+  }{%
+    \item Informe onde reproduzir figuras, tabelas e Portal Web a partir do repositório.
+    \item Explique quais etapas tiveram apoio de IA e como ocorreu a revisão humana.%
+  }{%
+    Responsabilidade intelectual integral permanece com o autor.%
+  }{%
+    Volto ao encerramento para prosseguir com a arguição.%
+  }
 \end{frame}
 
 \begin{frame}{Backup B3 — Comparativo com Trabalhos Relacionados}
@@ -498,7 +659,18 @@
   \caveatnote{\textbf{Como ler esta matriz:} destaque apenas os diferenciais diretamente verificáveis pelo experimento ou artefato, sem desmerecer o escopo original dos demais estudos.}
   \vspace{0.14cm}
   \raggedright\ifsreturnbutton{fundamentacao}{Voltar à fundamentação (Slide 4)}
-  \note{[Tempo: 60s | Origem: Cap. 2 — Trabalhos Relacionados] Uso exclusivo na arguição: posicione este TCC frente aos trabalhos relacionados pelos critérios objetivos comparados na monografia, explicando o que cada abordagem atende ou deixa fora de escopo.}
+  \ifsnota[Tempo: 60s | Origem: Cap. 2 — Trabalhos Relacionados]{%
+    matriz comparativa; critérios; diferenciais%
+  }{%
+    Percorra a coluna de critérios e destaque apenas a última linha.%
+  }{%
+    \item Reconheça o mérito de cada estudo correlato dentro do seu escopo original.
+    \item Aponte o diferencial verificável entregue por este TCC.%
+  }{%
+    Combine sempre cor e rótulo textual (acessibilidade WCAG).%
+  }{%
+    Retorno ao Slide 4 ou ao encerramento conforme a pergunta da banca.%
+  }
 \end{frame}
 
 \backupend

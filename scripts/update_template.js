@@ -47,6 +47,7 @@ const SACRED_PROTECTED_PREFIXES = [
   'src/figuras/',
   'src/apendices/',
   'src/anexos/',
+  'slides/resources/',
   'docs/guias/',
   'docs/pdfs/',
   'resources/',
@@ -647,7 +648,7 @@ function inspectAssistedAndSacred(repoDir, manifest) {
   }
 
   const gitignorePath = path.join(repoDir, '.gitignore');
-  const desiredEntries = manifest?.zones?.gitignoreAppend?.entries || ['slides/build/', 'docs/pdfs/*.pdf'];
+  const desiredEntries = manifest?.zones?.gitignoreAppend?.entries || ['slides/build/', 'slides/_notas_entry.tex', 'docs/pdfs/*.pdf'];
   const missingGitignore = [];
   if (fs.existsSync(gitignorePath)) {
     const lines = fs.readFileSync(gitignorePath, 'utf-8').split(/\r?\n/).map(l => l.trim());
@@ -665,6 +666,7 @@ function inspectAssistedAndSacred(repoDir, manifest) {
     'src/figuras',
     'src/apendices',
     'src/anexos',
+    'slides/resources',
     'docs/banca',
     'docs/guias',
     'docs/pdfs',

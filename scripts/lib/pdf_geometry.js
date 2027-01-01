@@ -553,6 +553,9 @@ function inspectPdfGeometry(pdfPath, options = {}) {
 
 module.exports = {
   inspectPdfGeometry,
+  parsePopplerBboxXml,
+  extractWithPoppler,
+  extractWithPyMuPDF,
   detectGhostscript,
   detectPythonWithFitz,
   commandExists

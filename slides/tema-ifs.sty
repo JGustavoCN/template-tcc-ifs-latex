@@ -1,21 +1,26 @@
 % ==============================================================================
 % tema-ifs.sty — Tema Beamer 16:9 Institucional do IFS (100% compatível com pdflatex)
 % ==============================================================================
-% Recursos principais (v3.0.0):
-%   - Paleta institucional refinada do IFS (Verde + Grafite + Neutros Sóbrios)
+% Recursos principais (v3.2):
+%   - Paleta Editorial Científico IFS (DESIGN.md — Verde + Grafite + Neutros Sóbrios)
 %   - Macro \carregarmetadadostcc{../src/metadados.tex} (100% LaTeX, zero Node)
 %   - Rodapé central dinâmico (\setifsfootline{...} ou automático via metadados)
 %   - Controle de backups (\backupbegin / \refsbegin / \backupend) congelando X/N
-%   - Slide de encerramento padronizado (\ifsslideencerramento[atalhos])
-%   - Cartão de destaque métrico (\metriccard{valor}{legenda})
-%   - Notas/ressalvas (\slidefonte, \caveatnote) e navegação (\ifsnavbutton, \ifsreturnbutton)
+%   - Slide de encerramento padronizado (\ifsslideencerramento[atalhos] + \ifsencerramentonota)
+%   - Componentes: \keytakeaway, \metriccard, \stepitem, \calloutitem, \caveatnote
+%   - Selos e mídia: \ifsbadge, \ifsbadgebar, \ifsvideobotoes, \slidefonte
+%   - Navegação: \ifsnavbutton, \ifsreturnbutton, \ifssectionframe
+%   - Referências compactas: \ifsconfigbibcompacta, \ifsprintbibcolunas
+%   - Notas do orador: \ifsnota (modos secondscreen 32:9 e intercalado 16:9)
 % ==============================================================================
-\ProvidesPackage{tema-ifs}[2026/12/26 Tema Beamer Institucional do IFS v3.1]
+\ProvidesPackage{tema-ifs}[2026/12/31 Tema Beamer Institucional do IFS v3.2]
 
 \RequirePackage{tikz}
 \RequirePackage{xcolor}
 \RequirePackage{booktabs}
 \RequirePackage{etoolbox}
+\IfFileExists{multicol.sty}{\RequirePackage{multicol}}{}
+\IfFileExists{multimedia.sty}{\RequirePackage{multimedia}}{}
 
 % Paleta Editorial Científico IFS (consolidada em DESIGN.md / Stitch)
 \definecolor{IFSVerde}{HTML}{359830}           % Acento institucional/estrutural (filetes, barras, capa)
@@ -54,7 +59,7 @@
 \setbeamercolor{date}{fg=IFSCinzaClaro}
 \setbeamercolor{alerted text}{fg=IFSVermelho}
 \setbeamercolor{item}{fg=IFSVerde}
-\setbeamercolor{subitem}{fg=IFSVerdeClaro}
+\setbeamercolor{subitem}{fg=IFSVerdeMedio}
 \setbeamercolor{section in toc}{fg=IFSGrafite}
 \setbeamercolor{subsection in toc}{fg=IFSCinzaTexto}
 
@@ -92,16 +97,16 @@
 
 % Cabeçalho de cada slide (Frametitle com faixa institucional e linha divisória)
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.45cm}%
+  \vspace*{0.30cm}%
   \nointerlineskip%
   \begin{beamercolorbox}[wd=\paperwidth, sep=0pt, leftskip=1.0cm, rightskip=1.0cm]{frametitle}%
     \vspace*{0.15cm}%
     {\usebeamerfont{frametitle}\insertframetitle\par}%
     \ifx\insertframesubtitle\@empty\else%
-      \vspace{1pt}%
+      \vspace{3pt}%
       {\usebeamerfont{framesubtitle}\color{IFSCinzaTexto}\insertframesubtitle\par}%
     \fi%
-    \vspace*{0.22cm}%
+    \vspace*{0.15cm}%
   \end{beamercolorbox}%
   \nointerlineskip%
   \begin{beamercolorbox}[wd=\paperwidth, ht=2pt, dp=0pt]{frametitle}%
@@ -328,6 +333,10 @@
   }%
 }
 
+% Hook para inserir nota DENTRO do frame de encerramento (evita página extra fantasma em secondscreen)
+\newcommand{\ifs@encerramento@nota}{}
+\newcommand{\ifsencerramentonota}[1]{\long\gdef\ifs@encerramento@nota{#1}}
+
 % Slide de Encerramento Institucional Padronizado (consome metadados + atalhos opcionais)
 \newcommand{\ifsslideencerramento}[1][]{%
   \begin{frame}[plain]
@@ -366,6 +375,8 @@
       {\tiny\color{IFSCinzaClaro}Apoio: #1\par}%
     }
     \vfill
+    \ifs@encerramento@nota
+    \gdef\ifs@encerramento@nota{}%
   \end{frame}
 }
 \makeatother
@@ -458,7 +469,7 @@
       \fill[IFSVerde] (current page.south west) rectangle ([xshift=0.45cm]current page.north west);
     \end{tikzpicture}
     \vfill
-    \hspace{0.4cm}{\small\bfseries\color{IFSVerde}SEÇÃO \thesection}\par
+    \hspace{0.4cm}{\small\bfseries\color{IFSVerdeProfundo}SEÇÃO \thesection}\par
     \vspace{0.2cm}
     \hspace{0.4cm}{\LARGE\bfseries\color{IFSGrafite}\insertsectionhead}\par
     \vspace{0.35cm}
@@ -470,7 +481,7 @@
 % Botões discretos de navegação entre slide principal e backups
 \setbeamercolor{button}{bg=IFSVerdeSuave, fg=IFSVerdeProfundo}
 \setbeamercolor{button border}{fg=IFSPrimaria!55!IFSCinzaClaro}
-\setbeamerfont{button}{size=\tiny, series=\bfseries}
+\setbeamerfont{button}{size=\scriptsize, series=\bfseries}
 \newcommand{\ifsnavbutton}[2]{\hyperlink{#1}{\beamergotobutton{#2}}}
 \newcommand{\ifsreturnbutton}[2]{\hyperlink{#1}{\beamerreturnbutton{#2}}}
 
@@ -612,5 +623,187 @@
   ](b){\strut #2};%
   \endgroup%
 }
+
+% Faixa centralizada de badges (\ifsbadgebar[rótulo opcional]{badges})
+\newcommand{\ifsbadgebar}[2][]{%
+  \par\vspace{5pt}%
+  \begin{center}%
+    \vspace{-2pt}%
+    \ifstrempty{#1}{}{{\scriptsize\bfseries\color{IFSGrafite}#1:}\hspace{6pt}}%
+    #2%
+    \vspace{-2pt}%
+  \end{center}%
+  \par%
+}
+
+% Botões de vídeo multi-leitor (\ifsvideobotoes[rótulo opcional]{run_target}{web_url})
+% Mantém \includegraphics e \slidefonte explícitos no .tex para rastreabilidade.
+\newcommand{\ifsvideobotoes}[3][Abrir vídeo local]{%
+  {\scriptsize\color{IFSCinzaTexto}%
+   \href{#2}{\beamergotobutton{#1}}%
+   \ifdefempty{#3}{}{\quad\href{#3}{\beamergotobutton{Assistir online}}}%
+   \par}%
+}
+
+% Configuração compacta para Referências em 1 página (chamar após \usepackage{biblatex})
+\newcommand{\ifsconfigbibcompacta}{%
+  \setbeamertemplate{bibliography item}{}%
+  \setbeamerfont{bibliography item}{size=\tiny}%
+  \setbeamerfont{bibliography entry author}{size=\tiny}%
+  \setbeamerfont{bibliography entry title}{size=\tiny}%
+  \setbeamerfont{bibliography entry location}{size=\tiny}%
+  \setbeamerfont{bibliography entry note}{size=\tiny}%
+  \renewcommand*{\bibfont}{\tiny}%
+  \setlength{\bibitemsep}{1.5pt}%
+  \setlength{\bibnamesep}{0pt}%
+  \setlength{\bibinitsep}{0pt}%
+}
+
+% Impressão de referências em 2 colunas equilibradas (fallback para 1 coluna se sem multicol)
+\newcommand{\ifsprintbibcolunas}{%
+  \ifcsdef{multicols}{%
+    {\raggedright\tiny\linespread{0.95}\selectfont%
+     \setlength{\columnsep}{16pt}%
+     \setlength{\multicolsep}{2pt}%
+     \setlength{\bibitemsep}{2.5pt}%
+     \begin{multicols}{2}%
+       \printbibliography[heading=none]%
+     \end{multicols}\par}%
+  }{%
+    {\raggedright\tiny\linespread{0.92}\selectfont%
+     \setlength{\bibitemsep}{1.5pt}%
+     \printbibliography[heading=none]\par}%
+  }%
+}
+
+% ==============================================================================
+% MODO COM NOTAS DO ORADOR (ativado por \def\ifscomnotas{1} via make slides-notas)
+%   - Padrão: secondscreen (32:9, slide à esquerda + notas à direita — Pympress/pdfpc)
+%   - Opcional: \def\ifsnotamodo{intercalado} (16:9, slide e nota em páginas alternadas)
+% ==============================================================================
+% ==============================================================================
+% PAINEL DE CONTROLE DAS NOTAS DO ORADOR (override opcional no preâmbulo)
+%   Altere no preâmbulo de apresentacao.tex (após \usepackage{tema-ifs}) para
+%   testar espaçamentos e fontes sem precisar modificar este arquivo.
+% ==============================================================================
+\newlength{\ifsnotaheaderheight}   \setlength{\ifsnotaheaderheight}{0.74cm} % Altura da faixa escura
+\newlength{\ifsnotaaccentheight}   \setlength{\ifsnotaaccentheight}{0.06cm} % Espessura do filete verde
+\newlength{\ifsnotamarginx}        \setlength{\ifsnotamarginx}{0.65cm}      % Margens esquerda/direita
+\newlength{\ifsnotacontenttop}     \setlength{\ifsnotacontenttop}{0.24cm}   % Folga filete verde -> título
+\newlength{\ifsnotatitletobar}     \setlength{\ifsnotatitletobar}{4pt}      % Folga título -> linha cinza
+\newlength{\ifsnotabartonote}      \setlength{\ifsnotabartonote}{6pt}       % Folga linha cinza -> Tempo/Origem
+\newlength{\ifsnotametagap}        \setlength{\ifsnotametagap}{4pt}         % Gap após Tempo | Origem
+\newlength{\ifsnotakwlabelgap}     \setlength{\ifsnotakwlabelgap}{5pt}      % Gap "Palavras-chave:" -> badges
+\newlength{\ifsnotakwgap}          \setlength{\ifsnotakwgap}{5pt}           % Gap após badges
+\newlength{\ifsnotatelagap}        \setlength{\ifsnotatelagap}{5pt}         % Gap após caixa "Na tela:"
+\newlength{\ifsnotacomplabelgap}   \setlength{\ifsnotacomplabelgap}{2pt}    % Gap "Complemento:" -> bullets
+\newlength{\ifsnotacompitemsep}    \setlength{\ifsnotacompitemsep}{2pt}     % Espaço entre cada \item
+\newlength{\ifsnotacompgap}        \setlength{\ifsnotacompgap}{5pt}         % Gap após lista de complemento
+\newlength{\ifsnotaalertgap}       \setlength{\ifsnotaalertgap}{5pt}        % Gap após caixa "Não esquecer:"
+\newlength{\ifsnotaboxpad}         \setlength{\ifsnotaboxpad}{3.5pt}        % Padding vertical das caixas
+
+\newcommand{\ifsnotafontheader}{\scriptsize\bfseries}
+\newcommand{\ifsnotafonttitle}{\small\bfseries}
+\newcommand{\ifsnotafontmeta}{\scriptsize\bfseries}
+\newcommand{\ifsnotafontbody}{\scriptsize}
+
+\makeatletter
+\DeclareListParser{\ifs@forsemi}{;}
+\newcommand{\ifs@renderkw}[1]{%
+  \begingroup%
+    \def\do##1{\ifsbadge[verde]{\ignorespaces##1\unskip}\hspace{3pt}\allowbreak}%
+    \ifs@forsemi{#1}%
+  \endgroup%
+}
+\newcommand{\ifsnota}[6][]{%
+  \note{%
+    \raggedright%
+    \setlength{\parskip}{0pt}%
+    \ifstrempty{#1}{}{%
+      {\ifsnotafontmeta\color{IFSPrimaria}#1\par}%
+      \nointerlineskip\vspace{\ifsnotametagap}%
+    }%
+    \ifstrempty{#2}{}{%
+      {\ifsnotafontbody\bfseries\color{IFSVerdeProfundo}Palavras-chave:\par}%
+      \nointerlineskip\vspace{\ifsnotakwlabelgap}%
+      \ifs@renderkw{#2}\par%
+      \nointerlineskip\vspace{\ifsnotakwgap}%
+    }%
+    \ifstrempty{#3}{}{%
+      \noindent\begin{tikzpicture}
+        \node[
+          draw=IFSCinzaClaro,
+          fill=IFSSuperficieBaixa,
+          rounded corners=2.5pt,
+          inner xsep=6pt,
+          inner ysep=\ifsnotaboxpad,
+          text width=\dimexpr\linewidth-13pt\relax,
+          align=left,
+          font=\ifsnotafontbody\color{IFSCinzaTexto},
+          path picture={\fill[IFSPrimaria] (path picture bounding box.south west) rectangle ([xshift=2.2pt]path picture bounding box.north west);}
+        ]{\textbf{\color{IFSGrafite}Na tela:}~#3};
+      \end{tikzpicture}\par%
+      \nointerlineskip\vspace{\ifsnotatelagap}%
+    }%
+    \ifstrempty{#4}{}{%
+      {\ifsnotafontbody\bfseries\color{IFSGrafite}Complemento (além do slide):\par}%
+      \nointerlineskip\vspace{\ifsnotacomplabelgap}%
+      {\ifsnotafontbody\color{IFSGrafite}%
+       \begin{itemize}\setlength{\itemsep}{\ifsnotacompitemsep}\setlength{\parskip}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}#4\end{itemize}\par}%
+      \nointerlineskip\vspace{\ifsnotacompgap}%
+    }%
+    \ifstrempty{#5}{}{%
+      \noindent\begin{tikzpicture}
+        \node[
+          draw=IFSAviso!45!IFSCinzaClaro,
+          fill=IFSAvisoSuave!75!IFSFundo,
+          rounded corners=2.5pt,
+          inner xsep=6pt,
+          inner ysep=\ifsnotaboxpad,
+          text width=\dimexpr\linewidth-13pt\relax,
+          align=left,
+          font=\ifsnotafontbody\color{IFSGrafite}
+        ]{\textbf{\color{IFSAviso}Não esquecer:}~#5};
+      \end{tikzpicture}\par%
+      \nointerlineskip\vspace{\ifsnotaalertgap}%
+    }%
+    \ifstrempty{#6}{}{%
+      {\ifsnotafontbody\color{IFSCinzaTexto}\textbf{\color{IFSGrafite}Transição:}~\textit{``#6''}\par}%
+    }%
+  }%
+}
+\makeatother
+
+\makeatletter
+\ifdefined\ifscomnotas
+  \ifdefstring{\ifsnotamodo}{intercalado}{%
+    \setbeameroption{show notes}%
+  }{%
+    \RequirePackage{pgfpages}%
+    \setbeameroption{show notes on second screen=right}%
+  }%
+  \setbeamertemplate{note page}{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[IFSFundo] (current page.south west) rectangle (current page.north east);
+      \fill[IFSGrafite] (current page.north west) rectangle ([yshift=-\ifsnotaheaderheight]current page.north east);
+      \fill[IFSVerde] ([yshift=-\ifsnotaheaderheight]current page.north west) rectangle ([yshift=-\dimexpr\ifsnotaheaderheight+\ifsnotaaccentheight\relax]current page.north east);
+      \node[anchor=west, font=\ifsnotafontheader\color{IFSVerdeClaro}] at ([xshift=\ifsnotamarginx, yshift=-0.5\ifsnotaheaderheight]current page.north west) {NOTAS DO ORADOR};
+      \node[anchor=east, font=\ifsnotafontheader\color{IFSFundo}] at ([xshift=-\ifsnotamarginx, yshift=-0.5\ifsnotaheaderheight]current page.north east) {\ififsbackup\ififsrefs Referências\else Backup~B\insertframenumber\fi\else Slide~\insertframenumber\fi};
+      \node[anchor=north west, inner sep=0pt] at ([xshift=\ifsnotamarginx, yshift=-\dimexpr\ifsnotaheaderheight+\ifsnotaaccentheight+\ifsnotacontenttop\relax]current page.north west) {%
+        \begin{minipage}[t]{\dimexpr\paperwidth-2\ifsnotamarginx\relax}%
+          \setlength{\parskip}{0pt}%
+          \ifx\beamer@frametitle\@empty\else%
+            {\ifsnotafonttitle\color{IFSGrafite}\insertframetitle\par}%
+            \nointerlineskip\vspace{\ifsnotatitletobar}%
+            {\color{IFSCinzaClaro}\hrule height 0.6pt}%
+            \nointerlineskip\vspace{\ifsnotabartonote}%
+          \fi%
+          \insertnote%
+        \end{minipage}%
+      };
+    \end{tikzpicture}%
+  }%
+\fi
+\makeatother
 
 \endinput

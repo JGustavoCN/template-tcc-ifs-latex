@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     texlive-publishers \
     texlive-lang-portuguese \
     texlive-bibtex-extra \
+    texlive-pictures \
     lmodern \
     biber \
     latexmk \

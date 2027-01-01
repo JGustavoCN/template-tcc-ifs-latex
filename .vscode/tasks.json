@@ -184,7 +184,7 @@
             }
         },
         {
-            "label": "Build Slides da Banca (Beamer 16:9)",
+            "label": "Build Slides da Banca — Sem Notas (slides)",
             "type": "shell",
             "command": ".\\make.bat",
             "args": ["slides"],
@@ -199,6 +199,28 @@
             "osx": {
                 "command": "make",
                 "args": ["slides"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Build Slides com Notas — Secondscreen (slides-notas)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["slides-notas"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["slides-notas"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["slides-notas"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["slides-notas"]
             },
             "presentation": {
                 "reveal": "always",
@@ -221,6 +243,28 @@
             "osx": {
                 "command": "make",
                 "args": ["slides-check"]
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Auditar Todos os Slides — Estrito (slides-check --all --strict)",
+            "type": "shell",
+            "command": ".\\make.bat",
+            "args": ["slides-check", "--all", "--strict"],
+            "windows": {
+                "command": ".\\make.bat",
+                "args": ["slides-check", "--all", "--strict"]
+            },
+            "linux": {
+                "command": "make",
+                "args": ["slides-check", "ARGS=--all --strict"]
+            },
+            "osx": {
+                "command": "make",
+                "args": ["slides-check", "ARGS=--all --strict"]
             },
             "presentation": {
                 "reveal": "always",

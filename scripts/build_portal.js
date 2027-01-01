@@ -9,7 +9,7 @@
  *   - src/config.tex: Diretrizes tipográficas, normas ABNT e layout institucional.
  *   - src/build/main.toc: Sumário completo (Capítulos, Seções, Apêndices e Anexos).
  *   - src/build/main.pdf & main.log: Quantidade exata de páginas e tamanho do PDF.
- *   - slides/build/apresentacao.pdf: Slides Beamer da defesa (quando compilados).
+ *   - slides/build/apresentacao/apresentacao.pdf: Slides Beamer da defesa (quando compilados).
  *   - src/referencias.bib & main.bbl: Contagem de referências catalogadas vs. citadas.
  *   - Git / GitHub Actions: Commit hash, branch, repositório e timestamp (Horário de Brasília).
  *
@@ -1026,6 +1026,7 @@ function parsePdfStats() {
  */
 function parseSlidesStats() {
   const candidates = [
+    path.join(slidesDir, 'build', 'apresentacao', 'apresentacao.pdf'),
     path.join(slidesDir, 'build', 'apresentacao.pdf'),
     path.join(slidesDir, 'apresentacao.pdf')
   ];
@@ -1035,6 +1036,7 @@ function parseSlidesStats() {
       let pages = m.pages;
       if (!pages) {
         const logCandidates = [
+          path.join(slidesDir, 'build', 'apresentacao', 'apresentacao.log'),
           path.join(slidesDir, 'build', 'apresentacao.log'),
           path.join(slidesDir, 'apresentacao.log')
         ];
@@ -2543,7 +2545,7 @@ function writeDiscoveryFiles(outDir, repo, slides, ogResult, extra = null) {
 function buildPortal(options = {}) {
   const noBuild = Boolean(options.noBuild || process.argv.includes('--no-build'));
   console.log('----------------------------------------------------');
-  console.log('🚀 Iniciando Geração do Portal Web Acadêmico (v3.1)');
+  console.log('🚀 Iniciando Geração do Portal Web Acadêmico (v3.2)');
   console.log('----------------------------------------------------');
 
   const templatePath = path.join(webDir, 'template.html');

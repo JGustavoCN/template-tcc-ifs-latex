@@ -1,7 +1,7 @@
 {
   "name": "template-tcc-ifs-latex",
-  "version": "3.1.0",
-  "updatedAt": "2026-12-29",
+  "version": "3.2.0",
+  "updatedAt": "2026-12-31",
   "officialRepo": "https://github.com/JGustavoCN/template-tcc-ifs-latex.git",
   "defaultBranch": "main",
   "zones": {
@@ -88,6 +88,7 @@
       "paths": [
         ".vscode/settings.json",
         "slides/apresentacao.tex",
+        "slides/resources/README.md",
         "docs/banca/README.md",
         "docs/pdfs/README.md",
         "docs/guias/guia-resumo-lakatos-severino.md",
@@ -109,6 +110,7 @@
       "description": "Regras acrescentadas de forma idempotente ao .gitignore sem apagar regras locais do aluno (ex.: cache/).",
       "entries": [
         "slides/build/",
+        "slides/_notas_entry.tex",
         "docs/pdfs/*.pdf",
         "docs/banca/privado/",
         "docs/banca/lattes/",
@@ -143,6 +145,7 @@
         "src/apendices/**",
         "src/anexos/**",
         "src/figuras/**",
+        "slides/resources/**",
         "docs/banca/README.md",
         "docs/banca/*.md",
         "docs/banca/banca.json",

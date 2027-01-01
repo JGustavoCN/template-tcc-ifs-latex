@@ -59,8 +59,8 @@ Ative o modo pedido pelo usuário lendo `docs/banca/*.md`, `docs/banca/lattes/*`
 > **Leitura obrigatória antes de `auditar-slides`, `advogado-do-diabo`, `comite-banca` ou `simular-banca`:** leia integralmente [`references/protocolo-adversarial.md`](./references/protocolo-adversarial.md) (8 dimensões de desafio, calibração por norma de graduação, âncoras tipadas, paridade de forma, protocolo anti-bajulação e comitê em 3 lentes).
 
 ### 1. `auditar-slides`
-- Execute `.\make.bat slides-check --strict` (ou `make slides-check ARGS="--strict"`) para validar layout, hyperlinks, `\slidefonte{...}` e cobertura/duração das `\note{...}` antes da revisão qualitativa.
-- Revisa `slides/apresentacao.tex` e as `\note{...}` (ou `slides/build/roteiro-fala.md`) slide por slide sob a lente real de cada avaliador (ex.: rigor estatístico, engenharia de requisitos, IR/ML/qualidade de software, IHC, metodologia).
+- Execute `.\make.bat slides-check --all --strict` (ou `make slides-check ARGS="--all --strict"`) para validar layout, geometria, ativos, hyperlinks, `\slidefonte{...}` e cobertura/duração das `\ifsnota` / `\note` antes da revisão qualitativa.
+- Revisa `slides/apresentacao.tex` e as `\ifsnota` / `\note` (ou `slides/build/roteiro-fala.md`) slide por slide sob a lente real de cada avaliador (ex.: rigor estatístico, engenharia de requisitos, IR/ML/qualidade de software, IHC, metodologia).
 - Aponta afirmações vulneráveis (com âncora tipada), métricas sem intervalo/teste, termos ambíguos e sugere qual slide de backup (`B1..Bn`) deve responder a cada ponto.
 
 ### 2. `advogado-do-diabo`
